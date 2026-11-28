@@ -4,6 +4,7 @@
 
 PRIVATE_templates (ID card template) .gitignore e ache, kokhono commit korben na.
 Site update korle `site/sw.js` er VERSION number baran.
+index.html ekhon 3 file: `site/index.html`, `site/css/style.css`, `site/js/boot.js`, `site/js/app.js`.
 
 ## Exam routine (new)
 - Admin > "Exam routine": add exams (group, subject, name, date, start/end time, room, note). Publish like any other section.

@@ -1,5 +1,5 @@
 // Class Routine – offline-capable service worker
-const VERSION = "cr-v35";
+const VERSION = "cr-v36";
 const SHELL = VERSION + "-shell";     // app files (page, icons, fonts)
 const RUNTIME = VERSION + "-runtime"; // notice files, routine images, etc.
 
@@ -10,7 +10,7 @@ const u = p => new URL(p, SCOPE).href;
 // (/ vs /index.html); whichever works gets cached.
 const PAGE_URLS = [u("./"), u("index.html")];
 const CORE = [
-  "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
+  "manifest.webmanifest", "css/style.css", "js/boot.js", "js/app.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
   "favicon.png", "logo.png", "watermark.png", "id-card.html", "id-preview-front.jpg", "id-preview-back.jpg", "IdSans_600.woff2", "IdName_700.woff",
   "ShurjoWeb_400.woff2", "ShurjoWeb_700.woff2", "Redaction_400.woff2", "Redaction_700.woff2"
 ].map(u);
