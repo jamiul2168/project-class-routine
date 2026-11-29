@@ -13,7 +13,7 @@ index.html ekhon 3 file: `site/index.html`, `site/css/style.css`, `site/js/boot.
 - Worker needs the small update in WORKER_UPDATE.txt.
 
 ## Subject important notice (new)
-- Admin > Notices > a notice > "Important for a subject": pick the subject, tap the groups (none = all groups), optionally a from/until date and a short card text.
+- Admin > Subject notices > "Add subject notice" (its own page, separate from Notices): pick the subject, tap the groups (none = all groups), optionally a from/until date and a short card text, then the notice title/text/file that opens when a student taps the card.
 - Students: that subject's class card is highlighted in red with the notice text (daily + weekly view). Tapping it opens the full notice.
 - The highlight and notice text also appear in the saved/shared picture (daily and weekly).
-- Uses 5 extra fields on notices: code, hg, hlFrom, hlTo, hlTxt. No new section is needed. (If your Worker removes unknown fields from notices, allow these 5.)
+- Uses 5 extra fields on notices: code, hg, hlFrom, hlTo, hlTxt. No new section is needed: subject notices are the same `notices` rows that have a subject (code); the Notices page lists the others. No Worker change. Subject notices are not shown in the students' main Notices list/count/search; they appear only on the highlighted class card (tap opens the full notice). Bump `sw.js` VERSION when deploying (app.js changed). (If your Worker removes unknown fields from notices, allow these 5.)
