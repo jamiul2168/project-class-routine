@@ -17,3 +17,8 @@ EDIT 2 - validate exam rows (optional but recommended)
     b.data=b.data.map(r=>({g:String(r.g||"").slice(0,4),title:String(r.title||"").trim().slice(0,60),code:String(r.code||"").slice(0,20),date:r.date,start:String(r.start||"").trim(),end:String(r.end||"").trim(),room:String(r.room||"").trim().slice(0,40),note:String(r.note||"").trim().slice(0,300)}))}
 
 No database migration is needed: the "exams" section is created automatically the first time you publish it.
+
+SUBJECT NOTICE (no edit needed normally)
+  Notices now can carry 5 extra fields: code, hg, hlFrom, hlTo, hlTxt.
+  The worker normally saves notice rows as they are. Only if your worker strips unknown
+  notice fields, add these 5 to the allowed list.

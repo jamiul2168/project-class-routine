@@ -49,7 +49,8 @@ const ico=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 /* class card: same design as the downloaded picture card */
 const crSic=(s,p)=>{s=String(s||"");return/drawing|ড্রয়িং|ড্রইং|ড্রয়ীং/i.test(s)?"draw":/electric|ইলেকট্রিক|ইলেক্ট্রিক|বিদ্যুৎ/i.test(s)?"bolt":/comput|application|কম্পিউটার|অ্যাপ্লিকেশন|এপ্লিকেশন/i.test(s)?"mon":/physic|পদার্থ|ফিজিক্স/i.test(s)?"atom":/english|ইংরেজি|ইংলিশ/i.test(s)?"eng":/bangla|bengali|বাংলা/i.test(s)?"bkopen":/math|গণিত|ম্যাথ|calcul|statist/i.test(s)?"calc":/electric|electron|physic|power|circuit|পদার্থ|ইলেক/i.test(s)?"bolt":/chem|রসায়ন/i.test(s)?"flask":/workshop|mechan|machine|weld|ওয়ার্কশপ/i.test(s)?"tool":(/comput|ict|program|web|database|network|software|office|কম্পিউটার|প্রোগ্রাম/i.test(s)||p)?"mon":"bkopen"};
 const crItemH=(it,live)=>{const prac=it.prac!=null?!!it.prac:it.type==="ব্যবহারিক",ty=it.type||(prac?"ব্যবহারিক":"তত্ত্বীয়");
- return `<div class="item" style="--c:${it.c};--ct:${ink(it.c)};--cx:${fit(it.c)}${it.c2?`;--c2:${it.c2};--cx2:${fit(it.c2)}`:""}"><svg class="crwm" aria-hidden="true"><use href="#s-${crSic(it.n,prac)}"/></svg>${(()=>{const q=((window.__C&&window.__C.ARTN)||{})[it.n];return q?`<img class="crwm" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://api.iconify.design/${q.replace(":","/")}.svg?color=${encodeURIComponent(fit(it.c))}" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">`:""})()}<span class="sic">${ico(crSic(it.n,prac))}</span><div class="ihd"><div class="top"><span class="code">${eh(it.n)}</span><span class="bdg">${live?'<span class="tag live"><svg class="i" viewBox="0 0 8 8" style="width:8px;height:8px;fill:#fff;stroke:none;margin-right:6px;vertical-align:middle"><circle cx="4" cy="4" r="4"/></svg>এখন চলছে</span>':""}<span class="tag"><i class="bd1"></i>${ty}</span></span></div><div class="time">${ico("clock")} <span class="gt">${it.time}</span><span class="cd">· কোড ${eh(it.code)}</span></div></div><div class="meta2"><span>${ico("user")} ${eh(it.t)}</span><span class="rm">${ico("pin")} রুম: ${eh(it.room)}</span><span>${ico("cap")} ${it.pr}</span><span class="du">${ico("hour")} সময়কাল: ${it.dur}</span>${it.bld?`<span class="rm bd">${ico("bld")} ভবন: ${eh(it.bld)}</span>`:""}</div></div>`};
+ const sn=it.sn&&it.sn.length?it.sn:null;
+ return `<div class="item${sn?" imp":""}" style="--c:${it.c};--ct:${ink(it.c)};--cx:${fit(it.c)}${it.c2?`;--c2:${it.c2};--cx2:${fit(it.c2)}`:""}"><svg class="crwm" aria-hidden="true"><use href="#s-${crSic(it.n,prac)}"/></svg>${(()=>{const q=((window.__C&&window.__C.ARTN)||{})[it.n];return q?`<img class="crwm" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://api.iconify.design/${q.replace(":","/")}.svg?color=${encodeURIComponent(fit(it.c))}" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">`:""})()}<span class="sic">${ico(crSic(it.n,prac))}</span><div class="ihd"><div class="top"><span class="code">${eh(it.n)}</span><span class="bdg">${live?'<span class="tag live"><svg class="i" viewBox="0 0 8 8" style="width:8px;height:8px;fill:#fff;stroke:none;margin-right:6px;vertical-align:middle"><circle cx="4" cy="4" r="4"/></svg>এখন চলছে</span>':""}<span class="tag"><i class="bd1"></i>${ty}</span></span></div><div class="time">${ico("clock")} <span class="gt">${it.time}</span><span class="cd">· কোড ${eh(it.code)}</span></div></div><div class="meta2"><span>${ico("user")} ${eh(it.t)}</span><span class="rm">${ico("pin")} রুম: ${eh(it.room)}</span><span>${ico("cap")} ${it.pr}</span><span class="du">${ico("hour")} সময়কাল: ${it.dur}</span>${it.bld?`<span class="rm bd">${ico("bld")} ভবন: ${eh(it.bld)}</span>`:""}</div>${sn?`<button type="button" class="snb" data-ni="${sn[0].i}"><span class="sni">${ico("bell")}</span><span class="snt"><b>গুরুত্বপূর্ণ নোটিশ</b>${sn.map(s=>`<span>${eh(s.t)}</span>`).join("")}</span><span class="snr">${ico("chr")}</span></button>`:""}</div>`};
 const bn=s=>String(s).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 /* ফাঁকা পিরিয়ড: দুই ক্লাসের মাঝে যে পিরিয়ডে ক্লাস নেই */
 const crGapInfo=(rows,ix)=>{if(!ix||!rows[ix]||!rows[ix-1])return null;const f=(+rows[ix-1][4])+1,t=(+rows[ix][3])-1;if(!(t>=f)||!P[f-1]||!P[t-1])return null;
@@ -72,6 +73,17 @@ const crDrawGap=async(x,F,rr,dr,ft,cx,y,w,h,g)=>{
  }
 };
 const crGapH=g=>`<div class="gapc"><span class="gico">${ico("hour")}</span><div class="gtx"><b>ফাঁকা পিরিয়ড</b><span class="gtm">${g.time}</span></div><div class="gms"><span>${g.pr}</span><span>${g.dur}</span></div></div>`;
+/* সেভ করা ছবিতে সাবজেক্ট নোটিশের ব্যানার ও হাইলাইট বর্ডার */
+const SNF='"Redaction","ShurjoWeb",sans-serif',snMx=document.createElement("canvas").getContext("2d");
+const snWrap=(t,w,sz)=>{snMx.font="600 "+sz+"px "+SNF;const o=[];let l="";for(const ch of String(t).split(/\s+/)){const n=l?l+" "+ch:ch;if(snMx.measureText(n).width>w&&l){o.push(l);l=ch}else l=n}o.push(l);if(o.length>2){o.length=2;let t2=o[1];while(t2.length>1&&snMx.measureText(t2+"…").width>w)t2=t2.slice(0,-1);o[1]=t2+"…"}return o.map(s=>{if(snMx.measureText(s).width<=w)return s;while(s.length>1&&snMx.measureText(s+"…").width>w)s=s.slice(0,-1);return s+"…"})};
+const snBoxH=L=>L.length>1?112:80;
+const snPrep=(it,w,sz)=>{if(it&&it.sn&&it.sn.length){it._snL=snWrap(snTxt(it.sn),w,sz);it._snX=snBoxH(it._snL)+8}else if(it)it._snX=0;return it?it._snX||0:0};
+const crDrawSn=async(x,F,rr,dr,cx,y,w,L,sz)=>{const h=snBoxH(L);
+ const g=x.createLinearGradient(cx,y,cx+w,y);g.addColorStop(0,"#fff1f2");g.addColorStop(1,"#fff7ed");rr(cx,y,w,h,20,g,"#fda4af");
+ x.beginPath();x.arc(cx+38,y+h/2,22,0,7);x.fillStyle="#e11d48";x.fill();await dr("bell","#ffffff",cx+38-12,y+h/2-12,24);
+ x.textAlign="left";x.font="800 19px "+F;x.fillStyle="#be123c";x.fillText("গুরুত্বপূর্ণ নোটিশ",cx+74,y+30);
+ x.font="600 "+sz+"px "+F;x.fillStyle="#881337";L.forEach((l,i)=>x.fillText(l,cx+74,y+62+i*32))};
+const crSnRing=(x,cx,y,w,h,r)=>{x.save();x.beginPath();x.roundRect(cx-1.5,y-1.5,w+3,h+3,r+1.5);x.strokeStyle="#f43f5e";x.lineWidth=3.5;x.stroke();x.restore()};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const $=id=>document.getElementById(id);
 const today=new Date();today.setHours(0,0,0,0);
@@ -84,6 +96,15 @@ const eh=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 let userPicked=false,wkOff=0;
 $("d").value=iso(autoDate());
 const cur=()=>{const [y,m,d]=$("d").value.split("-").map(Number);return new Date(y,m-1,d)};
+/* সাবজেক্টের বিশেষ নোটিশ (অ্যাডমিন > Notices > "Highlight subject"): ওই সাবজেক্টের ক্লাস কার্ড হাইলাইট হবে, সেভ করা ছবিতেও দেখা যাবে।
+   hg = কোন কোন গ্রুপ (কমা দিয়ে, যেমন "A1,B2"; খালি = সব গ্রুপ), hlFrom/hlTo = কোন তারিখ থেকে কোন তারিখ পর্যন্ত (খালি = সীমা নেই) */
+const SNG={A1B1:["A1","B1"],A2B2:["A2","B2"]};
+const snFor=(code,d,g)=>{try{const k=iso(d||today),G=g||GROUP,L=(window.__C&&window.__C.NOTICES)||[],c=String(code||""),dc=c==="25811"?"28511":c;
+ const o=[];L.forEach((n,i)=>{if(!n||!n.code)return;const nc=String(n.code).trim();if(nc!==c&&nc!==dc)return;
+  const gs=String(n.hg||"").split(",").map(s=>s.trim()).filter(Boolean);if(gs.length&&!gs.some(x=>x===G||(SNG[x]||[]).includes(G)))return;
+  if(n.hlFrom&&k<n.hlFrom)return;if(n.hlTo&&k>n.hlTo)return;
+  o.push({t:String(n.hlTxt||n.title||"").trim()||"গুরুত্বপূর্ণ নোটিশ",i})});return o}catch(e){return[]}};
+const snTxt=sn=>sn&&sn.length?sn.map(s=>s.t).join(" · "):"";
 
 // বৃহস্পতিবারের (শেষ ক্লাস দিন) ক্লাস শেষ হলে সাপ্তাহিক ছুটির দিনগুলোতে পরের সপ্তাহ দেখাবে
 const wkShift=()=>{const dt=autoDate();let L=4;try{for(let i=6;i>=0;i--)if(R[i]){L=i;break}}catch(e){}return dt.getDay()>L?7:0};
@@ -163,8 +184,8 @@ function show(){
       const prac=isNaN(room);const c=COL[code];const dc=code==="25811"?"28511":code;const c2=COL2[code]||COL2[dc]||"";const bld=bo||BLD[code]||BLD[dc]||"";const nw=new Date(),nm=nw.getHours()*60+nw.getMinutes();const live=dt.getTime()===today.getTime()&&nm>=P[a-1][0]&&nm<P[z-1][1];const up=ix===nextIdx;
       const t=TN[sh]||sh;
       const pr=a===z?ORD[a-1]+" পিরিয়ড":ORD[a-1]+" – "+ORD[z-1]+" পিরিয়ড";
-      VIEW.items.push({gp:gp,n:NM[dc],code:bn(dc),type:prac?"ব্যবহারিক":"তত্ত্বীয়",time:rng(P[a-1][0],P[z-1][1]),dur:dur(P[z-1][1]-P[a-1][0]),t:t,room:prac?room:bn(room),bld:bld,pr:pr,c:c,c2:c2});
-      h+=crItemH({n:NM[dc],code:bn(dc),type:prac?"ব্যবহারিক":"তত্ত্বীয়",prac:prac,time:rng(P[a-1][0],P[z-1][1]),dur:dur(P[z-1][1]-P[a-1][0]),t:t,room:prac?room:bn(room),bld:bld,pr:pr,c:c,c2:c2},live);
+      const sn=snFor(code,dt);VIEW.items.push({sn:sn,gp:gp,n:NM[dc],code:bn(dc),type:prac?"ব্যবহারিক":"তত্ত্বীয়",time:rng(P[a-1][0],P[z-1][1]),dur:dur(P[z-1][1]-P[a-1][0]),t:t,room:prac?room:bn(room),bld:bld,pr:pr,c:c,c2:c2});
+      h+=crItemH({sn:sn,n:NM[dc],code:bn(dc),type:prac?"ব্যবহারিক":"তত্ত্বীয়",prac:prac,time:rng(P[a-1][0],P[z-1][1]),dur:dur(P[z-1][1]-P[a-1][0]),t:t,room:prac?room:bn(room),bld:bld,pr:pr,c:c,c2:c2},live);
     });
     h+="</div>";
   }
@@ -190,7 +211,7 @@ function wkData(o){
     if(!R[i]||hh||d<START){{const hd=!!hh&&!!R[i]&&d>=START,sp=hd?holSpan(hh):null;days.push({d:new Date(d),i,items:[],off:true,skip:!hd,hol:hd?hh:null,sp,rng:sp?sd(sp.f,sp.t)+(sp.n>1?" · "+bn(sp.n)+" দিন ছুটি":""):"",why:hh?(hh.r||"কলেজ বন্ধ"):(d<START?"ক্লাস এখনো শুরু হয়নি":"সাপ্তাহিক ছুটি")})}continue}
     setPer(d);const isT=d.getTime()===today.getTime();
     const items=R[i].map(([code,sh,room,a,z,bo],ix,arr)=>{const prac=isNaN(room),dc=code==="25811"?"28511":code;
-      return{gp:crGapInfo(arr,ix),n:NM[dc],prac,type:prac?"ব্যবহারিক":"তত্ত্বীয়",code:bn(dc),dur:dur(P[z-1][1]-P[a-1][0]),time:rng(P[a-1][0],P[z-1][1]),t:TN[sh]||sh,room:prac?room:bn(room),bld:bo||BLD[code]||BLD[dc]||"",pr:a===z?ORD[a-1]+" পিরিয়ড":ORD[a-1]+" – "+ORD[z-1]+" পিরিয়ড",c:COL[code]||"#6366f1",c2:COL2[code]||"",live:isT&&nm0>=P[a-1][0]&&nm0<P[z-1][1]}});
+      return{sn:snFor(code,d),gp:crGapInfo(arr,ix),n:NM[dc],prac,type:prac?"ব্যবহারিক":"তত্ত্বীয়",code:bn(dc),dur:dur(P[z-1][1]-P[a-1][0]),time:rng(P[a-1][0],P[z-1][1]),t:TN[sh]||sh,room:prac?room:bn(room),bld:bo||BLD[code]||BLD[dc]||"",pr:a===z?ORD[a-1]+" পিরিয়ড":ORD[a-1]+" – "+ORD[z-1]+" পিরিয়ড",c:COL[code]||"#6366f1",c2:COL2[code]||"",live:isT&&nm0>=P[a-1][0]&&nm0<P[z-1][1]}});
     days.push({d:new Date(d),i,items})}
   try{setPer(cur())}catch(e){}
   while(days.length&&days[0].skip)days.shift();while(days.length&&days[days.length-1].skip)days.pop();
@@ -265,7 +286,7 @@ async function weekBuild(o){
     if(!R[i]||hh||d<START){{const hd=!!hh&&!!R[i]&&d>=START,sp=hd?holSpan(hh):null;days.push({d:new Date(d),i,items:[],off:true,skip:!hd,hol:hd?hh:null,sp,rng:sp?sd(sp.f,sp.t)+(sp.n>1?" · "+bn(sp.n)+" দিন ছুটি":""):"",why:hh?(hh.r||"কলেজ বন্ধ"):(d<START?"ক্লাস এখনো শুরু হয়নি":"সাপ্তাহিক ছুটি")})}continue}
     setPer(d);
     const items=R[i].map(([code,sh,room,a,z,bo],ix,arr)=>{const prac=isNaN(room),dc=code==="25811"?"28511":code;
-      return{gp:crGapInfo(arr,ix),n:NM[dc],prac,code:bn(dc),dur:dur(P[z-1][1]-P[a-1][0]),time:rng(P[a-1][0],P[z-1][1]),t:TN[sh]||sh,room:prac?room:bn(room),bld:bo||BLD[code]||BLD[dc]||"",pr:a===z?ORD[a-1]+" পিরিয়ড":ORD[a-1]+" – "+ORD[z-1]+" পিরিয়ড",c:COL[code]||"#6366f1",c2:COL2[code]||""}});
+      return{sn:snFor(code,d),gp:crGapInfo(arr,ix),n:NM[dc],prac,code:bn(dc),dur:dur(P[z-1][1]-P[a-1][0]),time:rng(P[a-1][0],P[z-1][1]),t:TN[sh]||sh,room:prac?room:bn(room),bld:bo||BLD[code]||BLD[dc]||"",pr:a===z?ORD[a-1]+" পিরিয়ড":ORD[a-1]+" – "+ORD[z-1]+" পিরিয়ড",c:COL[code]||"#6366f1",c2:COL2[code]||""}});
     days.push({d:new Date(d),i,items})}
   try{setPer(cur())}catch(e){}
   while(days.length&&days[0].skip)days.shift();while(days.length&&days[days.length-1].skip)days.pop();
@@ -280,7 +301,7 @@ async function weekBuild(o){
   days.forEach(dy=>{dy.cells=dy.items.flatMap(it=>it.gp?[{gap:it.gp,n:"",bld:""},it]:[it])});
   const pad=40,HH=328,LW=200,G=20,RG=26,maxN=Math.max(...days.map(d=>d.cells.length)),PER=maxN?Math.max(1,Math.min(5,maxN)):3,cw={1:560,2:560,3:520,4:470,5:404}[PER];
   const totW=LW+G+PER*cw+(PER-1)*G,W=Math.max(1900,totW+pad*2),ox=Math.round((W-totW)/2),cx0=ox+LW+G,hasB=days.some(d=>d.items.some(it=>it.bld)),nameW=cw-88-18-128;
-  days.forEach(dy=>{dy.rows=[];for(let i=0;i<dy.cells.length;i+=PER){const its=dy.cells.slice(i,i+PER);its.forEach(it=>{it.nl=wrapL(it.n,nameW,"800 26px "+F,2)});const nl=Math.max(...its.map(it=>it.nl.length));dy.rows.push({its,nl,h:(hasB?242:206)+(nl-1)*32})}
+  days.forEach(dy=>{dy.rows=[];for(let i=0;i<dy.cells.length;i+=PER){const its=dy.cells.slice(i,i+PER);its.forEach(it=>{it.nl=wrapL(it.n,nameW,"800 26px "+F,2)});const nl=Math.max(...its.map(it=>it.nl.length));const sx=Math.max(0,...its.map(it=>it.gap?0:snPrep(it,cw-134,20)));dy.rows.push({its,nl,sx,h:(hasB?242:206)+(nl-1)*32+sx})}
     dy.h=dy.off?(dy.rng?176:140):dy.rows.reduce((a,r)=>a+r.h,0)+G*(dy.rows.length-1)});
   const Y0=HH+88,H=Y0+days.reduce((a,d)=>a+d.h+RG,0)-RG+44+133;
   let S=2;if(W*H*S*S>QCAP)S=Math.max(1,Math.sqrt(QCAP/(W*H)));
@@ -366,6 +387,7 @@ async function weekBuild(o){
         await dr("cap",mu,x0,T2,24);x.fillStyle="#334155";x.fillText(ft(it.pr,tW,"500",20,13),x0+34,T2+21);
         await dr("hour",mu,c2,T2,24);x.fillStyle="#334155";{x.font="600 20px "+F;const dl="সময়কাল: "+it.dur;x.fillText(ft(x.measureText(dl).width<=tW2?dl:it.dur,tW2,"500",20,13),c2+34,T2+21)}
         if(it.bld){await dr("bld",cc,x0,T3,24);x.fillStyle=cc;x.fillText(ft("ভবন: "+it.bld,iw-34,"700",21,14),x0+34,T3+21)}
+        if(it._snX){await crDrawSn(x,F,rr,dr,cx+18,yy+h-row.sx-12,cw-36,it._snL,20);crSnRing(x,cx,yy,cw,h,28)}
       }
       yy+=row.h+G;
     }
@@ -402,7 +424,7 @@ async function saveImg(mode,WV){const VV=WV||VIEW;
     let tipY=null;if(tipL.length){tipY=y+6;y=tipY+60+tipL.length*34}
     HLY={subL,tipL,rows,titleY,subY,rsY,rowsY,tipY,cardH:y+30};
   }
-  const seq=VV.seq||items.flatMap(it=>(it.gp?[{k:"g",g:it.gp}]:[]).concat({k:"i",it}));let yp=0;const pos=seq.map((s,i)=>{if(s.k==="h"&&i)yp+=10;const p=yp;yp+=s.k==="i"?CH:s.k==="h"?76:s.k==="g"?122:136;return p});const contentH=Math.max(0,yp-26);
+  const seq=VV.seq||items.flatMap(it=>(it.gp?[{k:"g",g:it.gp}]:[]).concat({k:"i",it}));seq.forEach(s=>{if(s.k==="i")snPrep(s.it,W-34-91-134,22)});let yp=0;const pos=seq.map((s,i)=>{if(s.k==="h"&&i)yp+=10;const p=yp;yp+=s.k==="i"?CH+(s.it._snX||0):s.k==="h"?76:s.k==="g"?122:136;return p});const contentH=Math.max(0,yp-26);
   const H=empty?(HLY?Y0+HLY.cardH+160:Y0+260+160):Y0+contentH+44+133;
   let S=2;if(W*H*S*S>QCAP)S=Math.max(1,Math.sqrt(QCAP/(W*H)));
   const cv=document.createElement("canvas");cv.width=Math.round(W*S);cv.height=Math.round(H*S);
@@ -509,10 +531,10 @@ async function saveImg(mode,WV){const VV=WV||VIEW;
         x.fillStyle="#9a3412";x.fillText(ft(sq.why,cw-88-24,"600",22,14),cx+88,y+86);
         continue}
       if(sq.k==="g"){const y=Y0+pos[si];await crDrawGap(x,F,rr,dr,ft,cx,y,cw,96,sq.g);x.beginPath();x.arc(lx,y+48,9,0,7);x.fillStyle="#fff";x.fill();x.strokeStyle="#aeb6f3";x.lineWidth=3;x.stroke();continue}
-      const it=sq.it,y=Y0+pos[si],cc=fit(it.c,false),mu="#64748b";
-      x.save();x.shadowColor="rgba(15,23,42,.09)";x.shadowBlur=22;x.shadowOffsetY=7;rr(cx,y,cw,h,28,"#ffffff");x.restore();rr(cx,y,cw,h,28,null,"#e9edf6");
-      x.save();x.beginPath();x.roundRect(cx,y,cw,h,28);x.clip();const ag=x.createLinearGradient(0,y,0,y+h);ag.addColorStop(0,it.c);ag.addColorStop(1,it.c2?it.c2:al(it.c,.55));x.fillStyle=ag;x.fillRect(cx,y,5,h);x.restore();
-      await crWm(x,it,cx,y,cw,h,28);
+      const it=sq.it,y=Y0+pos[si],cc=fit(it.c,false),mu="#64748b",hh=h+(it._snX||0);
+      x.save();x.shadowColor=it._snX?"rgba(244,63,94,.22)":"rgba(15,23,42,.09)";x.shadowBlur=22;x.shadowOffsetY=7;rr(cx,y,cw,hh,28,"#ffffff");x.restore();rr(cx,y,cw,hh,28,null,"#e9edf6");
+      x.save();x.beginPath();x.roundRect(cx,y,cw,hh,28);x.clip();const ag=x.createLinearGradient(0,y,0,y+hh);ag.addColorStop(0,it.c);ag.addColorStop(1,it.c2?it.c2:al(it.c,.55));x.fillStyle=ag;x.fillRect(cx,y,5,hh);x.restore();
+      await crWm(x,it,cx,y,cw,hh,28);
       // timeline dot
       {const dy=y+31;x.fillStyle=al(it.c,.16);x.beginPath();x.arc(lx,dy,20,0,7);x.fill();x.beginPath();x.arc(lx,dy,13,0,7);x.fillStyle="#fff";x.fill();x.strokeStyle=it.c;x.lineWidth=3;x.stroke();x.beginPath();x.arc(lx,dy,6,0,7);x.fillStyle=it.c2||it.c;x.fill()}
       // subject icon
@@ -533,6 +555,7 @@ async function saveImg(mode,WV){const VV=WV||VIEW;
       await dr("cap",mu,x0,y+160,26);x.fillStyle="#334155";x.fillText(ft(it.pr,mw,"500",22,14),x0+46,y+181);
       await dr("hour",mu,c2,y+160,26);x.fillStyle="#334155";x.font="600 21px "+F;{const dl="সময়কাল: "+it.dur;x.fillText(ft(x.measureText(dl).width<=mw2?dl:it.dur,mw2,"500",21,14),c2+40,y+181)}
       if(it.bld){await dr("bld",cc,x0,y+196,26);x.fillStyle=cc;x.fillText(ft("ভবন: "+it.bld,cx+cw-24-(x0+46),"700",22,14),x0+46,y+217)}
+      if(it._snX){await crDrawSn(x,F,rr,dr,cx+20,y+h-12,cw-40,it._snL,22);crSnRing(x,cx,y,cw,hh,28)}
     }
   }
   {const SY=H-133;
@@ -883,7 +906,10 @@ function showNt(i){const n=NT[i],k=kind(n),b=$("ntbody");b.dataset.cur=i;
   if(k==="img"){m.querySelector(".nimg").onclick=$("nzm").onclick=e=>{e.preventDefault();zoom(f.u)}}}).catch(()=>{if(!live())return;lfail($("nmed"),n.file,k,n.title,()=>showNt(i))})}
 function openNt(){showList();$("ntov").classList.add("show");document.body.classList.add("lock")}
 $("ntbody").onclick=e=>{const x=e.target.closest(".ni");if(x)showNt(+x.dataset.i)};
-const closeNt=()=>{$("ntov").classList.remove("show");document.body.classList.remove("lock")};
+let closeNt=()=>{$("ntov").classList.remove("show");document.body.classList.remove("lock")};
+/* ক্লাস কার্ডের নোটিশ ব্যানারে চাপ দিলে পুরো নোটিশ খুলবে */
+document.addEventListener("click",e=>{const b=e.target.closest(".snb[data-ni]");if(!b)return;const i=+b.dataset.ni;if(!NT[i])return;e.preventDefault();e.stopPropagation();showNt(i);const o=$("ntov");o.style.zIndex="40";o.classList.add("show");document.body.classList.add("lock")},true);
+{const cn=closeNt;closeNt=()=>{cn();$("ntov").style.zIndex="";if($("ov").classList.contains("show")||$("wv").classList.contains("show"))document.body.classList.add("lock")}}
 $("nto").onclick=openNt;$("ntx2").onclick=closeNt;$("ntc2").onclick=closeNt;$("ntov").onclick=e=>{if(e.target.id==="ntov")closeNt()};
 /* urgent notice popup: once a day / every page load (set per notice in admin), with deadline, close button and optional auto-close */
 {const D2=/^\d{4}-\d{2}-\d{2}$/,T2=/^\d{2}:\d{2}$/,pad=n=>String(n).padStart(2,"0");
