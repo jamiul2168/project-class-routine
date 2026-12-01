@@ -748,7 +748,7 @@ const exWmC={};
 async function exImg(){const sel=F.eg||"",lang=F.el!=="en";return exBuild2(sel,lang)}
 async function exBuild2(SELK,BNL){
  const LANG=BNL,_S=(D.settings&&D.settings[0])||{},M=maps(),today=new Date();today.setHours(0,0,0,0);
- const GROUP=SELK?String(GL2(SELK)):(BNL?"সব":"All"),GRL=_S.groupLabel||"Group";
+ const GROUP=SELK?String(GL2(SELK)):"সব গ্রুপ",GRL=_S.groupLabel||"Group";
  const bn=s=>BNL?String(s).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]):String(s);
  const T=BNL?{title:"পরীক্ষার রুটিন",code:"কোড",room:"কক্ষ",exam:"পরীক্ষা",total:(n,up)=>"মোট "+bn(n)+"টি পরীক্ষা"+(up?" · বাকি "+bn(up)+"টি":"")}
   :{title:"Exam Routine",code:"Code",room:"Room",exam:"Exam",total:(n,up)=>n+(n===1?" exam":" exams")+(up?" · "+up+" left":"")};
