@@ -355,7 +355,7 @@ groups:{t:"Groups & guides",noun:"group",desc:"Each group has a guide teacher st
 links:{t:"Group links",noun:"link",desc:"WhatsApp and Messenger invite links.",req:["name"],cols:[["name","Name"],["sub","Description"],["group","Group (A1 & B1 and A2 & B2 also available)","@gx"],["wa","WhatsApp URL","url"],["ms","Messenger URL","url"]],def:()=>({name:"",sub:"",group:"",wa:"",ms:""})},
 students:{t:"Student list",noun:"student",desc:"Each row is one student: roll number on the left, name on the right. Edit a row directly, add or remove students, or use Bulk paste for a whole class at once.",cols:[["g","Group"],["roll","Roll"],["name","Name"]],def:()=>({g:F.g||"",roll:"",name:""})},
 holidays:{t:"Holidays",noun:"holiday",desc:"Dates when the college is closed. Students see \"college closed\" instead of classes.",req:["from"],cols:[["from","First day off","date",1],["to","Last day off","date",1],["reason","Reason (optional)"]],def:()=>({from:new Date().toISOString().slice(0,10),to:"",reason:""})},
-exams:{t:"Exam routine",noun:"exam",desc:"Add each exam with its date, time and room. Students see them in View Routine > Exam routine, and can download the full routine (class + exam) as one PDF. Leave the group empty to show an exam to everyone.",req:["date"],cols:[[ "g","Group (— = all groups, or pick A1 & B1 / A2 & B2)","@gx",1],["code","Subject","@code",1],["title","Exam name (e.g. Mid Term, Class Test 1)"],["date","Exam date","date",1],["start","Starts at","time",1],["end","Ends at","time",1],["room","Room / hall"],["note","Note for students (optional)","area"]],def:()=>({g:F.eg||F.g||"",code:"",title:"",date:new Date().toISOString().slice(0,10),start:"",end:"",room:"",note:""})},
+exams:{t:"Exam routine",noun:"exam",desc:"Add each exam with its date, time and room. Students see them in View Routine > Exam routine, and can download the full routine (class + exam) as one PDF. Tap several groups at once (for example A1 + B1 + A2 + B2) so you add the exam only one time. All groups shows it to everyone.",req:["date"],cols:[["g","Groups (tap one or more: A1, B1, A2, B2 — or All groups)","gms",1],["code","Subject","@code",1],["title","Exam name (e.g. Mid Term, Class Test 1)"],["date","Exam date","date",1],["start","Starts at","time",1],["end","Ends at","time",1],["room","Room / hall"],["note","Note for students (optional)","area"]],def:()=>({g:F.eg||F.g||"",code:"",title:"",date:new Date().toISOString().slice(0,10),start:"",end:"",room:"",note:""})},
 timings:{t:"Time changes",noun:"time change",desc:"Change the period times for some days. Pick the dates and how long each period is. By default it applies to everyone (1st and 2nd shift) so you set it only once. Choose a specific group only if one shift needs different times. Outside these dates the normal times from Settings are used.",req:["sc","from"],cols:[["sc","Applies to","@tsc",1],["from","From date","date",1],["to","Until date (blank = no end)","date",1],["start","First period starts (blank = normal)","time",1],["len","Each period, minutes (blank = normal)","num",1],["reason","Note shown to students (optional)"]],def:()=>({sc:F.ts||"ALL",from:new Date().toISOString().slice(0,10),to:"",start:"",len:"",reason:""})},
 routine:{t:"Class routine",noun:"class",desc:"",cols:[["g","Group (A1 & B1 / A2 & B2 adds the class to both)","@gx",1],["day","Day","@day",1],["code","Subject","@code"],["t","Teacher","@t"],["room","Room"],["bl","Building for this class (leave empty to use the subject's building)","bld"],["a","From period","@per",1],["z","To period","@per",1]],def:()=>({g:F.g||groupIds()[0]||"",day:F.day??0,code:"",t:"",room:"",bl:"",a:1,z:1})},
 homework:{t:"Homework",noun:"homework",desc:"Tasks for students. Pick a group (or leave it blank for all groups). You can attach an image or a PDF; students open the task to read the details and download the file.",req:["title"],cols:[["g","Group (— = all groups, or pick A1 & B1 / A2 & B2)","@gx",1],["code","Subject","@code",1],["title","Homework title"],["due","Due date","date",1],["text","Details","area"],["file","Image or PDF, up to 100 MB (optional)","file"]],def:()=>({g:F.g||"",code:"",title:"",due:"",text:"",file:"",fname:"",mime:""})},
@@ -373,7 +373,7 @@ subjects:r=>({lead:`<span class=sw style="background:${esc(r.color2&&/^#[0-9a-f]
 teachers:r=>({lead:esc((r.name||"?").trim()[0]||"?").toUpperCase(),t:(r.name||"Unnamed")+(r.title?" ("+r.title+")":""),s:[r.key,(M.sub[r.code]||{}).name,{AB:"Groups A & B",A:"Group A",B:"Group B"}[r.groups],r.phone,r.ci==="yes"&&"CI"].filter(Boolean).join(" · ")}),
 groups:r=>({lead:esc(r.id||"?"),t:r.guide||"No guide yet",s:[r.title,r.phone].filter(Boolean).join(" · ")||"No phone"}),
 timings:r=>{const L=+r.len||0,x=r.start?t12(mm(r.start)):null;return{lead:ic("clock"),t:(TSL[r.sc]||r.sc||"?")+" · "+tr(r),s:[x&&"First period "+x.t+" "+x.s,L&&L+" min per period",!x&&!L&&"No change set",r.reason].filter(Boolean).join(" · "),tags:`<span class=tag>${esc(TSL[r.sc]||r.sc||"")}</span>`+(tAct(r)?`<span class="tag ok">Active now</span>`:"")}},
-exams:r=>{const x=r.start?t12(mm(r.start)):null,y=r.end?t12(mm(r.end)):null;return{lead:ic("edit"),t:(M.sub[r.code]||{}).name||r.code||r.title||"Untitled exam",s:[r.title&&r.code?r.title:"",r.date&&hf(r.date),x&&(x.t+" "+x.s+(y?" – "+y.t+" "+y.s:"")),r.room&&"Room "+r.room].filter(Boolean).join(" · "),tags:`<span class=tag>${esc(GL2(r.g)||"All groups")}</span>`+(r.date&&r.date<new Date().toISOString().slice(0,10)?`<span class=tag>Finished</span>`:"")}},
+exams:r=>{const x=r.start?t12(mm(r.start)):null,y=r.end?t12(mm(r.end)):null;return{lead:ic("edit"),t:(M.sub[r.code]||{}).name||r.code||r.title||"Untitled exam",s:[r.title&&r.code?r.title:"",r.date&&hf(r.date),x&&(x.t+" "+x.s+(y?" – "+y.t+" "+y.s:"")),r.room&&"Room "+r.room].filter(Boolean).join(" · "),tags:`<span class=tag>${esc(exGN(r.g))}</span>`+(r.date&&r.date<new Date().toISOString().slice(0,10)?`<span class=tag>Finished</span>`:"")}},
 holidays:r=>({lead:ic("lock"),t:r.reason||"College closed",s:hr(r),tags:`<span class=tag>${hn(r)} day${hn(r)>1?"s":""}</span>`}),
 links:r=>({lead:ic("link"),t:r.name||"Untitled link",s:r.sub||"",tags:[r.group&&`<span class=tag>${esc(GL2(r.group))}</span>`,r.wa&&`<span class="tag ok">WhatsApp</span>`,r.ms&&`<span class=tag>Messenger</span>`].filter(Boolean).join("")}),
 homework:r=>({lead:ic("book"),t:r.title||"Untitled homework",s:[(M.sub[r.code]||{}).name||r.code,r.due&&"Due "+hf(r.due),(r.text||"").replace(/\s+/g," ").slice(0,60)].filter(Boolean).join(" · "),tags:`<span class=tag>${esc(GL2(r.g)||"All groups")}</span>${r.file?`<span class=tag>${/^image/.test(r.mime||"")?"Image":"PDF"} attached</span>`:""}`}),
@@ -724,8 +724,11 @@ function shiftShare(stale){if(stale())return;
 function shSave(b){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=shType()+"-"+Date.now()+".png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 
 /* ---------- Exam routine: group dropdown (A1, B1, A2, B2, A1 & B1, A2 & B2) + image download ---------- */
+const exGs=g=>{g=String(g||"").trim();return !g?[]:COMBO[g]?COMBO[g].slice():g.split(",").map(x=>x.trim()).filter(Boolean)};
+const exGN=g=>{const L=exGs(g);return L.length?L.join(" + "):"All groups"};
+const exNorm=g=>{const G=groupIds(),L=G.filter(x=>exGs(g).includes(x));if(!L.length||L.length===G.length)return"";if(L.length===2&&L.join()==="A1,B1")return"A1B1";if(L.length===2&&L.join()==="A2,B2")return"A2B2";return L.join(",")};
 const exSel=()=>{const v=F.eg||"";return v?(COMBO[v]?COMBO[v].slice():[v]):null};
-const exOf=r=>{const S=exSel();if(!S)return true;const g=(r&&r.g)||"";return !g||S.includes(g)||(COMBO[g]||[]).some(x=>S.includes(x))};
+const exOf=r=>{const S=exSel();if(!S)return true;const g=(r&&r.g)||"";return !g||exGs(g).some(x=>S.includes(x))};
 const exOpts=()=>{const o=OP.gx(),cb=o.filter(x=>COMBO[x[0]]),sg=o.filter(x=>!COMBO[x[0]]);return[["","All groups"],...cb,...sg]};
 const exCount=()=>(D.exams||[]).filter(r=>r&&r.date&&exOf(r)).length;
 const exBar=()=>{const n=exCount();return`<div class="card" style="padding:16px;margin:0 0 14px"><div class="row" style="align-items:flex-end;gap:12px">
@@ -765,6 +768,7 @@ const _cr=(a,b)=>{const x=_lum(a),y=_lum(b);return(Math.max(x,y)+.05)/(Math.min(
  const exTime=x=>{const a=mm(x.s),b=mm(x.e);if(isFinite(a)&&isFinite(b)&&b>a)return rng(a,b);if(isFinite(a)){const f=f12(a);return f.l+" "+f.t+(BNL?" থেকে":" onwards")}return""};
  const exRoom=x=>x.rm?(isNaN(x.rm)?x.rm:bn(x.rm)):"";
  const exDay=x=>{const d=exDt(x.d);return DAYS[d.getDay()]+", "+bn(d.getDate())+" "+MON[d.getMonth()]};
+const exWk=x=>DAYS[exDt(x.d).getDay()];
  const NM=Object.fromEntries((D.subjects||[]).filter(x=>x.code).map(x=>[x.code,x.name||x.code]));
  const COL=Object.fromEntries((D.subjects||[]).filter(x=>x.code&&/^#[0-9a-f]{6}$/i.test(x.color||"")).map(x=>[x.code,x.color]));
  const COL2=Object.fromEntries((D.subjects||[]).filter(x=>x.code&&/^#[0-9a-f]{6}$/i.test(x.color2||"")).map(x=>[x.code,x.color2]));
@@ -799,11 +803,11 @@ const _cr=(a,b)=>{const x=_lum(a),y=_lum(b);return(Math.max(x,y)+.05)/(Math.min(
  try{for(const w of[500,600,700,800]){await document.fonts.load(w+' 20px "ShurjoWeb"','০১২৩৪৫৬৭৮৯');await document.fonts.load(w+' 20px "Redaction"','Aa0')}}catch(e){}
  const A=exList();if(!A.length){toast("There is no exam for this group yet",1);return null}
  const L=A.filter(e=>exWhen(e.d).c!=="past").concat(A.filter(e=>exWhen(e.d).c==="past"));
- const F='"Redaction","ShurjoWeb",sans-serif',W=952,pad=44,HH=328,GAP=18,FT=133,cx=pad,cw=W-pad*2;
+ const F='"Redaction","ShurjoWeb",sans-serif',W=952,pad=44,HH=328,GAP=18,FT=133,cx=pad,cw=W-pad*2,DX=122;
  const mx=document.createElement("canvas").getContext("2d");
  const wrap=(t,w,font,max)=>{mx.font=font;const o=[];let l="";for(const ch of String(t).split(" ")){const n=l?l+" "+ch:ch;if(mx.measureText(n).width>w&&l){o.push(l);l=ch}else l=n}o.push(l);if(o.length>max){o.length=max;let t2=o[max-1];while(t2.length>1&&mx.measureText(t2+"…").width>w)t2=t2.slice(0,-1);o[max-1]=t2+"…"}return o};
  const exR=e=>(exTime(e)||e.rm?1:0)+(e.ti&&e.c?1:0);
- L.forEach(e=>{e.nl=e.n?wrap(e.n,cw-28-24-34,"600 21px "+F,2):[];e.h=146+38*exR(e)+(e.nl.length?e.nl.length*28+8:0)});
+ L.forEach(e=>{e.nl=e.n?wrap(e.n,cw-28-24-34-DX,"600 21px "+F,2):[];e.h=146+38*exR(e)+(e.nl.length?e.nl.length*28+8:0)});
  const Y0=HH+66,H=Y0+L.reduce((a,x)=>a+x.h+GAP,0)-GAP+44+FT;
  let S=2;if(W*H*S*S>QCAP)S=Math.max(1,Math.sqrt(QCAP/(W*H)));
  const cv=document.createElement("canvas");cv.width=Math.round(W*S);cv.height=Math.round(H*S);
@@ -827,12 +831,12 @@ const _cr=(a,b)=>{const x=_lum(a),y=_lum(b);return(Math.max(x,y)+.05)/(Math.min(
  {const inst=(_S&&_S.institute)||"",city=(_S&&_S.city)||(/^(govt|government)\b/i.test(inst)?"":inst.split(" ")[0]);
   x.fillStyle="#0f172a";x.fillText(ft(inst,W-164-300,"700",23,14),164,city?70:86);
   if(city){x.fillStyle="#64748b";x.fillText(ft(city,300,"500",20,13),164,97)}}
- {const t1=ft(T.title,660,"800",45,28);x.fillStyle=HG(x,57,660*GSPAN)||"#0f172a";x.fillText(t1,57,176)}
+ {const t1=ft(T.title,Math.min(660,W-54-Math.max(166,Math.min(300,Math.ceil((()=>{x.font="800 "+(String(GROUP).length>2?46:74)+"px "+F;return x.measureText(String(GROUP)).width})()+56)))-57-20),"800",45,28);x.fillStyle=HG(x,57,660*GSPAN)||"#0f172a";x.fillText(t1,57,176)}
  {const a=A[0].d,b=A[A.length-1].d;x.font="600 27px "+F;x.fillStyle="#475569";x.fillText(fdt(a)+(b!==a?" – "+fdt(b):""),57,227)}
- {const bx=W-54-166,by=52,bg=x.createLinearGradient(bx,by,bx+166,by+125);bg.addColorStop(0,"#eef0ff");bg.addColorStop(1,"#e2e0ff");
-  x.save();x.shadowColor="rgba(99,102,241,.14)";x.shadowBlur=18;x.shadowOffsetY=6;rr(bx,by,166,125,30,bg);x.restore();rr(bx,by,166,125,30,null,"#cdd2fb");
-  x.textAlign="center";x.fillStyle="#64748b";x.font="700 23px "+F;x.fillText(GRL,bx+83,by+40);
-  x.fillStyle="#3b37c4";x.font="800 "+(String(GROUP).length>2?50:74)+"px "+F;x.fillText(String(GROUP),bx+83,by+108);x.textAlign="left"}
+ {const GS=String(GROUP),gl=GS.length>2,gs0=gl?46:74;x.font="800 "+gs0+"px "+F;const gtw=x.measureText(GS).width,gw=Math.max(166,Math.min(300,Math.ceil(gtw+56))),bx=W-54-gw,by=52,bg=x.createLinearGradient(bx,by,bx+gw,by+125);bg.addColorStop(0,"#eef0ff");bg.addColorStop(1,"#e2e0ff");
+  x.save();x.shadowColor="rgba(99,102,241,.14)";x.shadowBlur=18;x.shadowOffsetY=6;rr(bx,by,gw,125,30,bg);x.restore();rr(bx,by,gw,125,30,null,"#cdd2fb");
+  x.textAlign="center";x.fillStyle="#64748b";x.font="700 23px "+F;x.fillText(GRL,bx+gw/2,by+40);
+  x.fillStyle="#3b37c4";x.fillText(ft(GS,gw-36,"800",gs0,22),bx+gw/2,by+108);x.textAlign="left"}
  {let px=52;for(const t of[deptTxt(),(_S&&_S.semester)||"",SHT].filter(Boolean)){x.font="600 22px "+F;const w=x.measureText(t).width+42;rr(px,251,w,51,25.5,"#eceeff","#dfe3ff");x.fillStyle="#4f46e5";x.fillText(t,px+21,284);px+=w+13}}
  const up=L.filter(e=>exWhen(e.d).c!=="past").length;
  x.fillStyle="#475569";x.font="700 26px "+F;x.fillText(T.total(L.length,up&&up!==L.length?up:0),pad,HH+38);
@@ -842,23 +846,27 @@ const _cr=(a,b)=>{const x=_lum(a),y=_lum(b);return(Math.max(x,y)+.05)/(Math.min(
  const dr=async(n,c,a,b,s)=>{const im=await ic(n,c);if(im)x.drawImage(im,a,b,s,s)};
  const al=(h,a)=>{const c=_rgb(h);return c?"rgba("+c[0]+","+c[1]+","+c[2]+","+a+")":h};
  for(const e of L){
-  const dc=e.c==="25811"?"28511":e.c,c=COL[e.c]||COL[dc]||"#6366f1",c2=COL2[e.c]||COL2[dc]||"",nm=NM[e.c]||NM[dc]||exName(e),it={n:nm,c,c2,prac:false},cc=fit(c),mu="#64748b",w=exWhen(e.d),h=e.h,past=w.c==="past",tx=cx+28,iw=cw-28-24;
+  const dc=e.c==="25811"?"28511":e.c,c=COL[e.c]||COL[dc]||"#6366f1",c2=COL2[e.c]||COL2[dc]||"",nm=NM[e.c]||NM[dc]||exName(e),it={n:nm,c,c2,prac:false},cc=fit(c),mu="#64748b",w=exWhen(e.d),h=e.h,past=w.c==="past",tx=cx+28+DX,iw=cw-28-24-DX;
   x.save();if(past)x.globalAlpha=.6;
   x.save();x.shadowColor="rgba(15,23,42,.09)";x.shadowBlur=22;x.shadowOffsetY=7;rr(cx,y,cw,h,28,"#ffffff");x.restore();rr(cx,y,cw,h,28,null,"#e9edf6");
   x.save();x.beginPath();x.roundRect(cx,y,cw,h,28);x.clip();const ag=x.createLinearGradient(0,y,0,y+h);ag.addColorStop(0,c);ag.addColorStop(1,c2?c2:al(c,.55));x.fillStyle=ag;x.fillRect(cx,y,5,h);x.restore();
   try{await crWm(x,it,cx,y,cw,h,28)}catch(err){}
-  x.beginPath();x.arc(cx+52,y+50,25,0,7);x.fillStyle=GLX(x,cx+27,y+25,cx+77,y+75,it,.16);x.fill();await dr(crSic(nm,false),cc,cx+52-14,y+50-14,28);
+  x.beginPath();x.arc(cx+52+DX,y+50,25,0,7);x.fillStyle=GLX(x,cx+27+DX,y+25,cx+77+DX,y+75,it,.16);x.fill();await dr(crSic(nm,false),cc,cx+52+DX-14,y+50-14,28);
+  {const dd=exDt(e.d),bx0=cx+16,by0=y+16,bw0=DX-4,bh0=h-32,dg=x.createLinearGradient(bx0,by0,bx0+bw0,by0+bh0);dg.addColorStop(0,al(c,.16));dg.addColorStop(1,al(c2||c,.07));
+   rr(bx0,by0,bw0,bh0,22,dg,al(c,.38));x.textAlign="center";const mid=bx0+bw0/2,top=by0+(bh0-92)/2;
+   x.font="800 62px "+F;x.fillStyle=GF(x,mid-30,60/GSPAN,it,cc);x.fillText(bn(dd.getDate()),mid,top+54);
+   const ms=ft(MON[dd.getMonth()],bw0-16,"700",23,13);x.fillStyle=cc;x.fillText(ms,mid,top+90);x.textAlign="left"}
   /* when badge (same shape as the type badge on class cards) */
   const sp=w.c==="now"||w.c==="soon"||w.c==="past",pc=w.c==="now"?"#dc2626":w.c==="soon"?"#b45309":w.c==="past"?"#64748b":c,pd=sp?pc:(c2||c),pt=sp?pc:cc;
   x.font="700 18px "+F;const bt=w.t,tw=x.measureText(bt).width+46,bx=cx+cw-tw-18,by=y+18;
   rr(bx,by,tw,38,19,al(pc,.10),al(pc,.45));x.fillStyle=al(pc,.24);x.beginPath();x.arc(bx+21,by+19,8.5,0,7);x.fill();x.fillStyle=pd;x.beginPath();x.arc(bx+21,by+19,5,0,7);x.fill();
   x.fillStyle=pt;x.fillText(bt,bx+37,by+26);
   /* subject name (gradient when the subject has a second colour) */
-  {const t1=ft(nm,bx-14-(cx+88),"800",26,15);x.fillStyle=GF(x,cx+88,x.measureText(t1).width/GSPAN,it,"#0f172a");x.fillText(t1,cx+88,y+46)}
+  {const t1=ft(nm,bx-14-(cx+88+DX),"800",26,15);x.fillStyle=GF(x,cx+88+DX,x.measureText(t1).width/GSPAN,it,"#0f172a");x.fillText(t1,cx+88+DX,y+46)}
   /* date + code */
   const T0=y+90;
   await dr("cal",cc,tx,T0,34);
-  {const dt=ft(exDay(e),iw-48-(e.c?170:0),"800",35,18);x.fillStyle=GF(x,tx+46,x.measureText(dt).width/GSPAN,it,cc);x.fillText(dt,tx+46,T0+28);
+  {const dt=ft(exWk(e),iw-48-(e.c?170:0),"800",35,18);x.fillStyle=GF(x,tx+46,x.measureText(dt).width/GSPAN,it,cc);x.fillText(dt,tx+46,T0+28);
    if(e.c){const tw2=x.measureText(dt).width,cs="· "+T.code+" "+bn(dc);x.font="600 18px "+F;if(46+tw2+12+x.measureText(cs).width<=iw){x.fillStyle=mu;x.fillText(cs,tx+46+tw2+12,T0+28)}}}
   let ry=y+142;const c2x=tx+Math.floor(iw*.46),tW=c2x-tx-34-8,tW2=tx+iw-c2x-34,tm=exTime(e),rm=exRoom(e);
   if(tm||rm){
@@ -1038,7 +1046,7 @@ function check(s,d,i,sub){const c=SC[s];if(s==="notices"&&sub){if(!d.code)return
   if(d.pop==="yes"){const a=(d.popFrom||"")+(d.popFrom?"T"+(d.popFromT||"00:00"):""),b=(d.popTo||"")+(d.popTo?"T"+(d.popToT||"23:59"):"");if(d.popFrom&&d.popTo&&b<a)return["The popup can't end before it starts.",0];
    if(!d.popTo&&!d.dl)return["",("Heads up: this popup has no end date and no deadline, so it will keep appearing (see “How often the popup shows”) until you remove it or turn it off. Press the button again to keep it.")]}}
  if(s==="settings"){const L=String(d.periodLen==null?"":d.periodLen).replace(/[\u09e6-\u09ef]/g,c=>c.charCodeAt(0)-2534).replace(/\D/g,"");if(String(d.periodLen||"").trim()){if(!L||+L<10||+L>120)return["Period length must be a number between 10 and 120 minutes.",0];d.periodLen=L}}
- if(s==="exams"){if(!d.date)return["Choose the exam date.",0];if(!d.code&&!String(d.title||"").trim())return["Choose a subject or type an exam name.",0];d.title=String(d.title||"").trim().slice(0,60);d.room=String(d.room||"").trim().slice(0,40);d.note=String(d.note||"").trim().slice(0,300);if(d.start&&d.end&&d.end<=d.start)return["The end time must be after the start time.",0]}
+ if(s==="exams"){d.g=exNorm(d.g);if(!d.date)return["Choose the exam date.",0];if(!d.code&&!String(d.title||"").trim())return["Choose a subject or type an exam name.",0];d.title=String(d.title||"").trim().slice(0,60);d.room=String(d.room||"").trim().slice(0,40);d.note=String(d.note||"").trim().slice(0,300);if(d.start&&d.end&&d.end<=d.start)return["The end time must be after the start time.",0]}
  if(s==="holidays"&&d.to&&d.to<d.from)return["The last day off can't be before the first day.",0];
  if(s==="timings"){if(d.to&&d.to<d.from)return["“Until date” can't be before “From date”.",0];d.len=String(d.len||"").replace(/\D/g,"");if(d.sc==="ALL")d.start="";if(d.sc==="ALL"&&!d.len)return["For All groups, set the period length (each shift keeps its own start time).",0];if(!d.start&&!d.len)return["Set the first period's start time, the period length, or both.",0];if(d.len&&(+d.len<10||+d.len>120))return["Period length must be between 10 and 120 minutes.",0];F.ts=d.sc}
  if(s==="routine"){d.bl=String(d.bl||"").trim().slice(0,60);if(!d.bl)delete d.bl;if(!d.g)return["Choose a group.",0];if(!d.code)return["Choose a subject.",0];d.a=+d.a;d.z=+d.z;if(!(d.a>=1&&d.z<=7&&d.a<=d.z))return["“From period” must be the same as or before “To period”.",0];
@@ -1046,6 +1054,7 @@ function check(s,d,i,sub){const c=SC[s];if(s==="notices"&&sub){if(!d.code)return
   const k=d.t&&D.routine.find((r,j)=>j!==i&&r.g!==d.g&&+r.day===+d.day&&r.t===d.t&&!(+r.z<d.a||+r.a>d.z));if(k)return["",("Heads up: "+d.t+" is also teaching "+k.g+" in "+lblPer(k)+" on "+DAYS[d.day]+". Press the button again to keep it.")]}
  return["",""]}
 function openSheet(s,i,pre,gi){const isNew=i<0;if(!isNew&&!D[s][i])return;const sub=s==="notices"&&(isNew?NSUB():!!D[s][i].code),c=sub?SNC:s==="notices"?SCG:SC[s];const d=Object.assign(isNew?c.def():clone(D[s][i]),pre||{});if(sub&&!d.hlTxt)d.hlTxt=d.title||"";if(s==="routine"&&isNew&&pre&&pre.a)d.z=pre.z??pre.a;
+ if(s==="exams"&&d.g)d.g=exGs(d.g).join(",");
  const verb=isNew?"Add":"Update",L=layer(`<div class=dh><h2>${isNew?"Add":"Edit"} ${c.noun}</h2><button class="btn g sq" data-x aria-label=Close>${ic("x")}</button></div><div class=db><form class=fg novalidate>${FORM(c,d,gi)}<button hidden></button></form><p class=err id=se role=alert></p></div><div class=sf>${!isNew&&!c.single?`<button class="btn d" data-del type=button>${ic("trash",18)}Delete</button><span style="flex:1"></span>`:""}<button class=btn data-x type=button>Cancel</button><button class="btn p" data-ok type=button>${verb} ${c.noun}</button></div>`,{lock:1,side:1});
  const el=L.el,se=$("#se",el);let warned="";
  const tsAll=()=>{if(s!=="timings")return;const f=el.querySelector("[data-k=start]"),fl=f&&f.closest(".f");if(fl)fl.hidden=d.sc==="ALL";if(d.sc==="ALL"){d.start="";if(f)f.value=""}};
