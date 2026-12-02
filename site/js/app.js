@@ -1222,8 +1222,14 @@ window.__crApply=()=>{
    ap.onclick=e=>{if(e.target.id==="ap")hide()};
    addEventListener("appinstalled",()=>{installed=true;ls.set("done");hide();if(instDone)instDone(true);else if(!pg.classList.contains("show"))card.style.display="none"});
    // Chrome/Edge/Samsung fire this only when the app is NOT installed yet: no event = already installed, so show nothing
-   if(bip)addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;offer()});
-   else if(ls.get()!=="done")offer();
+   // new visitors must notice the app: show the card even when the browser sends no install event (manual steps open instead),
+   // and pop the install sheet once on first visits (again only after the "later" snooze ends)
+   const snoozed=()=>{const v=ls.get()||"";if(v==="done")return true;const m=/^later:(\d+):(\d+)$/.exec(v);return !!m&&Date.now()-(+m[1])<(+m[2])*864e5};
+   const autoPop=()=>{if(snoozed()||document.body.classList.contains("lock")||ap.classList.contains("show"))return;show()};
+   let popT=0;const schedPop=()=>{clearTimeout(popT);popT=setTimeout(autoPop,4000)};
+   if(bip)addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;offer();schedPop()});
+   setTimeout(()=>{if(ls.get()!=="done"&&card.style.display==="none"){offer();schedPop()}},bip?2500:300);
+   if(!bip&&ls.get()!=="done")schedPop();
   }
  }
 // ---- auto update: whenever the user is online, fetch the newest data and reload if it changed

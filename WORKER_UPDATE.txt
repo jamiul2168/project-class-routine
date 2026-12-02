@@ -14,7 +14,7 @@ EDIT 2 - validate exam rows (optional but recommended)
    if(b.section==="exams"){const T=v=>/^([01]?\d|2[0-3]):[0-5]\d$/.test(String(v||"").trim());
     const bad=b.data.find(r=>!r||typeof r!=="object"||!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date||""))||(r.start&&!T(r.start))||(r.end&&!T(r.end)));
     if(bad)return J({error:"Each exam needs a valid date (YYYY-MM-DD) and valid times like 10:00."},400);
-    b.data=b.data.map(r=>({g:String(r.g||"").slice(0,4),title:String(r.title||"").trim().slice(0,60),code:String(r.code||"").slice(0,20),date:r.date,start:String(r.start||"").trim(),end:String(r.end||"").trim(),room:String(r.room||"").trim().slice(0,40),note:String(r.note||"").trim().slice(0,300)}))}
+    b.data=b.data.map(r=>({g:String(r.g||"").slice(0,40),title:String(r.title||"").trim().slice(0,60),code:String(r.code||"").slice(0,20),date:r.date,start:String(r.start||"").trim(),end:String(r.end||"").trim(),room:String(r.room||"").trim().slice(0,40),note:String(r.note||"").trim().slice(0,300)}))}
 
 No database migration is needed: the "exams" section is created automatically the first time you publish it.
 
@@ -22,3 +22,9 @@ SUBJECT NOTICE (no edit needed normally)
   Notices now can carry 5 extra fields: code, hg, hlFrom, hlTo, hlTxt.
   The worker normally saves notice rows as they are. Only if your worker strips unknown
   notice fields, add these 5 to the allowed list.
+
+EXAM GROUPS (A1, B1, A2, B2 together)
+  The exam form now lets you tap several groups at once. They are saved as a list like "A1,B1,A2,B2"
+  (A1+B1 stays "A1B1", A2+B2 stays "A2B2", all four = empty = all groups).
+  If you already added EDIT 2 above, change   g:String(r.g||"").slice(0,4)   to   g:String(r.g||"").slice(0,40)
+  otherwise the Worker cuts a list such as "A1,B1,A2" down to 4 characters.

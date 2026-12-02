@@ -17,3 +17,15 @@ index.html ekhon 3 file: `site/index.html`, `site/css/style.css`, `site/js/boot.
 - Students: that subject's class card is highlighted in red with the notice text (daily + weekly view). Tapping it opens the full notice.
 - The highlight and notice text also appear in the saved/shared picture (daily and weekly).
 - Uses 5 extra fields on notices: code, hg, hlFrom, hlTo, hlTxt. No new section is needed: subject notices are the same `notices` rows that have a subject (code); the Notices page lists the others. No Worker change. Subject notices are not shown in the students' main Notices list/count/search; they appear only on the highlighted class card (tap opens the full notice). Bump `sw.js` VERSION when deploying (app.js changed). (If your Worker removes unknown fields from notices, allow these 5.)
+
+## Exam routine: group dropdown + image download from admin (new)
+- Admin > "Exam routine": a new **Group** dropdown at the top: All groups, **A1 & B1**, **A2 & B2**, A1, B1, A2, B2. It filters the list below and chooses what goes in the image.
+- **Download image** button (next to the dropdown) saves the exam routine as a PNG for the selected group. "A1 & B1" or "A2 & B2" puts both groups together in one image (exams for all groups are included too; each card shows its group). Choose the image language (বাংলা / English).
+- Only `site/admin.html` changed. No Worker change, no `sw.js` bump needed.
+- The admin exam picture now uses the SAME design as the student site (header card, group box, subject icon, glow, "N days left" badge, gradient frame). The exam date is bigger in both the student card (css/style.css) and the picture. Student side changed: `site/css/style.css` + `site/sw.js` (VERSION cr-v41).
+
+## Exam routine: multi-group + date box (new)
+- Admin > Exam routine > Add/Edit: **Groups** are now tap-chips (A1, B1, A2, B2). Pick any mix at once, or "All groups". Saved as e.g. `A1,B1,A2,B2` (Worker: see WORKER_UPDATE.txt, slice 4 -> 40).
+- Image: the Group box on the header now grows to fit "A1 & B1" / "A2 & B2" (text no longer overflows).
+- Every exam card (student site + both pictures) has a separate big date box at the far left: day number on top, month name below.
+- Changed: `site/admin.html`, `site/js/app.js`, `site/css/style.css`, `site/sw.js` (VERSION cr-v42), WORKER_UPDATE.txt.
