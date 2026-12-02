@@ -1649,31 +1649,29 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 
 /* ===== INSTALL CARD v2: colorful, white button, eye-catching ===== */
 .app{position:relative;overflow:hidden;border:0!important;color:#fff;
- background:linear-gradient(120deg,#6d28d9,#c026d3,#f43f5e,#f59e0b,#6d28d9)!important;background-size:300% 300%!important;
- animation:appIn .5s ease both,appFlow 7s ease-in-out infinite!important;box-shadow:0 12px 28px -8px rgba(192,38,211,.55),0 4px 10px rgba(244,63,94,.25)!important}
+ background:linear-gradient(120deg,#4338ca,#6366f1,#06b6d4,#7c3aed,#4338ca)!important;background-size:300% 300%!important;
+ animation:appIn .5s ease both,appFlow 7s ease-in-out infinite!important;box-shadow:0 12px 28px -8px rgba(79,70,229,.55),0 4px 10px rgba(6,182,212,.25)!important}
 .app::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-120%);animation:appShine 3.2s ease-in-out infinite;pointer-events:none}
 .app::after{content:"";position:absolute;right:-22px;top:-26px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.14);pointer-events:none}
 .app .at{position:relative;z-index:1}
 .app .at b{color:#fff!important;font-size:16.5px!important;font-weight:800;letter-spacing:.2px;text-shadow:0 1px 6px rgba(0,0,0,.25)}
 .app .at small{color:rgba(255,255,255,.92)!important}
 .app .al{position:relative;z-index:1;box-shadow:0 0 0 3px rgba(255,255,255,.55),0 6px 16px rgba(0,0,0,.25)!important;animation:appFloat 2.4s ease-in-out infinite}
-.app .ab{position:relative;z-index:1;background:#fff!important;color:#a21caf!important;font-weight:800;border:0;
+.app .ab{position:relative;z-index:1;background:#fff!important;color:#4338ca!important;font-weight:800;border:0;
  box-shadow:0 6px 16px rgba(0,0,0,.25)!important;animation:appPulse 1.8s ease-in-out infinite}
-.app .ab .i{color:#a21caf!important;animation:appBounce 1.4s ease-in-out infinite}
+.app .ab .i{color:#4338ca!important;animation:appBounce 1.4s ease-in-out infinite}
 .app .ab.ld{color:transparent!important}
-.app .ab.ld::after{border-color:rgba(162,28,175,.25)!important;border-top-color:#a21caf!important}
+.app .ab.ld::after{border-color:rgba(67,56,202,.25)!important;border-top-color:#4338ca!important}
 @keyframes appFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @keyframes appShine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 @keyframes appFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes appPulse{0%,100%{transform:scale(1);box-shadow:0 6px 16px rgba(0,0,0,.25),0 0 0 0 rgba(255,255,255,.7)}50%{transform:scale(1.06);box-shadow:0 8px 20px rgba(0,0,0,.3),0 0 0 8px rgba(255,255,255,0)}}
 @keyframes appBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
 @media (prefers-reduced-motion:reduce){.app,.app::before,.app .al,.app .ab,.app .ab .i{animation:none!important}}
-/* install popup */
-#ap .head{background:linear-gradient(120deg,#6d28d9,#c026d3,#f43f5e)!important;color:#fff!important}
-#ap .head h2,#ap .head .date{color:#fff!important}
-#ap .head .close{background:rgba(255,255,255,.22)!important;color:#fff!important}
-#ap .apl img{box-shadow:0 0 0 4px rgba(192,38,211,.25),0 12px 28px rgba(192,38,211,.4)!important;animation:appFloat 2.4s ease-in-out infinite}
+/* install popup: keeps the site's own modal look (white head, gradient title, rainbow border) */
+#ap .apl img{box-shadow:0 0 0 4px rgba(99,102,241,.18),0 12px 28px rgba(79,70,229,.32)!important;animation:appFloat 2.4s ease-in-out infinite}
 #ap .apf .ck{background:linear-gradient(135deg,#22c55e,#16a34a)!important;color:#fff!important}
-#ap .apa .apg{background:linear-gradient(120deg,#6d28d9,#c026d3,#f43f5e)!important;color:#fff!important;font-weight:800;box-shadow:0 8px 20px rgba(192,38,211,.45)!important;animation:appPulse 1.8s ease-in-out infinite}
+#ap .apa .apg{background:linear-gradient(135deg,#4338ca,#6366f1 55%,#06b6d4)!important;color:#fff!important;font-weight:800;box-shadow:0 8px 20px rgba(79,70,229,.4)!important;animation:appPulse 1.8s ease-in-out infinite}
 #ap .apa .apg .i{color:#fff!important}
 #ap .apa .apg.ld{color:transparent!important}
+@media (prefers-reduced-motion:reduce){#ap .apl img,#ap .apa .apg{animation:none!important}}

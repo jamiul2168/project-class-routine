@@ -3,7 +3,7 @@
 <head>
 
 <meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https://class-routine-backend.jhbd.workers.dev; connect-src 'self' https://api.class-routine.jhbd.dev.cv https://class-routine-backend.jhbd.workers.dev https://res.cloudinary.com blob: data:; frame-src https://api.class-routine.jhbd.dev.cv https://class-routine-backend.jhbd.workers.dev blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Class Routine</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta property="og:type" content="website">
@@ -39,7 +39,7 @@
 
 
 
-<script>window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e});</script>
+<script>["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e});</script>
 <link rel="stylesheet" href="css/style.css">
 <script src="js/boot.js"></script>
 </head>
