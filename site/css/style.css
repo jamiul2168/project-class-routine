@@ -1679,9 +1679,9 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 /* বিষয়ভিত্তিক নোটিশ: অটো স্লাইড */
 .nslsec[hidden]{display:none}
 .nsl{position:relative}
-.nsl-t{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-radius:16px}
+.nsl-t{position:relative;padding:2px;scroll-padding:0 2px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-radius:16px}
 .nsl-t::-webkit-scrollbar{display:none}
-.nsl-s{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid #fda4af;border-radius:16px;background:linear-gradient(90deg,#fff1f2,#fff7ed);color:#881337;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.nsl-s{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid #fda4af;border-radius:16px;background:linear-gradient(90deg,#fff1f2,#fff7ed);color:#881337;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
 .nsl-s:active{transform:scale(.99)}
 .nsl-s .sni{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e11d48;color:#fff;animation:snbl 1.6s ease-in-out infinite}
 .nsl-s .sni .i{width:18px;height:18px;color:#fff}
@@ -1698,3 +1698,7 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 @media(prefers-reduced-motion:reduce){.nsl-s .sni{animation:none}}
 
 .nslsec{margin:0 0 10px}
+
+/* subject notice click: briefly flash the class card it jumped to */
+.item.nsfl{animation:nsflash 1.6s ease-out 1!important}
+@keyframes nsflash{0%{box-shadow:0 0 0 0 rgba(244,63,94,.65)}60%{box-shadow:0 0 0 10px rgba(244,63,94,0)}100%{box-shadow:0 0 0 0 rgba(244,63,94,0)}}

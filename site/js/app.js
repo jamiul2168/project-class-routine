@@ -915,18 +915,25 @@ let closeNt=()=>{$("ntov").classList.remove("show");document.body.classList.remo
 /* ক্লাস কার্ডের নোটিশ ব্যানারে চাপ দিলে পুরো নোটিশ খুলবে */
 /* হোমের সাবজেক্ট নোটিশ কার্ডে চাপ দিলে: ওই সাবজেক্টের যে দিনের ক্লাস আছে সেই দিনের ক্লাস রুটিন খোলে (নোটিশের তারিখসীমার ভেতরে, আজ/আগামী ক্লাস থেকে খোঁজে); রুটিনের লাল কার্ডে শুধু নোটিশের লেখা দেখায়, আর কিছু খোলে না। ক্লাসের দিন না পেলে ডিফল্ট দিনের রুটিন খোলে */
 const nsDay=i=>{try{const n=NT[i];if(!n||!n.code)return null;const c=String(n.code).trim();
+ if(/^\d{4}-\d{2}-\d{2}$/.test(n.hlTo||"")){const[y,m,dd]=n.hlTo.split("-").map(Number);return new Date(y,m-1,dd)} /* "Show until date" = জমা/পরীক্ষার দিন: সরাসরি ওই তারিখের রুটিন খোলে */
  let d=autoDate();if(/^\d{4}-\d{2}-\d{2}$/.test(n.hlFrom||"")){const[y,m,dd]=n.hlFrom.split("-").map(Number),f=new Date(y,m-1,dd);if(f>d)d=f}
  for(let k=0;k<60;k++,d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){if(n.hlTo&&iso(d)>n.hlTo)break;if(d<START||hol(d))continue;const L=R[d.getDay()];
   if(L&&L.some(it=>{const x=String(it[0]);return x===c||(x==="25811"?"28511":x)===c}))return d}}catch(e){}return null};
 document.addEventListener("click",e=>{const b=e.target.closest(".snb[data-ni]");if(!b)return;const i=+b.dataset.ni;if(!NT[i])return;
- if(b.classList.contains("nsl-s")){const d=nsDay(i)||autoDate();e.preventDefault();e.stopPropagation();try{ETAB=false}catch(x){}$("d").value=iso(d);show();return}
+ if(b.classList.contains("nsl-s")){const d=nsDay(i)||autoDate();e.preventDefault();e.stopPropagation();try{ETAB=false}catch(x){}
+  userPicked=true;$("d").value=iso(d);
+  try{const t0=new Date(today.getFullYear(),today.getMonth(),today.getDate()),w0=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-t0.getDay()),w1=new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay());wkOff=Math.round((w1-w0)/6048e5);week()}catch(x){}
+  show();
+  const goCard=()=>{try{const code=String(NT[i].code||"").trim(),nm=String((NM&&(NM[code]||NM[code==="25811"?"28511":code]))||code);const L=[...document.querySelectorAll("#b .item.imp, .item.imp")];const el=L.find(x=>{const c=x.querySelector(".code");return c&&c.textContent.trim()===nm})||L[0];if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("nsfl");void el.offsetWidth;el.classList.add("nsfl");setTimeout(()=>el.classList.remove("nsfl"),1800)}catch(x){}};
+  requestAnimationFrame(()=>setTimeout(goCard,60));return}
  e.preventDefault();e.stopPropagation();showNt(i);const o=$("ntov");o.style.zIndex="40";o.classList.add("show");document.body.classList.add("lock")},true);
 {const cn=closeNt;closeNt=()=>{cn();$("ntov").style.zIndex="";if($("ov").classList.contains("show")||$("wv").classList.contains("show"))document.body.classList.add("lock")}}
 $("nto").onclick=openNt;$("ntx2").onclick=closeNt;$("ntc2").onclick=closeNt;$("ntov").onclick=e=>{if(e.target.id==="ntov")closeNt()};
 /* বিষয়ভিত্তিক নোটিশ: হোম পেজে অটো স্লাইড (প্রতি ৪ সেকেন্ডে), ছুঁলে/হোভার করলে থামে, চাপ দিলে পুরো নোটিশ খোলে */
 {const sec=$("nslsec"),tr=$("nslt"),dt=$("nsld");let tm=null,cur=0,n0=0,hold=false,lastKey="";
-const idx=()=>tr.clientWidth?Math.round(tr.scrollLeft/(tr.clientWidth+10)):0;
-const go=i=>{const w=tr.clientWidth+10;try{tr.scrollTo({left:i*w,behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}catch(e){tr.scrollLeft=i*w}};
+const stp=()=>tr.children.length>1?(tr.children[1].offsetLeft-tr.children[0].offsetLeft):(tr.clientWidth+10);
+const idx=()=>tr.clientWidth?Math.round(tr.scrollLeft/(stp()||1)):0;
+const go=i=>{const w=stp();try{tr.scrollTo({left:i*w,behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}catch(e){tr.scrollLeft=i*w}};
 const mark=i=>{cur=i;[...dt.children].forEach((d,k)=>d.classList.toggle("on",k===i))};
 const stop=()=>{if(tm){clearInterval(tm);tm=null}};
 const start=()=>{stop();if(n0<2||document.hidden)return;tm=setInterval(()=>{if(hold||!document.body||document.body.classList.contains("lock"))return;go((cur+1)%n0)},4000)};
