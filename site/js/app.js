@@ -1112,7 +1112,7 @@ const metaOf=r=>`<span>${ico("clock")} ${rng(r.s,r.e)}</span><span>${ico("pin")}
 function nowCard(){
  const el=$("nowc");if(!el)return;
  const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),k=iso(t0),nm=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
- let kick="",title="",sub="",meta="",bar="",cls="nx",go=t0,c="",c2="",x=[];
+ let kick="",title="",sub="",meta="",bar="",cls="nx",go=t0,c="",c2="",x=[],pend=false,exo=false;
  const H=hol(t0);
  const long=d=>{let n=0;const x=new Date(t0);while(x<d){if(hol(x))n++;x.setDate(x.getDate()+1)}return n>2};
  const later=d=>{if(!d)return;if(long(d)){x.push(`${ico("cal")} পরের ক্লাস: ${dl(d)}`);return}const f=rowsOf(d)[0];x.push(`${ico("cal")} পরের ক্লাস: ${dl(d)} · ${eh(f.n)} · ${rng(f.s,f.e)}`)};
@@ -1133,13 +1133,13 @@ function nowCard(){
   cls="off";kick=ico("smile")+" আজ ছুটি";title="সাপ্তাহিক ছুটি";const d=nextCls(t0);sub=d?"ক্লাস শুরু হতে "+cdTo(d)+" বাকি":DAYS[t0.getDay()]+", বিশ্রাম নিন!";if(d){go=d;later(d)}
  }else{
   const L=rowsOf(t0),now=L.find(r=>nm>=r.s&&nm<r.e);
-  if(now){
+  if(now){pend=true;
    cls="live";c=now.c;c2=now.c2||"";kick=`<i class="nw-dot"></i> এখন চলছে · ${now.pr?"ব্যবহারিক":"তত্ত্বীয়"}`;title=now.n;sub="শেষ হতে "+fmtL(now.e-nm)+" বাকি";meta=metaOf(now);
    bar=`<div class="nw-b"><i style="width:${Math.min(100,Math.max(0,(nm-now.s)/(now.e-now.s)*100)).toFixed(1)}%"></i></div>`;
    const nx=L.find(r=>r.s>=now.e);if(nx)x.push(`এরপর: ${eh(nx.n)} · ${rng(nx.s,nx.e)}`);else x.push("এটি আজকের শেষ ক্লাস");
   }else{
    const nx=L.find(r=>r.s>nm);
-   if(nx){
+   if(nx){pend=true;
     c=nx.c;c2=nx.c2||"";kick=ico("timer")+(nx===L[0]?" আজকের প্রথম ক্লাস":" পরের ক্লাস");title=nx.n;sub="শুরু হতে "+fmtL(nx.s-nm)+" বাকি";meta=metaOf(nx);
    }else{
     const d=nextCls(t0);cls="nx";
@@ -1149,10 +1149,16 @@ function nowCard(){
    }
   }
  }
- const nh=HOL.filter(h=>h.f>k).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0)[0];
+ /* পরীক্ষার সময়: পরের ক্লাসের আগেই পরীক্ষা থাকলে শুধু পরীক্ষার কার্ড দেখাবে, ক্লাসের কোনো তথ্য নয় */
+try{if(!pend&&t0>=START&&!exIn(t0)){const L=exList(),up=L.find(e=>e.d>k);if(up&&(exDt(up.d)-t0)/864e5<=21){const nd=nextCls(t0);if(!nd||up.d<iso(nd)){const S=L.filter(e=>e.d===up.d),w=exWhen(up.d),tm=S.length===1?exTime(up):"";
+ exo=true;cls="nx";go=exDt(up.d);c=COL[up.c]||"#db2777";c2="";x=[];bar="";
+ kick=ico("edit")+(w.t==="আগামীকাল"?" আগামীকাল পরীক্ষা":" পরের পরীক্ষা");title=S.map(exName).join(", ");
+ sub=dl(exDt(up.d))+(tm?" · "+tm:"")+" ("+w.t+")";
+ meta=S.length===1&&up.rm?`<span>${ico("pin")} কক্ষ: ${eh(exRoom(up))}</span>`:""}}}}catch(e){}
+const nh=HOL.filter(h=>h.f>k).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0)[0];
  if(nh&&dBt(t0,pd(nh.f))===1){x.push(`${ico("smile")} আগামীকাল ছুটি: ${eh(nh.r||"কলেজ বন্ধ")} · ${sd(nh.f,nh.t)}`)}
  /* পরীক্ষার তথ্য: আজ পরীক্ষার সময় না হলেও কার্ডে আসন্ন পরীক্ষা (২১ দিনের মধ্যে) দেখাবে */
- try{if(!exIn(t0)){const L=exList(),up=L.find(e=>e.d>k);if(up&&(exDt(up.d)-t0)/864e5<=21){const S=L.filter(e=>e.d===up.d),w=exWhen(up.d),tom=w.t==="আগামীকাল",tm=S.length===1?exTime(up):"",rm=S.length===1&&up.rm?" · কক্ষ: "+eh(exRoom(up)):"";
+ try{if(!exIn(t0)&&!exo){const L=exList(),up=L.find(e=>e.d>k);if(up&&(exDt(up.d)-t0)/864e5<=21){const S=L.filter(e=>e.d===up.d),w=exWhen(up.d),tom=w.t==="আগামীকাল",tm=S.length===1?exTime(up):"",rm=S.length===1&&up.rm?" · কক্ষ: "+eh(exRoom(up)):"";
   x.unshift(`${ico("edit")} <b>${tom?"আগামীকাল পরীক্ষা":"পরের পরীক্ষা"}:</b> ${S.map(e=>eh(exName(e))).join(", ")} · ${dl(exDt(up.d))}${tm?" · "+tm:""}${rm} (${w.t})`)}}}catch(e){}
  el.innerHTML=`<div class="nw ${cls}" role="button" tabindex="0" data-d="${iso(go)}"${c?` style="--c:${fit(c)}${c2?`;--c2:${fit(c2)}`:""}"`:""}><div class="nw-k">${kick}</div><div class="nw-t">${eh(title)}</div>${sub?`<div class="nw-s">${sub}</div>`:""}${meta?`<div class="nw-m">${meta}</div>`:""}${bar}${x.length?`<div class="nw-x">${x.map(v=>`<div>${v}</div>`).join("")}</div>`:""}</div>`;
 }
