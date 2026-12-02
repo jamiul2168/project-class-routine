@@ -1183,12 +1183,12 @@ window.__crApply=()=>{
  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),inapp=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i.test(ua);
  const K="cr_ap",ls={get:()=>{try{return localStorage.getItem(K)}catch(e){return null}},set:v=>{try{localStorage.setItem(K,v)}catch(e){}}};
- const bip="onbeforeinstallprompt" in window,later=d=>ls.set("later:"+Date.now()+":"+d);
+ const bip="onbeforeinstallprompt" in window,later=d=>{};
  if(card){
   if(standalone)ls.set("done");
   else{
    const steps=ios?"<b>iPhone / iPad-এ:</b><br>১. Safari-তে নিচের <b>Share</b> বাটন (বক্স থেকে তীর ওপরে) চাপুন<br>২. <b>Add to Home Screen</b> বেছে নিন<br>৩. ওপরে ডানে <b>Add</b> চাপুন":inapp?"<b>এই ব্রাউজারে ইনস্টল হয় না।</b><br>ওপরের <b>⋮</b> মেনু থেকে <b>Open in Chrome</b> (বা ব্রাউজারে খুলুন) চাপুন, তারপর আবার <b>ডাউনলোড</b> চাপুন।":"<b>ইনস্টল করতে:</b><br>১. ব্রাউজারের মেনু <b>⋮</b> চাপুন<br>২. <b>Install app</b> বা <b>Add to Home screen</b> চাপুন<br>৩. <b>Install</b> নিশ্চিত করুন";
-   const show=()=>{const s=$("aps");if(dp){s.style.display="none";$("apgt").textContent="অ্যাপ ডাউনলোড করুন"}else{s.innerHTML=steps;s.style.display="";$("apgt").textContent="ঠিক আছে"}ap.classList.add("show");document.body.classList.add("lock")};
+   const show=()=>{const s=$("aps");if(dp){s.style.display="none";$("apgt").textContent="Install Now!"}else{s.innerHTML=steps;s.style.display="";$("apgt").textContent="ঠিক আছে"}ap.classList.add("show");document.body.classList.add("lock")};
    const hide=()=>{ap.classList.remove("show");document.body.classList.remove("lock")};
    const b2=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
    const pg=$("ipg"),pf=$("ipf"),pp=$("ipp"),p1=$("ipt1"),p2=$("ipt2");let pv=0,instDone=null;
@@ -1224,11 +1224,11 @@ window.__crApply=()=>{
    // Chrome/Edge/Samsung fire this only when the app is NOT installed yet: no event = already installed, so show nothing
    // new visitors must notice the app: show the card even when the browser sends no install event (manual steps open instead),
    // and pop the install sheet once on first visits (again only after the "later" snooze ends)
-   const snoozed=()=>{const v=ls.get()||"";if(v==="done")return true;const m=/^later:(\d+):(\d+)$/.exec(v);return !!m&&Date.now()-(+m[1])<(+m[2])*864e5};
+   const snoozed=()=>false; // popup shows on EVERY visit/refresh (only hidden when the app is already opened as an installed app)
    const autoPop=()=>{if(snoozed()||document.body.classList.contains("lock")||ap.classList.contains("show"))return;show()};
-   let popT=0;const schedPop=()=>{clearTimeout(popT);popT=setTimeout(autoPop,4000)};
-   if(bip)addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;offer();schedPop()});
-   setTimeout(()=>{if(ls.get()!=="done"&&card.style.display==="none"){offer();schedPop()}},bip?2500:300);
+   let popT=0;const schedPop=()=>{clearTimeout(popT);popT=setTimeout(autoPop,400)};
+   if(bip){const got=e=>{e.preventDefault();dp=e;offer();schedPop()};if(window.__bip)got(window.__bip);addEventListener("beforeinstallprompt",got)}
+   setTimeout(()=>{if(ls.get()!=="done"&&card.style.display==="none"){offer();schedPop()}},bip?1200:300);
    if(!bip&&ls.get()!=="done")schedPop();
   }
  }
