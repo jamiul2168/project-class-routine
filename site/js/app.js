@@ -943,8 +943,8 @@ const build=()=>{try{
   const gs=String(n.hg||"").split(",").map(s=>s.trim()).filter(Boolean);if(gs.length&&!gs.some(x=>x===GROUP||(SNG[x]||[]).includes(GROUP)))return;
   if(n.hlFrom&&k<n.hlFrom)return;if(n.hlTo&&k>n.hlTo)return;
   const c=String(n.code).trim(),nm=(NM&&(NM[c]||NM[c==="25811"?"28511":c]))||c;
-  o.push({i,nm:String(nm),t:String(n.hlTxt||n.title||"").trim()||"গুরুত্বপূর্ণ নোটিশ",d:n.date?dfm(n.date):""})});
- const key=JSON.stringify(o.map(x=>[x.i,x.t]));if(key===lastKey)return;lastKey=key;
+  o.push({i,nm:String(nm),t:String(n.hlTxt||n.title||"").trim()||"গুরুত্বপূর্ণ নোটিশ",d:n.hlTo?dfm(n.hlTo):(n.date?dfm(n.date):"")})}); /* কার্ডে দেখানো তারিখ = Show until date (শেষ তারিখ), না থাকলে নোটিশের Date */
+ const key=JSON.stringify(o.map(x=>[x.i,x.t,x.d]));if(key===lastKey)return;lastKey=key;
  n0=o.length;sec.hidden=!n0;if(!n0){stop();tr.innerHTML="";dt.innerHTML="";return}
  tr.innerHTML=o.map(x=>`<button class="nsl-s snb" type="button" data-ni="${x.i}"><span class="sni">${ico("bell")}</span><span class="snt"><b>${h2(x.nm)}</b><span>${h2(x.t)}</span>${x.d?`<small>${h2(x.d)}</small>`:""}</span><span class="snr">${ico("chr")}</span></button>`).join("");
  dt.innerHTML=o.length>1?o.map((_,j)=>`<i${j?"":' class="on"'}></i>`).join(""):"";
