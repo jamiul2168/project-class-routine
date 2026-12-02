@@ -913,9 +913,43 @@ function openNt(){showList();$("ntov").classList.add("show");document.body.class
 $("ntbody").onclick=e=>{const x=e.target.closest(".ni");if(x)showNt(+x.dataset.i)};
 let closeNt=()=>{$("ntov").classList.remove("show");document.body.classList.remove("lock")};
 /* ক্লাস কার্ডের নোটিশ ব্যানারে চাপ দিলে পুরো নোটিশ খুলবে */
-document.addEventListener("click",e=>{const b=e.target.closest(".snb[data-ni]");if(!b)return;const i=+b.dataset.ni;if(!NT[i])return;e.preventDefault();e.stopPropagation();showNt(i);const o=$("ntov");o.style.zIndex="40";o.classList.add("show");document.body.classList.add("lock")},true);
+/* হোমের সাবজেক্ট নোটিশ কার্ডে চাপ দিলে: ওই সাবজেক্টের যে দিনের ক্লাস আছে সেই দিনের ক্লাস রুটিন খোলে (নোটিশের তারিখসীমার ভেতরে, আজ/আগামী ক্লাস থেকে খোঁজে); রুটিনের লাল কার্ডে শুধু নোটিশের লেখা দেখায়, আর কিছু খোলে না। ক্লাসের দিন না পেলে ডিফল্ট দিনের রুটিন খোলে */
+const nsDay=i=>{try{const n=NT[i];if(!n||!n.code)return null;const c=String(n.code).trim();
+ let d=autoDate();if(/^\d{4}-\d{2}-\d{2}$/.test(n.hlFrom||"")){const[y,m,dd]=n.hlFrom.split("-").map(Number),f=new Date(y,m-1,dd);if(f>d)d=f}
+ for(let k=0;k<60;k++,d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){if(n.hlTo&&iso(d)>n.hlTo)break;if(d<START||hol(d))continue;const L=R[d.getDay()];
+  if(L&&L.some(it=>{const x=String(it[0]);return x===c||(x==="25811"?"28511":x)===c}))return d}}catch(e){}return null};
+document.addEventListener("click",e=>{const b=e.target.closest(".snb[data-ni]");if(!b)return;const i=+b.dataset.ni;if(!NT[i])return;
+ if(b.classList.contains("nsl-s")){const d=nsDay(i)||autoDate();e.preventDefault();e.stopPropagation();try{ETAB=false}catch(x){}$("d").value=iso(d);show();return}
+ e.preventDefault();e.stopPropagation();showNt(i);const o=$("ntov");o.style.zIndex="40";o.classList.add("show");document.body.classList.add("lock")},true);
 {const cn=closeNt;closeNt=()=>{cn();$("ntov").style.zIndex="";if($("ov").classList.contains("show")||$("wv").classList.contains("show"))document.body.classList.add("lock")}}
 $("nto").onclick=openNt;$("ntx2").onclick=closeNt;$("ntc2").onclick=closeNt;$("ntov").onclick=e=>{if(e.target.id==="ntov")closeNt()};
+/* বিষয়ভিত্তিক নোটিশ: হোম পেজে অটো স্লাইড (প্রতি ৪ সেকেন্ডে), ছুঁলে/হোভার করলে থামে, চাপ দিলে পুরো নোটিশ খোলে */
+{const sec=$("nslsec"),tr=$("nslt"),dt=$("nsld");let tm=null,cur=0,n0=0,hold=false,lastKey="";
+const idx=()=>tr.clientWidth?Math.round(tr.scrollLeft/(tr.clientWidth+10)):0;
+const go=i=>{const w=tr.clientWidth+10;try{tr.scrollTo({left:i*w,behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}catch(e){tr.scrollLeft=i*w}};
+const mark=i=>{cur=i;[...dt.children].forEach((d,k)=>d.classList.toggle("on",k===i))};
+const stop=()=>{if(tm){clearInterval(tm);tm=null}};
+const start=()=>{stop();if(n0<2||document.hidden)return;tm=setInterval(()=>{if(hold||!document.body||document.body.classList.contains("lock"))return;go((cur+1)%n0)},4000)};
+const build=()=>{try{
+ const k=iso(today),L=(window.__C&&window.__C.NOTICES)||[],o=[];
+ L.forEach((n,i)=>{if(!n||!n.code)return;
+  const gs=String(n.hg||"").split(",").map(s=>s.trim()).filter(Boolean);if(gs.length&&!gs.some(x=>x===GROUP||(SNG[x]||[]).includes(GROUP)))return;
+  if(n.hlFrom&&k<n.hlFrom)return;if(n.hlTo&&k>n.hlTo)return;
+  const c=String(n.code).trim(),nm=(NM&&(NM[c]||NM[c==="25811"?"28511":c]))||c;
+  o.push({i,nm:String(nm),t:String(n.hlTxt||n.title||"").trim()||"গুরুত্বপূর্ণ নোটিশ",d:n.date?dfm(n.date):""})});
+ const key=JSON.stringify(o.map(x=>[x.i,x.t]));if(key===lastKey)return;lastKey=key;
+ n0=o.length;sec.hidden=!n0;if(!n0){stop();tr.innerHTML="";dt.innerHTML="";return}
+ tr.innerHTML=o.map(x=>`<button class="nsl-s snb" type="button" data-ni="${x.i}"><span class="sni">${ico("bell")}</span><span class="snt"><b>${h2(x.nm)}</b><span>${h2(x.t)}</span>${x.d?`<small>${h2(x.d)}</small>`:""}</span><span class="snr">${ico("chr")}</span></button>`).join("");
+ dt.innerHTML=o.length>1?o.map((_,j)=>`<i${j?"":' class="on"'}></i>`).join(""):"";
+ tr.scrollLeft=0;cur=0;start()}catch(e){}};
+tr.addEventListener("scroll",()=>{const i=idx();if(i!==cur&&i>=0&&i<n0)mark(i)},{passive:true});
+["touchstart","pointerdown","mouseenter","focusin"].forEach(ev=>tr.addEventListener(ev,()=>{hold=true},{passive:true}));
+["touchend","touchcancel","pointerup","mouseleave","focusout"].forEach(ev=>tr.addEventListener(ev,()=>{setTimeout(()=>{hold=false},2500)},{passive:true}));
+dt.addEventListener("click",e=>{const i=[...dt.children].indexOf(e.target);if(i>=0)go(i)});
+document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
+window.addEventListener("resize",()=>go(cur));
+document.querySelectorAll(".g").forEach(b=>b.addEventListener("click",()=>setTimeout(build,0)));
+__d(build)}
 /* urgent notice popup: once a day / every page load (set per notice in admin), with deadline, close button and optional auto-close */
 {const D2=/^\d{4}-\d{2}-\d{2}$/,T2=/^\d{2}:\d{2}$/,pad=n=>String(n).padStart(2,"0");
  const at=(d,t,end)=>{if(!D2.test(d||""))return null;const x=new Date(d+"T"+(T2.test(t||"")?t+":00":end?"23:59:59":"00:00:00"));return isNaN(x)?null:x};
@@ -1110,6 +1144,9 @@ function nowCard(){
  }
  const nh=HOL.filter(h=>h.f>k).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0)[0];
  if(nh&&dBt(t0,pd(nh.f))===1){x.push(`${ico("smile")} আগামীকাল ছুটি: ${eh(nh.r||"কলেজ বন্ধ")} · ${sd(nh.f,nh.t)}`)}
+ /* পরীক্ষার তথ্য: আজ পরীক্ষার সময় না হলেও কার্ডে আসন্ন পরীক্ষা (২১ দিনের মধ্যে) দেখাবে */
+ try{if(!exIn(t0)){const L=exList(),up=L.find(e=>e.d>k);if(up&&(exDt(up.d)-t0)/864e5<=21){const S=L.filter(e=>e.d===up.d),w=exWhen(up.d),tom=w.t==="আগামীকাল",tm=S.length===1?exTime(up):"",rm=S.length===1&&up.rm?" · কক্ষ: "+eh(exRoom(up)):"";
+  x.unshift(`${ico("edit")} <b>${tom?"আগামীকাল পরীক্ষা":"পরের পরীক্ষা"}:</b> ${S.map(e=>eh(exName(e))).join(", ")} · ${dl(exDt(up.d))}${tm?" · "+tm:""}${rm} (${w.t})`)}}}catch(e){}
  el.innerHTML=`<div class="nw ${cls}" role="button" tabindex="0" data-d="${iso(go)}"${c?` style="--c:${fit(c)}${c2?`;--c2:${fit(c2)}`:""}"`:""}><div class="nw-k">${kick}</div><div class="nw-t">${eh(title)}</div>${sub?`<div class="nw-s">${sub}</div>`:""}${meta?`<div class="nw-m">${meta}</div>`:""}${bar}${x.length?`<div class="nw-x">${x.map(v=>`<div>${v}</div>`).join("")}</div>`:""}</div>`;
 }
 const openFromCard=e=>{const b=e.target.closest(".nw");if(!b)return;userPicked=true;$("d").value=b.dataset.d;show()};
