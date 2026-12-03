@@ -102,7 +102,7 @@ const SNG={A1B1:["A1","B1"],A2B2:["A2","B2"]};
 const snFor=(code,d,g)=>{try{const k=iso(d||today),G=g||GROUP,L=(window.__C&&window.__C.NOTICES)||[],c=String(code||""),dc=c==="25811"?"28511":c;
  const o=[];L.forEach((n,i)=>{if(!n||!n.code)return;const nc=String(n.code).trim();if(nc!==c&&nc!==dc)return;
   const gs=String(n.hg||"").split(",").map(s=>s.trim()).filter(Boolean);if(gs.length&&!gs.some(x=>x===G||(SNG[x]||[]).includes(G)))return;
-  if(n.hlFrom&&k<n.hlFrom)return;if(n.hlTo&&k>n.hlTo)return;
+  if(n.hlTo){if(k!==n.hlTo)return}else if(n.hlFrom&&k<n.hlFrom)return; /* ক্লাস কার্ডে নোটিশ শুধু নির্বাচিত (শেষ) তারিখে দেখাবে, মাঝের দিনগুলোতে নয় */
   o.push({t:String(n.hlTxt||n.title||"").trim()||"গুরুত্বপূর্ণ নোটিশ",i})});return o}catch(e){return[]}};
 const snTxt=sn=>sn&&sn.length?sn.map(s=>s.t).join(" · "):"";
 
