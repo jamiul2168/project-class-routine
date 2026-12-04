@@ -211,7 +211,7 @@
       '<label for="mer">আপনার ক্লাস রোল নম্বর কত?</label>' +
       '<input id="mer" inputmode="numeric" autocomplete="off" placeholder="যেমন: 2685xxx" maxlength="12">' +
       '<div class="fbn" id="men"></div>' +
-      '<p class="fbp" style="margin-top:2px">🔒 আপনার রোলটা এই ফোনে সেভ থাকবে। অ্যাডমিন শুধু জানতে পারবে কোন রোল যোগ বা মুছেছে। চাইলে যেকোনো সময় নিচের Coming soon অংশের বাটন থেকে মুছে দিতে পারবেন। আর না বললে? কোনো সমস্যা নেই, তবে সাইট খুললে আমি আবার জিজ্ঞেস করব 😉</p>' +
+      '<p class="fbp" style="margin-top:2px">🔒 আপনার রোলটা এই ফোনে সেভ থাকবে। চাইলে যেকোনো সময় নিচের Coming soon অংশের বাটন থেকে মুছে দিতে পারবেন। আর না বললে? কোনো সমস্যা নেই, তবে সাইট খুললে আমি আবার জিজ্ঞেস করব 😉</p>' +
       '</div></div>' +
       '<div class="foot"><button id="mes" class="sv" type="button" disabled><svg class="i"><use href="#i-user"/></svg>আমাকে চিনে নাও!</button><button id="mek" type="button">এখন না</button></div>' +
       '</div>';
