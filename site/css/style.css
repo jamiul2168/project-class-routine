@@ -1713,3 +1713,33 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 .act.mebtn{border-style:solid}
 .act.mebtn.rm{--t1:#e11d48}
 .act.mebtn.rm .ai .i{color:#e11d48}
+
+/* ===== roll dialog animation ===== */
+#meov{transition:opacity .35s ease,backdrop-filter .35s ease}
+#meov.show{animation:meFade .35s ease both}
+#meov.show .modal{animation:meUp .75s cubic-bezier(.16,1.15,.3,1) both}
+#meov.show .head{animation:meDrop .6s .15s cubic-bezier(.2,.9,.3,1.2) both}
+#meov.show .fbf>*{animation:meItem .55s cubic-bezier(.2,.9,.3,1) both}
+#meov.show .fbf>*:nth-child(1){animation-delay:.28s}
+#meov.show .fbf>*:nth-child(2){animation-delay:.36s}
+#meov.show .fbf>*:nth-child(3){animation-delay:.44s}
+#meov.show .fbf>*:nth-child(4){animation-delay:.52s}
+#meov.show .fbf>*:nth-child(5){animation-delay:.6s}
+#meov.show .fbf>*:nth-child(6){animation-delay:.68s}
+#meov.show .foot{animation:meItem .55s .75s cubic-bezier(.2,.9,.3,1) both}
+#meov .mewave{display:inline-block;transform-origin:70% 70%;animation:meWave 2.2s .9s ease-in-out infinite}
+#meov .fbg button{transition:transform .18s,background .2s,border-color .2s}
+#meov .fbg button:active{transform:scale(.92)}
+#meov .fbg button.on{animation:mePop .35s cubic-bezier(.2,1.6,.4,1)}
+#meov #mes:not(:disabled){position:relative;overflow:hidden;animation:mePulse 2s ease-in-out infinite}
+#meov #mes:not(:disabled)::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:meShine 2.2s ease-in-out infinite}
+#meov .fbn.ok{animation:mePop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes meFade{from{opacity:0}to{opacity:1}}
+@keyframes meUp{0%{transform:translateY(70px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+@keyframes meDrop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes meItem{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes meWave{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(16deg)}20%{transform:rotate(-10deg)}30%{transform:rotate(16deg)}40%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
+@keyframes mePop{0%{transform:scale(.9)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes mePulse{0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,.35)}50%{box-shadow:0 0 0 7px rgba(99,102,241,0)}}
+@keyframes meShine{0%{left:-60%}60%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){#meov.show,#meov.show *,#meov .mewave{animation:none!important}}

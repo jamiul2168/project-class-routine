@@ -193,9 +193,9 @@
     ov.innerHTML =
       '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="met">' +
       '<div class="head"><button class="close" id="mex" type="button" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button>' +
-      '<h2 id="met">স্বাগতম! 👋</h2><span class="date">ক্লাস রোল নম্বর দিন (ঐচ্ছিক)</span></div>' +
+      '<h2 id="met">স্বাগতম! <span class="mewave">👋</span></h2><span class="date">ক্লাস রোল নম্বর দিন (ঐচ্ছিক)</span></div>' +
       '<div class="body"><div class="fbf">' +
-      '<p class="fbp">😊 রোল নম্বর দিলে সাইট আপনাকে নাম ধরে ডাকবে ও আপনার খোঁজখবর নেবে। না দিলেও কোনো সমস্যা নেই, সবকিছু আগের মতোই কাজ করবে।</p>' +
+      '<p class="fbp">😊 রোল নম্বর দিলে সাইট আপনাকে নাম ধরে ডাকবে ও আপনার খোঁজখবর নেবে। না দিলেও কোনো সমস্যা নেই, সবকিছু আগের মতোই কাজ করবে (তবে প্রতিবার সাইট খুললে আবার জিজ্ঞেস করব 😉)।</p>' +
       '<label>গ্রুপ</label><div class="fbg" id="meg"></div>' +
       '<label for="mer">ক্লাস রোল নম্বর</label>' +
       '<input id="mer" inputmode="numeric" autocomplete="off" placeholder="যেমন: 12">' +
@@ -235,7 +235,6 @@
     asking = false;
     ov.classList.remove("show");
     if (!document.querySelector(".overlay.show")) document.body.classList.remove("lock");
-    if (skip && auto) lsSet(SKIP, "1");
   }
   function save() {
     var s = upd(); if (!s) return;
@@ -247,14 +246,14 @@
     toast("স্বাগতম, " + (me() ? me().name : firstName(s.name)) + "! 😊");
   }
   function removeRoll() {
-    lsDel(KEY); lsSet(SKIP, "1");
+    lsDel(KEY); lsDel(SKIP);
     applyAll();
     toast("রোল নম্বর ক্যাশ মুছে ফেলা হয়েছে");
   }
 
   /* ---------- first visit: ask once (after the welcome popup is gone) ---------- */
   function tryAsk(n) {
-    if (me() || lsGet(SKIP) === "1") return;
+    if (me()) return;
     if (!STU().length || document.querySelector(".overlay.show") || $("wdrop") || document.body.classList.contains("lock") || !$("wb") || $("wb").hidden) {
       if (n < 750) setTimeout(function () { tryAsk(n + 1); }, 800); /* keeps waiting (up to ~10 min) while another popup is open */
       return;
