@@ -2,7 +2,7 @@
    - First visit: asks for the class roll (the user can skip).
    - With a roll saved: greets the student by name all over the site.
    - "Remove Roll" button (Coming soon section) clears the saved roll (cache).
-   Saved only in this browser: localStorage "cr_me" = {g, roll, name}; "cr_me_skip" = "1" when skipped. */
+   The roll is saved in this browser (the admin panel only sees add/remove events). localStorage "cr_me" = {g, roll, name}; "cr_me_skip" = "1" when skipped. */
 (function () {
   "use strict";
   var KEY = "cr_me", SKIP = "cr_me_skip", QK = "cr_me_q";
@@ -36,6 +36,13 @@
     var i = 0;
     while (i < t.length - 1 && HON[t[i].toLowerCase().replace(/[.:ঃ]+$/, "")]) i++;
     return tc(t[i]);
+  };
+  /* tell the server (for the admin panel) that a roll was added / removed; failures are ignored */
+  var logRoll = function (act, g, roll) {
+    try {
+      if (typeof CR_API !== "string") return;
+      fetch(CR_API + "/api/rolllog", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ act: act, g: g, roll: roll }), keepalive: true }).catch(function () {});
+    } catch (e) {}
   };
   var curGroup = function () { var g = document.querySelector(".grp .g.on"); return g ? g.dataset.g : "A1"; };
 
@@ -204,7 +211,7 @@
       '<label for="mer">আপনার ক্লাস রোল নম্বর কত?</label>' +
       '<input id="mer" inputmode="numeric" autocomplete="off" placeholder="যেমন: 2685xxx" maxlength="12">' +
       '<div class="fbn" id="men"></div>' +
-      '<p class="fbp" style="margin-top:2px">🔒 আপনার রোলটা শুধু এই ফোনেই থাকবে। চাইলে যেকোনো সময় নিচের Coming soon অংশের বাটন থেকে মুছে দিতে পারবেন। আর না বললে? কোনো সমস্যা নেই, তবে সাইট খুললে আমি আবার জিজ্ঞেস করব 😉</p>' +
+      '<p class="fbp" style="margin-top:2px">🔒 আপনার রোলটা এই ফোনে সেভ থাকবে। অ্যাডমিন শুধু জানতে পারবে কোন রোল যোগ বা মুছেছে। চাইলে যেকোনো সময় নিচের Coming soon অংশের বাটন থেকে মুছে দিতে পারবেন। আর না বললে? কোনো সমস্যা নেই, তবে সাইট খুললে আমি আবার জিজ্ঞেস করব 😉</p>' +
       '</div></div>' +
       '<div class="foot"><button id="mes" class="sv" type="button" disabled><svg class="i"><use href="#i-user"/></svg>আমাকে চিনে নাও!</button><button id="mek" type="button">এখন না</button></div>' +
       '</div>';
@@ -326,6 +333,7 @@
     var s = upd(); if (!s) return;
     lsSet(KEY, JSON.stringify({ g: sel, roll: en($("mer").value), name: s.name }));
     lsDel(SKIP);
+    logRoll("add", sel, en($("mer").value));
     var n = firstName(s.name), md = ov.querySelector(".modal");
     tok++; clearTimeout(tmr);
     $("meb").innerHTML = '<div class="mewin"><div class="mewb"><span>🎉</span></div><h3>স্বাগতম, <b>' + esc(n) + '</b>!</h3><p>আজ থেকে আমি আপনার খোঁজখবর রাখব। ক্লাসের আগে মনে করিয়ে দেব, আর মাঝে মাঝে জিজ্ঞেসও করব — কেমন আছেন? 💙</p></div>';
@@ -338,6 +346,7 @@
   }
   function removeRoll() {
     var m = me();
+    if (m) logRoll("rm", m.g, m.roll);
     lsDel(KEY); lsDel(SKIP);
     applyAll();
     toast(m ? "ঠিক আছে " + m.name + ", রোল মুছে দিলাম। আবার দেখা হবে! 👋" : "রোল নম্বর ক্যাশ মুছে ফেলা হয়েছে");
