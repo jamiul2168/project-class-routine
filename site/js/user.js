@@ -272,13 +272,55 @@
     ov.classList.remove("show"); release();
     if (skip) toast("ঠিক আছে! পরের বার আবার জিজ্ঞেস করব 😄");
   }
+  /* full-screen canvas confetti: two cannons + a centre burst (skipped for reduced-motion) */
   function confetti(host) {
-    var C = ["#6366f1", "#06b6d4", "#22c55e", "#facc15", "#f43f5e", "#a855f7"], f = "";
-    for (var i = 0; i < 44; i++) {
-      var x = 10 + Math.random() * 80, dx = Math.random() * 160 - 80, du = 1.6 + Math.random() * 1.4, dl = Math.random() * .35, sz = 6 + Math.random() * 7, r = Math.random() * 720 - 360;
-      f += '<i class="mecf" style="left:' + x.toFixed(1) + '%;--dx:' + dx.toFixed(0) + 'px;--r:' + r.toFixed(0) + 'deg;background:' + C[i % 6] + ';width:' + sz.toFixed(0) + 'px;height:' + (sz * (i % 3 ? 1 : 1.8)).toFixed(0) + 'px;animation-duration:' + du.toFixed(2) + 's;animation-delay:' + dl.toFixed(2) + 's"></i>';
+    try { if (navigator.vibrate) navigator.vibrate([20, 40, 20]); } catch (e) {}
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var cv = document.createElement("canvas"), cx = cv.getContext && cv.getContext("2d");
+    if (!cx) return;
+    cv.className = "mecv";
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = window.innerWidth, H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cx.scale(dpr, dpr);
+    document.body.appendChild(cv);
+    var C = ["#6366f1", "#06b6d4", "#22c55e", "#facc15", "#f43f5e", "#a855f7", "#fb923c"], P = [], R = Math.random;
+    function shoot(ox, oy, n, ang, spread, sp) {
+      for (var i = 0; i < n; i++) {
+        var a = (ang + (R() - .5) * spread) * Math.PI / 180, v = sp * (.45 + R() * .75);
+        P.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: -Math.sin(a) * v, w: 6 + R() * 6, h: 4 + R() * 6, rot: R() * 6.28, vr: (R() - .5) * 12, tl: R() * 6.28, vt: 6 + R() * 8, c: C[(R() * C.length) | 0], s: i % 5 === 0 ? 1 : (i % 7 === 0 ? 2 : 0), age: 0, life: 2.4 + R() * 1.2 });
+      }
     }
-    host.insertAdjacentHTML("beforeend", f);
+    var r = host && host.getBoundingClientRect ? host.getBoundingClientRect() : { left: 0, width: W, top: H * .4, height: 0 };
+    var mx = r.left + r.width / 2, my = r.top + Math.min(r.height * .3, 140);
+    shoot(0, H, 34, 62, 28, 1500); shoot(W, H, 34, 118, 28, 1500);
+    setTimeout(function () { shoot(mx, my, 46, 90, 360, 780); }, 350);
+    setTimeout(function () { shoot(0, H, 22, 65, 26, 1300); shoot(W, H, 22, 115, 26, 1300); }, 700);
+    var last = performance.now(), start = last;
+    function done() { if (cv.parentNode) cv.parentNode.removeChild(cv); }
+    function frame(now) {
+      var dt = Math.min((now - last) / 1000, .05), alive = 0, i, k; last = now;
+      cx.clearRect(0, 0, W, H);
+      for (i = 0; i < P.length; i++) {
+        var p = P[i]; p.age += dt;
+        if (p.age > p.life || p.y > H + 40) continue;
+        alive++;
+        var d = Math.exp(-2.2 * dt);
+        p.vx *= d; p.vy = p.vy * d + 900 * dt;
+        p.x += p.vx * dt + Math.sin(p.tl) * 20 * dt; p.y += p.vy * dt;
+        p.rot += p.vr * dt; p.tl += p.vt * dt;
+        cx.save();
+        cx.globalAlpha = p.age > p.life - .6 ? Math.max(0, (p.life - p.age) / .6) : 1;
+        cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c;
+        if (p.s === 1) { cx.beginPath(); cx.arc(0, 0, p.w / 2.2, 0, 6.283); cx.fill(); }
+        else if (p.s === 2) {
+          cx.beginPath();
+          for (k = 0; k < 10; k++) { var rr = k % 2 ? p.w * .22 : p.w * .55, aa = k * Math.PI / 5; cx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); }
+          cx.closePath(); cx.fill();
+        } else { cx.scale(1, Math.cos(p.tl)); cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+        cx.restore();
+      }
+      if ((alive || now - start < 1200) && now - start < 6000) requestAnimationFrame(frame); else done();
+    }
+    requestAnimationFrame(frame);
   }
   function save() {
     var s = upd(); if (!s) return;
@@ -292,7 +334,7 @@
     confetti(md);
     if (curGroup() !== sel) { var gb = document.querySelector('.grp .g[data-g="' + sel + '"]'); if (gb) gb.click(); }
     applyAll();
-    setTimeout(function () { asking = false; ov.classList.remove("show"); release(); applyAll(); }, 2600);
+    setTimeout(function () { asking = false; ov.classList.remove("show"); release(); applyAll(); }, 3600);
   }
   function removeRoll() {
     var m = me();
