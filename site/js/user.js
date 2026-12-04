@@ -170,7 +170,7 @@
     if (!t || !s || !b) return;
     var u = b.querySelector("use");
     if (m) { t.textContent = "Remove Roll"; s.textContent = "রোল " + bn(m.roll) + " ক্যাশ মুছুন"; b.classList.add("rm"); if (u) u.setAttribute("href", "#i-x"); }
-    else { t.textContent = "Add Roll"; s.textContent = "নাম ধরে ডাকবে"; b.classList.remove("rm"); if (u) u.setAttribute("href", "#i-user"); }
+    else { t.textContent = "Add Roll"; s.textContent = "আমাকে নাম ধরে ডাকো"; b.classList.remove("rm"); if (u) u.setAttribute("href", "#i-user"); }
   }
 
   function applyAll() {
@@ -184,25 +184,27 @@
     try { applyBtn(); } catch (e) {}
   }
 
-  /* ---------- ask-for-roll dialog ---------- */
-  var asking = false, auto = false, sel = "A1", ov;
+  /* ---------- ask-for-roll dialog (chat-style) ---------- */
+  var asking = false, sel = "A1", ov, tok = 0, tmr, kbound = false;
+  var later = function (f, ms) { var t = tok; setTimeout(function () { if (t === tok && asking) f(); }, ms); };
+
   function build() {
-    if (ov) return;
+    if (ov) ov.remove();
     ov = document.createElement("div");
     ov.className = "overlay"; ov.id = "meov";
     ov.innerHTML =
       '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="met">' +
       '<div class="head"><button class="close" id="mex" type="button" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button>' +
-      '<h2 id="met">স্বাগতম! <span class="mewave">👋</span></h2><span class="date">ক্লাস রোল নম্বর দিন (ঐচ্ছিক)</span></div>' +
-      '<div class="body"><div class="fbf">' +
-      '<p class="fbp">😊 রোল নম্বর দিলে সাইট আপনাকে নাম ধরে ডাকবে ও আপনার খোঁজখবর নেবে। না দিলেও কোনো সমস্যা নেই, সবকিছু আগের মতোই কাজ করবে (তবে প্রতিবার সাইট খুললে আবার জিজ্ঞেস করব 😉)।</p>' +
-      '<label>গ্রুপ</label><div class="fbg" id="meg"></div>' +
-      '<label for="mer">ক্লাস রোল নম্বর</label>' +
-      '<input id="mer" inputmode="numeric" autocomplete="off" placeholder="যেমন: 12">' +
+      '<h2 id="met">হ্যালো, বন্ধু! <span class="mewave">👋</span></h2><span class="date">একটু পরিচিত হই? (ঐচ্ছিক)</span></div>' +
+      '<div class="body" id="meb"><div class="fbf">' +
+      '<div class="mebot"><div class="meav"><img src="logo.png" alt="" onerror="this.style.display=\'none\'"><i></i></div><div class="mechat" id="mechat" aria-live="polite"></div></div>' +
+      '<label>আপনার গ্রুপ কোনটা?</label><div class="fbg" id="meg"></div>' +
+      '<label for="mer">আপনার ক্লাস রোল নম্বর কত?</label>' +
+      '<input id="mer" inputmode="numeric" autocomplete="off" placeholder="এখানে লিখুন, যেমন: 12">' +
       '<div class="fbn" id="men"></div>' +
-      '<p class="fbp" style="margin-top:2px">🔒 রোলটি শুধু এই ফোন/ব্রাউজারে সেভ থাকবে। যেকোনো সময় নিচের Coming soon অংশের বাটন থেকে মুছে ফেলতে পারবেন।</p>' +
+      '<p class="fbp" style="margin-top:2px">🔒 আপনার রোলটা শুধু এই ফোনেই থাকবে। চাইলে যেকোনো সময় নিচের Coming soon অংশের বাটন থেকে মুছে দিতে পারবেন। আর না বললে? কোনো সমস্যা নেই, তবে সাইট খুললে আমি আবার জিজ্ঞেস করব 😉</p>' +
       '</div></div>' +
-      '<div class="foot"><button id="mes" class="sv" type="button" disabled><svg class="i"><use href="#i-user"/></svg>সেভ করুন</button><button id="mek" type="button">এখন না</button></div>' +
+      '<div class="foot"><button id="mes" class="sv" type="button" disabled><svg class="i"><use href="#i-user"/></svg>আমাকে চিনে নাও!</button><button id="mek" type="button">এখন না</button></div>' +
       '</div>';
     document.body.appendChild(ov);
     $("meg").innerHTML = GROUPS.map(function (g) { return '<button type="button" data-g="' + g + '">' + g + "</button>"; }).join("");
@@ -213,42 +215,84 @@
     $("mek").onclick = function () { close(true); };
     $("mex").onclick = function () { close(true); };
     ov.onclick = function (e) { if (e.target === ov) close(true); };
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && asking) close(true); });
+    if (!kbound) { kbound = true; document.addEventListener("keydown", function (e) { if (e.key === "Escape" && asking) close(true); }); }
   }
+
+  /* the helper "types" its lines one after another */
+  function botSay(lines) {
+    var box = $("mechat"); if (!box) return;
+    var i = 0, t = tok;
+    (function next() {
+      if (t !== tok || !asking || i >= lines.length) return;
+      var typing = document.createElement("div"); typing.className = "mebub mety"; typing.innerHTML = "<span></span><span></span><span></span>";
+      box.appendChild(typing);
+      setTimeout(function () {
+        if (t !== tok || !asking) return;
+        typing.className = "mebub"; typing.textContent = lines[i++];
+        setTimeout(next, 350);
+      }, 650);
+    })();
+  }
+
   function chips() { $("meg").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.g === sel); }); }
   function upd() {
     var r = en($("mer").value), s = r ? find(sel, r) : null, n = $("men");
-    n.className = "fbn " + (r ? (s ? "ok" : "no") : "");
-    n.textContent = r ? (s ? "✓ " + s.name : "এই গ্রুপে এই রোল পাওয়া যায়নি") : "";
     $("mes").disabled = !s;
+    clearTimeout(tmr);
+    if (!r) { n.className = "fbn"; n.textContent = ""; return s; }
+    if (s) {
+      n.className = "fbn ok";
+      n.textContent = "ওহ, আপনিই তো " + firstName(s.name) + "! 🎉 (" + s.name + ") আপনাকে পেয়ে ভালো লাগছে।";
+    } else {
+      n.className = "fbn"; n.textContent = "🔍 খুঁজছি…";
+      tmr = setTimeout(function () {
+        if (en($("mer").value) === r && !find(sel, r)) { n.className = "fbn no"; n.textContent = "হুম… " + sel + " গ্রুপে " + bn(r) + " নম্বর রোলে কাউকে পেলাম না 🤔 গ্রুপ বা রোলটা আরেকবার দেখবেন?"; }
+      }, 500);
+    }
     return s;
   }
-  function openAsk(isAuto) {
-    build();
-    asking = true; auto = !!isAuto;
-    sel = curGroup(); chips();
+  function openAsk() {
+    build(); tok++;
+    asking = true; sel = curGroup(); chips();
     $("mer").value = ""; upd();
     ov.classList.add("show"); document.body.classList.add("lock");
+    var h = hr(), hi = h < 4 ? "এত রাতেও জেগে আছেন?" : h < 12 ? "শুভ সকাল!" : h < 17 ? "শুভ দুপুর!" : h < 20 ? "শুভ সন্ধ্যা!" : "শুভ রাত্রি!";
+    botSay([hi + " আমি আপনার ক্লাস রুটিনের সাথী 🤖", "আপনার রোল নম্বরটা বলবেন? তাহলে আপনাকে নাম ধরে ডাকতে পারব, আর রোজ খোঁজখবরও নেব 😊"]);
   }
   function close(skip) {
     if (!ov) return;
-    asking = false;
+    asking = false; tok++; clearTimeout(tmr);
     ov.classList.remove("show");
     if (!document.querySelector(".overlay.show")) document.body.classList.remove("lock");
+    if (skip) toast("ঠিক আছে! পরের বার আবার জিজ্ঞেস করব 😄");
+  }
+  function confetti(host) {
+    var C = ["#6366f1", "#06b6d4", "#22c55e", "#facc15", "#f43f5e", "#a855f7"], f = "";
+    for (var i = 0; i < 44; i++) {
+      var x = 10 + Math.random() * 80, dx = Math.random() * 160 - 80, du = 1.6 + Math.random() * 1.4, dl = Math.random() * .35, sz = 6 + Math.random() * 7, r = Math.random() * 720 - 360;
+      f += '<i class="mecf" style="left:' + x.toFixed(1) + '%;--dx:' + dx.toFixed(0) + 'px;--r:' + r.toFixed(0) + 'deg;background:' + C[i % 6] + ';width:' + sz.toFixed(0) + 'px;height:' + (sz * (i % 3 ? 1 : 1.8)).toFixed(0) + 'px;animation-duration:' + du.toFixed(2) + 's;animation-delay:' + dl.toFixed(2) + 's"></i>';
+    }
+    host.insertAdjacentHTML("beforeend", f);
   }
   function save() {
     var s = upd(); if (!s) return;
     lsSet(KEY, JSON.stringify({ g: sel, roll: en($("mer").value), name: s.name }));
     lsDel(SKIP);
-    close(false);
+    var n = firstName(s.name), md = ov.querySelector(".modal");
+    tok++; clearTimeout(tmr);
+    $("meb").innerHTML = '<div class="mewin"><div class="mewb"><span>🎉</span></div><h3>স্বাগতম, <b>' + esc(n) + '</b>!</h3><p>আজ থেকে আমি আপনার খোঁজখবর রাখব। ক্লাসের আগে মনে করিয়ে দেব, আর মাঝে মাঝে জিজ্ঞেসও করব — কেমন আছেন? 💙</p></div>';
+    ov.querySelector(".foot").style.display = "none";
+    var hd = ov.querySelector(".head h2"); if (hd) hd.innerHTML = "দারুণ! ✨";
+    confetti(md);
     if (curGroup() !== sel) { var gb = document.querySelector('.grp .g[data-g="' + sel + '"]'); if (gb) gb.click(); }
     applyAll();
-    toast("স্বাগতম, " + (me() ? me().name : firstName(s.name)) + "! 😊");
+    setTimeout(function () { asking = false; ov.classList.remove("show"); if (!document.querySelector(".overlay.show")) document.body.classList.remove("lock"); applyAll(); }, 2600);
   }
   function removeRoll() {
+    var m = me();
     lsDel(KEY); lsDel(SKIP);
     applyAll();
-    toast("রোল নম্বর ক্যাশ মুছে ফেলা হয়েছে");
+    toast(m ? "ঠিক আছে " + m.name + ", রোল মুছে দিলাম। আবার দেখা হবে! 👋" : "রোল নম্বর ক্যাশ মুছে ফেলা হয়েছে");
   }
 
   /* ---------- first visit: ask once (after the welcome popup is gone) ---------- */
@@ -258,7 +302,7 @@
       if (n < 750) setTimeout(function () { tryAsk(n + 1); }, 800); /* keeps waiting (up to ~10 min) while another popup is open */
       return;
     }
-    openAsk(true);
+    openAsk();
   }
 
   /* ---------- wiring ---------- */
@@ -268,7 +312,7 @@
   };
   function wire() {
     var bt = $("mebt");
-    if (bt) bt.onclick = function () { me() ? removeRoll() : openAsk(false); };
+    if (bt) bt.onclick = function () { me() ? removeRoll() : openAsk(); };
     ["b", "ntbody", "hwb", "stb"].forEach(function (id) { watch(id, { childList: true }); });
     watch("fbov", { attributes: true, attributeFilter: ["class"] });
     watch("wb", { attributes: true, attributeFilter: ["hidden"] });

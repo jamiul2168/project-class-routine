@@ -32,8 +32,8 @@ index.html ekhon 3 file: `site/index.html`, `site/css/style.css`, `site/js/boot.
 
 
 ## Class roll (optional) + name greeting (new)
-- First visit: a small dialog asks for the class roll (+ group). The student can skip ("এখন না") and it asks again on every refresh until a roll is saved (with an entrance animation).
+- First visit: a small dialog asks for the class roll (+ group). The student can skip ("এখন না") and it asks again on every refresh until a roll is saved (chat-style helper that types its lines, live "ওহ, আপনিই তো Rahim!" reaction, confetti welcome).
 - With a roll saved, the site uses the student's first name: welcome banner + "Welcome back" popup (with a check-in line), a line at the top of the routine / notices / homework popups, search placeholder, feedback form (roll + group auto-filled), student list ("আপনি" badge).
 - **Coming soon** section, 3rd button: "Remove Roll" (clears the saved roll, i.e. the cache) / "Add Roll" (to add it later).
 - Stored only in the browser: localStorage `cr_me` (+ `cr_me_skip`). Name is looked up from the student list each time.
-- New file `site/js/user.js` (loaded after app.js), small additions in `css/style.css`, `index.html`; `sw.js` VERSION cr-v56 and caches user.js. No Worker change.
+- New file `site/js/user.js` (loaded after app.js), small additions in `css/style.css`, `index.html`; `sw.js` VERSION cr-v57 and caches user.js. No Worker change.
