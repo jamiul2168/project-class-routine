@@ -1275,7 +1275,7 @@ window.__crApply=()=>{
    // new visitors must notice the app: show the card even when the browser sends no install event (manual steps open instead),
    // and pop the install sheet once on first visits (again only after the "later" snooze ends)
    const snoozed=()=>false; // popup shows on EVERY visit/refresh (only hidden when the app is already opened as an installed app)
-   const autoPop=()=>{if(snoozed()||document.body.classList.contains("lock")||ap.classList.contains("show"))return;show()};
+   const autoPop=()=>{if(snoozed()||ap.classList.contains("show"))return;if(window.__meAsking||document.body.classList.contains("lock")){setTimeout(autoPop,1200);return}show()};
    let popT=0;const schedPop=()=>{clearTimeout(popT);popT=setTimeout(autoPop,400)};
    if(bip){const got=e=>{e.preventDefault();dp=e;offer();schedPop()};if(window.__bip)got(window.__bip);addEventListener("beforeinstallprompt",got)}
    setTimeout(()=>{if(ls.get()!=="done"&&card.style.display==="none"){offer();schedPop()}},bip?1200:300);

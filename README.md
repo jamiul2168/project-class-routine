@@ -36,4 +36,6 @@ index.html ekhon 3 file: `site/index.html`, `site/css/style.css`, `site/js/boot.
 - With a roll saved, the site uses the student's first name: welcome banner + "Welcome back" popup (with a check-in line), a line at the top of the routine / notices / homework popups, search placeholder, feedback form (roll + group auto-filled), student list ("আপনি" badge).
 - **Coming soon** section, 3rd button: "Remove Roll" (clears the saved roll, i.e. the cache) / "Add Roll" (to add it later).
 - Stored only in the browser: localStorage `cr_me` (+ `cr_me_skip`). Name is looked up from the student list each time.
-- New file `site/js/user.js` (loaded after app.js), small additions in `css/style.css`, `index.html`; `sw.js` VERSION cr-v57 and caches user.js. No Worker change.
+- New file `site/js/user.js` (loaded after app.js), small additions in `css/style.css`, `index.html`; `sw.js` VERSION cr-v59 and caches user.js. No Worker change.
+- The roll sheet opens ~1s after load, does NOT lock the page (no dim, no body lock). app.js `autoPop` (Install popup) waits while `window.__meAsking` is true. Latin names are shown as "Rahim" (first letter capital). sw.js VERSION cr-v59 (app.js changed too).
+- Roll example is `2685xxx` (roll dialog + feedback form). If the typed roll is not in the chosen group but matches exactly one student, the group chip switches to that student's group by itself. sw.js VERSION cr-v59.

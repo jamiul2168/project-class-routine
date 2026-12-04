@@ -29,12 +29,13 @@
     return null;
   };
   var HON = { md: 1, mohammad: 1, mohammed: 1, muhammad: 1, mohammod: 1, mst: 1, mosammat: 1, mosa: 1, "মো": 1, "মোহাম্মদ": 1, "মোহাম্মাদ": 1, "মুহাম্মদ": 1, "মুহাম্মাদ": 1, "মোছা": 1, "মোসা": 1, "মোছাম্মৎ": 1, "মোসাম্মৎ": 1 };
+  var tc = function (x) { return String(x || "").replace(/[A-Za-z]+/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }); };
   var firstName = function (full) {
     var t = String(full || "").trim().split(/\s+/).filter(Boolean);
     if (!t.length) return "";
     var i = 0;
     while (i < t.length - 1 && HON[t[i].toLowerCase().replace(/[.:ঃ]+$/, "")]) i++;
-    return t[i];
+    return tc(t[i]);
   };
   var curGroup = function () { var g = document.querySelector(".grp .g.on"); return g ? g.dataset.g : "A1"; };
 
@@ -45,7 +46,7 @@
     try { o = JSON.parse(raw); } catch (e) { return null; }
     if (!o || !o.roll) return null;
     var s = find(o.g, o.roll), full = (s && s.name) || o.name || "", n = firstName(full);
-    return n ? { g: o.g, roll: en(o.roll), full: full, name: n } : null;
+    return n ? { g: o.g, roll: en(o.roll), full: tc(full), name: n } : null;
   };
 
   var toast = function (m) {
@@ -186,6 +187,7 @@
 
   /* ---------- ask-for-roll dialog (chat-style) ---------- */
   var asking = false, sel = "A1", ov, tok = 0, tmr, kbound = false;
+  var release = function () { window.__meAsking = false; };
   var later = function (f, ms) { var t = tok; setTimeout(function () { if (t === tok && asking) f(); }, ms); };
 
   function build() {
@@ -200,7 +202,7 @@
       '<div class="mebot"><div class="meav"><img src="logo.png" alt="" onerror="this.style.display=\'none\'"><i></i></div><div class="mechat" id="mechat" aria-live="polite"></div></div>' +
       '<label>আপনার গ্রুপ কোনটা?</label><div class="fbg" id="meg"></div>' +
       '<label for="mer">আপনার ক্লাস রোল নম্বর কত?</label>' +
-      '<input id="mer" inputmode="numeric" autocomplete="off" placeholder="এখানে লিখুন, যেমন: 12">' +
+      '<input id="mer" inputmode="numeric" autocomplete="off" placeholder="যেমন: 2685xxx" maxlength="12">' +
       '<div class="fbn" id="men"></div>' +
       '<p class="fbp" style="margin-top:2px">🔒 আপনার রোলটা শুধু এই ফোনেই থাকবে। চাইলে যেকোনো সময় নিচের Coming soon অংশের বাটন থেকে মুছে দিতে পারবেন। আর না বললে? কোনো সমস্যা নেই, তবে সাইট খুললে আমি আবার জিজ্ঞেস করব 😉</p>' +
       '</div></div>' +
@@ -236,13 +238,18 @@
 
   function chips() { $("meg").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.g === sel); }); }
   function upd() {
-    var r = en($("mer").value), s = r ? find(sel, r) : null, n = $("men");
+    var r = en($("mer").value), s = r ? find(sel, r) : null, n = $("men"), auto = false;
+    /* a roll like 2685xxx belongs to one student: if it is not in the chosen group, find its group by itself */
+    if (r && !s) {
+      var all = STU().filter(function (x) { return sameRoll(x.roll, r) && GROUPS.indexOf(x.g) > -1; });
+      if (all.length === 1) { s = all[0]; sel = s.g; chips(); auto = true; }
+    }
     $("mes").disabled = !s;
     clearTimeout(tmr);
     if (!r) { n.className = "fbn"; n.textContent = ""; return s; }
     if (s) {
       n.className = "fbn ok";
-      n.textContent = "ওহ, আপনিই তো " + firstName(s.name) + "! 🎉 (" + s.name + ") আপনাকে পেয়ে ভালো লাগছে।";
+      n.textContent = "ওহ, আপনিই তো " + firstName(s.name) + "! 🎉 (" + tc(s.name) + ", গ্রুপ " + s.g + ") আপনাকে পেয়ে ভালো লাগছে।";
     } else {
       n.className = "fbn"; n.textContent = "🔍 খুঁজছি…";
       tmr = setTimeout(function () {
@@ -255,15 +262,14 @@
     build(); tok++;
     asking = true; sel = curGroup(); chips();
     $("mer").value = ""; upd();
-    ov.classList.add("show"); document.body.classList.add("lock");
+    ov.classList.add("show"); /* no body lock: the page behind stays usable */
     var h = hr(), hi = h < 4 ? "এত রাতেও জেগে আছেন?" : h < 12 ? "শুভ সকাল!" : h < 17 ? "শুভ দুপুর!" : h < 20 ? "শুভ সন্ধ্যা!" : "শুভ রাত্রি!";
     botSay([hi + " আমি আপনার ক্লাস রুটিনের সাথী 🤖", "আপনার রোল নম্বরটা বলবেন? তাহলে আপনাকে নাম ধরে ডাকতে পারব, আর রোজ খোঁজখবরও নেব 😊"]);
   }
   function close(skip) {
     if (!ov) return;
     asking = false; tok++; clearTimeout(tmr);
-    ov.classList.remove("show");
-    if (!document.querySelector(".overlay.show")) document.body.classList.remove("lock");
+    ov.classList.remove("show"); release();
     if (skip) toast("ঠিক আছে! পরের বার আবার জিজ্ঞেস করব 😄");
   }
   function confetti(host) {
@@ -286,7 +292,7 @@
     confetti(md);
     if (curGroup() !== sel) { var gb = document.querySelector('.grp .g[data-g="' + sel + '"]'); if (gb) gb.click(); }
     applyAll();
-    setTimeout(function () { asking = false; ov.classList.remove("show"); if (!document.querySelector(".overlay.show")) document.body.classList.remove("lock"); applyAll(); }, 2600);
+    setTimeout(function () { asking = false; ov.classList.remove("show"); release(); applyAll(); }, 2600);
   }
   function removeRoll() {
     var m = me();
@@ -297,12 +303,14 @@
 
   /* ---------- first visit: ask once (after the welcome popup is gone) ---------- */
   function tryAsk(n) {
-    if (me()) return;
-    if (!STU().length || document.querySelector(".overlay.show") || $("wdrop") || document.body.classList.contains("lock") || !$("wb") || $("wb").hidden) {
-      if (n < 750) setTimeout(function () { tryAsk(n + 1); }, 800); /* keeps waiting (up to ~10 min) while another popup is open */
+    if (me()) { release(); return; }
+    var other = document.querySelector(".overlay.show:not(#meov)");
+    if (!STU().length || other || !$("wb") || $("wb").hidden) {
+      if (n < 40) setTimeout(function () { tryAsk(n + 1); }, 250);
+      else release(); /* nothing to ask with (no student list): let the install popup go on */
       return;
     }
-    openAsk();
+    setTimeout(function () { if (!me()) openAsk(); else release(); }, 500);
   }
 
   /* ---------- wiring ---------- */
@@ -331,6 +339,7 @@
     if (window.__C && $("wb")) { applyAll(); if (!asked) { asked = true; tryAsk(0); } }
     if ((!window.__C || !$("wb") || !(window.__crApply && window.__crApply.__me)) && n < 100) setTimeout(function () { boot(n + 1); }, 150);
   }
+  if (!me()) window.__meAsking = true; /* app.js holds its install popup back until we are done */
   wire();
   applyAll();
   boot(0);
