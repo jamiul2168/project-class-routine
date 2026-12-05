@@ -43,3 +43,4 @@ index.html ekhon 3 file: `site/index.html`, `site/css/style.css`, `site/js/boot.
 ## Weekly/daily/exam picture: download + share fix (new)
 - Problem: the weekly picture was drawn on a very big canvas (up to ~36M px on Android), which weak phones/browsers tear, blank out or recompress badly (looked broken, worse when zoomed).
 - Fix: new `crScale(W,H)` in `site/js/app.js` keeps the canvas at <= 16M px and each side <= 8192px (same for daily + exam pictures). `sw.js` VERSION cr-v61.
+- Sharper picture (cr-v62): `crScale` is now async and picks the canvas size by device (iOS / weak Android 16M px, Android with 4GB+ RAM 24M, 6GB+ 30M, desktop 36M) and tests the canvas before using it; falls back to 16M if the test fails. Max scale 3x.
