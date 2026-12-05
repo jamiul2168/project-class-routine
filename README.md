@@ -39,3 +39,7 @@ index.html ekhon 3 file: `site/index.html`, `site/css/style.css`, `site/js/boot.
 - New file `site/js/user.js` (loaded after app.js), small additions in `css/style.css`, `index.html`; `sw.js` VERSION cr-v59 and caches user.js. No Worker change.
 - The roll sheet opens ~1s after load, does NOT lock the page (no dim, no body lock). app.js `autoPop` (Install popup) waits while `window.__meAsking` is true. Latin names are shown as "Rahim" (first letter capital). sw.js VERSION cr-v59 (app.js changed too).
 - Roll example is `2685xxx` (roll dialog + feedback form). If the typed roll is not in the chosen group but matches exactly one student, the group chip switches to that student's group by itself. sw.js VERSION cr-v59.
+
+## Weekly/daily/exam picture: download + share fix (new)
+- Problem: the weekly picture was drawn on a very big canvas (up to ~36M px on Android), which weak phones/browsers tear, blank out or recompress badly (looked broken, worse when zoomed).
+- Fix: new `crScale(W,H)` in `site/js/app.js` keeps the canvas at <= 16M px and each side <= 8192px (same for daily + exam pictures). `sw.js` VERSION cr-v61.

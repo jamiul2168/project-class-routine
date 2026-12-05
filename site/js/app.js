@@ -193,7 +193,9 @@ function show(){
 }
 const hide=()=>{try{ETAB=false}catch(e){}$("ov").classList.remove("show");document.body.classList.remove("lock")};
 let VIEW={items:[]};
-const QCAP=/iPhone|iPad|iPod/i.test(navigator.userAgent)?16e6:36e6;
+const QCAP=/iPhone|iPad|iPod/i.test(navigator.userAgent)?16e6:16e6;
+/* safe canvas scale: weak phones (Android) tear/blank big canvases; keep area <=16M px and each side <=8192px */
+const crScale=(W,H)=>{let S=2;if(W*H*S*S>QCAP)S=Math.sqrt(QCAP/(W*H));const m=8192/Math.max(W,H);if(S>m)S=m;return Math.max(.5,Math.floor(S*100)/100)};
 const toast=m=>{const e=$("tz");e.textContent=m;e.classList.toggle("bad",/যায়নি|হয়নি|নেই/.test(m));e.classList.add("show");clearTimeout(toast.k);toast.k=setTimeout(()=>e.classList.remove("show"),2600)};
 const LOGO_URL="https://res.cloudinary.com/ddgebw6ej/image/upload/f_auto,q_auto/v1791972086/pb1im5uat1y45jgjeq1p.jpg";
 let LGP=null;
@@ -304,7 +306,7 @@ async function weekBuild(o){
   days.forEach(dy=>{dy.rows=[];for(let i=0;i<dy.cells.length;i+=PER){const its=dy.cells.slice(i,i+PER);its.forEach(it=>{it.nl=wrapL(it.n,nameW,"800 26px "+F,2)});const nl=Math.max(...its.map(it=>it.nl.length));const sx=Math.max(0,...its.map(it=>it.gap?0:snPrep(it,cw-134,20)));dy.rows.push({its,nl,sx,h:(hasB?242:206)+(nl-1)*32+sx})}
     dy.h=dy.off?(dy.rng?176:140):dy.rows.reduce((a,r)=>a+r.h,0)+G*(dy.rows.length-1)});
   const Y0=HH+88,H=Y0+days.reduce((a,d)=>a+d.h+RG,0)-RG+44+133;
-  let S=2;if(W*H*S*S>QCAP)S=Math.max(1,Math.sqrt(QCAP/(W*H)));
+  const S=crScale(W,H);
   const cv=document.createElement("canvas");cv.width=Math.round(W*S);cv.height=Math.round(H*S);
   const x=cv.getContext("2d");x.scale(S,S);
   const rr=(a,b,w,h,r,fill,stroke)=>{x.beginPath();x.roundRect(a,b,w,h,r);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=1.5;x.stroke()}};
@@ -426,7 +428,7 @@ async function saveImg(mode,WV){const VV=WV||VIEW;
   }
   const seq=VV.seq||items.flatMap(it=>(it.gp?[{k:"g",g:it.gp}]:[]).concat({k:"i",it}));seq.forEach(s=>{if(s.k==="i")snPrep(s.it,W-34-91-134,22)});let yp=0;const pos=seq.map((s,i)=>{if(s.k==="h"&&i)yp+=10;const p=yp;yp+=s.k==="i"?CH+(s.it._snX||0):s.k==="h"?76:s.k==="g"?122:136;return p});const contentH=Math.max(0,yp-26);
   const H=empty?(HLY?Y0+HLY.cardH+160:Y0+260+160):Y0+contentH+44+133;
-  let S=2;if(W*H*S*S>QCAP)S=Math.max(1,Math.sqrt(QCAP/(W*H)));
+  const S=crScale(W,H);
   const cv=document.createElement("canvas");cv.width=Math.round(W*S);cv.height=Math.round(H*S);
   const x=cv.getContext("2d");x.scale(S,S);
   const F='"Redaction","ShurjoWeb",sans-serif';
@@ -748,7 +750,7 @@ async function exBuild(){
  const exR=e=>(exTime(e)||e.rm?1:0)+(e.ti&&e.c?1:0);
  L.forEach(e=>{e.nl=e.n?wrap(e.n,cw-28-24-34-DX,"600 21px "+F,2):[];e.h=132+38*exR(e)+(e.nl.length?e.nl.length*28+8:0)});
  const Y0=HH+66,H=Y0+L.reduce((a,x)=>a+x.h+GAP,0)-GAP+44+FT;
- let S=2;if(W*H*S*S>QCAP)S=Math.max(1,Math.sqrt(QCAP/(W*H)));
+ const S=crScale(W,H);
  const cv=document.createElement("canvas");cv.width=Math.round(W*S);cv.height=Math.round(H*S);
  const x=cv.getContext("2d");x.scale(S,S);
  const rr=(a,b,w,h,r,fill,stroke)=>{x.beginPath();x.roundRect(a,b,w,h,r);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=1.5;x.stroke()}};

@@ -1,6 +1,6 @@
 /* Class Routine service worker. Offline support.
    Deploy korle VERSION number baran (cr-v61, cr-v62 ...) jate purono cache muche jay. */
-const VERSION = "cr-v60";
+const VERSION = "cr-v61";
 const SHELL = VERSION + "-shell";   // app files
 const RUNTIME = VERSION + "-rt";    // api data, files, images, fonts
 
