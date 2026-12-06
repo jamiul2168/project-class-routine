@@ -2,7 +2,7 @@ const CR_API="https://api.class-routine.jhbd.dev.cv";
 /* ---- personal data keep-safe: localStorage can be wiped by the browser (iPhone Safari after 7 idle days, low storage ...).
    A cookie copy of the small personal keys is kept and restored when localStorage comes back empty. ---- */
 window.__crBk=(function(){
- var KEYS=["cr_me","cr_me_skip","cr_defgrp"],CK="cr_bk",last=null;
+ var KEYS=["cr_me","cr_me_skip","cr_defgrp","cr_jk"],CK="cr_bk",last=null;
  function save(){try{
   var o={},i,v;for(i=0;i<KEYS.length;i++){v=localStorage.getItem(KEYS[i]);if(v!=null)o[KEYS[i]]=v}
   var s=JSON.stringify(o);if(s===last)return;last=s;

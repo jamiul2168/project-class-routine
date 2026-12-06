@@ -1803,3 +1803,7 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 @keyframes meRingP{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.35);opacity:0}}
 @keyframes meTada{0%{transform:scale(.3) rotate(-20deg)}40%{transform:scale(1.3) rotate(12deg)}60%{transform:scale(.95) rotate(-8deg)}100%{transform:scale(1) rotate(0)}}
 @media (prefers-reduced-motion:reduce){.meav::before,.mewb::before,.mewb::after,.mewb span{animation:none!important}}
+
+/* roll added: joke box */
+.mejoke{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--chipb);font-size:14px;line-height:1.65;font-weight:600;color:var(--muted);animation:meItem .4s ease both}
+.mejoke b{display:block;margin-top:6px;color:var(--text);font-weight:800}
