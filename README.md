@@ -44,3 +44,9 @@ index.html ekhon 3 file: `site/index.html`, `site/css/style.css`, `site/js/boot.
 - Problem: the weekly picture was drawn on a very big canvas (up to ~36M px on Android), which weak phones/browsers tear, blank out or recompress badly (looked broken, worse when zoomed).
 - Fix: new `crScale(W,H)` in `site/js/app.js` keeps the canvas at <= 16M px and each side <= 8192px (same for daily + exam pictures). `sw.js` VERSION cr-v61.
 - cr-v63: the bigger-canvas idea (cr-v62) made pictures worse, so it was reverted. Canvas stays <= 16M px, max scale 2x.
+
+## Funny greetings when a name is added (new)
+- After a student adds their roll (name), the site now says lots of funny Bangla lines: live reaction in the roll dialog (random funny line per student, funny "not found" lines), the win screen after saving (funny intro + a joke), the banner check-in line, the Welcome back popup, the routine / notices / homework popup lines, and the "Remove Roll" goodbye toast.
+- Funny lines live in the pools `FUN`, `HIT`, `MISS`, `WIN`, `DROP`, `BYE` near the top of `site/js/user.js` (use `{n}` for the first name). Add more lines there anytime.
+- Only `site/js/user.js` changed (+ `sw.js` VERSION cr-v64). No Worker change.
+- Reading time: after a name is saved, the welcome popup no longer closes by itself. It stays until the student taps "ঠিক আছে, পড়ে ফেলেছি 👍" (or X / outside / Esc). sw.js VERSION is NOT bumped for this (kept at cr-v63). Toasts (e.g. after Remove Roll) now stay longer, scaled to the text length (3.5s up to 10s).

@@ -12,8 +12,9 @@
   var en = function (s) { return String(s == null ? "" : s).replace(/[০-৯]/g, function (d) { return "০১২৩৪৫৬৭৮৯".indexOf(d); }).trim(); };
   var esc = function (x) { return String(x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var lsGet = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  var lsSet = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
-  var lsDel = function (k) { try { localStorage.removeItem(k); } catch (e) {} };
+  var bk = function () { try { window.__crBk && window.__crBk.save(); } catch (e) {} };
+  var lsSet = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} bk(); };
+  var lsDel = function (k) { try { localStorage.removeItem(k); } catch (e) {} bk(); };
 
   /* ---------- student lookup ---------- */
   var STU = function () { return (window.__C && window.__C.STU) || []; };
@@ -59,7 +60,7 @@
   var toast = function (m) {
     var e = $("tz"); if (!e) return;
     e.textContent = m; e.classList.remove("bad"); e.classList.add("show");
-    clearTimeout(toast.k); toast.k = setTimeout(function () { e.classList.remove("show"); }, 2800);
+    clearTimeout(toast.k); toast.k = setTimeout(function () { e.classList.remove("show"); }, Math.min(10000, 3500 + m.length * 90));
   };
 
   /* ---------- greetings ---------- */
@@ -70,6 +71,70 @@
     if (v == null) { v = String(Math.floor(Math.random() * 1000)); try { sessionStorage.setItem(QK, v); } catch (e) {} }
     return +v || 0;
   };
+
+  /* ---------- মজার মজার কথা (funny lines). {n} = first name ---------- */
+  var FUN = [
+    "{n}, আপনাকে দেখে রুটিনও খুশিতে নাচছে! 💃 (শুধু ক্লাসের সময় নাচ থামাবেন না কিন্তু)",
+    "{n}, আজ কি ক্লাসে যাবেন, নাকি বিছানার সাথে ডেট ফিক্সড? 🛏️😜",
+    "{n}, ব্যাক বেঞ্চে বসলেও স্যারের চোখ ঠিকই আপনাকে খুঁজে পায় 👀😂",
+    "{n}, হোমওয়ার্ক করেছেন তো? নাকি \"কাল করব\" বলে আজকের কালকে আবার কাল বানিয়ে ফেলেছেন? 🤣",
+    "{n}, আপনার মতো পড়ুয়া পেয়ে চায়ের কাপও গর্বিত ☕😎",
+    "{n}, ক্লাসে ঘুম পেলে চোখ খোলা রেখে ঘুমানোর কৌশল শিখে নিন। আমি কাউকে বলব না 🤫😴",
+    "{n}, \"প্রেজেন্ট স্যার\" বললেই প্রেজেন্ট হয় না, মনটাও সাথে আনতে হয় 🧠😆",
+    "{n}, রুটিন দেখে হার্টবিট বেড়ে গেলে ঘাবড়াবেন না, এটা একদম নরমাল 💓😅",
+    "{n}, ক্যান্টিনের সিঙ্গারা আপনাকে মিস করছে 🥟 ক্লাস শেষে একবার দেখা করে আসবেন!",
+    "{n}, ফোনের ব্যাটারি আর পড়ার ইচ্ছা, দুটোই চার্জে রাখুন 🔋😂",
+    "{n}, শুনেছি আপনি নাকি পরীক্ষার আগের রাতেই সবচেয়ে বেশি পড়েন? সিক্রেট ফাঁস করব না 🤐😜",
+    "{n}, আপনার হাসিটাই আজ ক্লাসের সবচেয়ে বড় আপডেট! 😁✨",
+    "{n}, এত সুন্দর নামের মানুষ কি আর ক্লাস মিস করে? করে না… আশা করি 😏",
+    "{n}, ঘুম বলেছে সে আপনার সাথে ব্রেকআপ করবে না, তাই এলার্ম সাবধানে সেট করুন ⏰😴",
+    "{n}, একটা জোকস শুনবেন? স্যার: \"কেউ প্রশ্ন করবে?\" পুরো ক্লাস: *পিনপতন নীরবতা* 🤣",
+    "{n}, আজ ক্লাসে সময়মতো ঢুকলে আমি আপনাকে একটা ভার্চুয়াল চকলেট দেব 🍫😋",
+    "{n}, মগজটা আজ ফুল চার্জে আছে তো? নাকি লো-ব্যাটারি মোডে? 🧠🔋",
+    "{n}, সবাই বলে পড়াশোনা কষ্টের, আমি বলি আপনার জন্য শুধু একটুখানি মজার ✌️😄",
+    "{n}, নোটস লিখতে গিয়ে ছবি আঁকা শুরু করে দেননি তো? 🎨😅 শিল্পী হলেও ক্লাস জরুরি!",
+    "{n}, আজ একটা নিয়ম: ক্লাসে হাই তুললে পাশের জনকেও হাই তোলাতে হবে। এটাই বন্ধুত্ব 🥱🤝"
+  ];
+  var HIT = [
+    "ওহ, আপনিই তো {n}! 🎉 ({f}, গ্রুপ {g}) আমি এতক্ষণ আপনাকেই খুঁজছিলাম! 😍",
+    "আরে আরে, {n} যে! 🎊 লাল গালিচা কই? ({f}, গ্রুপ {g}) 😎",
+    "ধরা পড়ে গেছেন {n}! 🕵️ ({f}, গ্রুপ {g}) আপনি আমার সিক্রেট লিস্টে আছেন 😜",
+    "{n}! নামটা শুনেই ক্লাসরুমের ফ্যান আনন্দে ঘুরছে 🌀 ({f}, গ্রুপ {g})",
+    "বাহ, {n}! 🤩 স্বয়ং ক্লাসের সেলিব্রিটি এসেছেন! ({f}, গ্রুপ {g})",
+    "ও মা, {n}! 😲 আপনাকে পেয়ে আমার সার্কিটগুলো নেচে উঠল 🤖💃 ({f}, গ্রুপ {g})",
+    "আমি জানতাম আপনি আসবেন, {n}! 🔮 ({f}, গ্রুপ {g}) আমি নাকি ভবিষ্যৎও দেখতে পাই 😏"
+  ];
+  var MISS = [
+    "হুম… {g} গ্রুপে {r} রোলের কাউকে পেলাম না 🤔 ভূতের রোল নাকি? 👻 আরেকবার দেখবেন?",
+    "ইশ! {g} গ্রুপের {r} নম্বর রোল তো খুঁজে পেলাম না 🕵️ আঙুল কি পিছলে গেছিল? 😂",
+    "{r} নম্বর রোল? 🧐 আমার লিস্টে তো নেই! গ্রুপ বা রোলটা আরেকবার চেক করুন, আমি অপেক্ষায় আছি ⏳"
+  ];
+  var WIN = [
+    "আজ থেকে আমি আপনার পার্সোনাল রুটিন-বন্ধু! ক্লাসের আগে মনে করিয়ে দেব, আর মাঝে মাঝে ফাজলামিও করব 😜",
+    "সাবধান! এখন থেকে আপনি আমার নজরে 👀 ক্লাস ফাঁকি দেওয়ার প্ল্যান থাকলে এখনই বাতিল করুন 😂",
+    "আমি আপনার রুটিনের ডিজিটাল দারোয়ান 💂 ক্লাস মিস করলে বাঁশি বাজাব! 📣😆",
+    "চুক্তি হলো: আপনি ক্লাস করবেন, আমি জোকস শোনাব 🤝😄 কেউ ভাঙলে চা খাওয়াতে হবে ☕"
+  ];
+  var DROP = [
+    "ক্লাসে যাওয়ার আগে একবার হেসে নিন 😄",
+    "আজকের জোকস: ঘুম আর ক্লাস, দুজনের ভেতর আজ কে জিতবে? 😴⚔️📚",
+    "ঘুম ছেড়ে বইয়ের কাছে আসার জন্য ধন্যবাদ! 🙏😂",
+    "আজ নাশতায় সিঙ্গারা হলে সব ক্লাস ফুল মার্কস 🥟💯"
+  ];
+  var BYE = [
+    "রোল মুছে দিলাম 😭 আবার আসবেন কিন্তু, নইলে রুটিন কেঁদে ফেলবে!",
+    "মুছে দিলাম, কিন্তু আপনার নামটা মনে থাকবে 🥹 আবার দেখা হবে!",
+    "যাচ্ছেন? যান! 😤 …আচ্ছা না, তাড়াতাড়ি ফিরে আসবেন প্লিজ 🥺"
+  ];
+  var fill = function (t, m, ex) {
+    t = String(t).replace(/\{n\}/g, m.name || m);
+    if (ex) for (var k in ex) t = t.split("{" + k + "}").join(ex[k]);
+    return t;
+  };
+  /* same line for the whole visit (so the page does not flicker), a new one on the next visit */
+  var pickS = function (arr, salt) { return arr[(seed() + (salt || 0)) % arr.length]; };
+  var pickR = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
+  var hitCache = {};
   var checkin = function (n) {
     var h = hr();
     var meal = h < 4 ? "এত রাতে জেগে আছেন? ঠিকমতো ঘুমিয়ে নেবেন।" : h < 11 ? "সকালের নাশতা করেছেন তো?" : h < 16 ? "দুপুরের খাবার খেয়েছেন তো?" : h < 20 ? "বিকেলের নাশতা করেছেন তো?" : "রাতের খাবার খেয়েছেন তো?";
@@ -81,7 +146,8 @@
       n + ", ক্লাসের প্রস্তুতি কেমন? নোটিশ আর হোমওয়ার্ক একবার দেখে নিন।",
       n + ", শরীর-মন ভালো তো? নিজের যত্ন নিন 💙"
     ];
-    return P[seed() % P.length];
+    var i = seed();
+    return i % 3 === 0 ? P[(i / 3 | 0) % P.length] : fill(FUN[i % FUN.length], n);
   };
 
   /* ---------- banner (top of the page) ---------- */
@@ -114,7 +180,7 @@
     if (!d || !m || d.dataset.me) return;
     var hh = d.querySelector(".wd-h"), ss = d.querySelector(".wd-s");
     if (hh) hh.textContent = "Welcome back, " + m.name + "!";
-    if (ss) ss.textContent = greetEn() + ", " + m.name + "! কেমন আছেন? আপনার রুটিন তৈরি, দিনটা সুন্দর কাটুক!";
+    if (ss) ss.textContent = greetEn() + ", " + m.name + "! কেমন আছেন? আপনার রুটিন তৈরি। " + pickS(DROP, 1);
     d.dataset.me = "1";
   }
 
@@ -137,13 +203,13 @@
   var routineLine = function (m, b) {
     var n = m.name, t = ($("t") || {}).textContent || "", past = /গতকাল|ছিল/.test(t);
     var tabs = $("rtabs"), exam = !!(tabs && !tabs.hidden && tabs.querySelector("button.on[data-t=e]"));
-    if (exam || /পরীক্ষা/.test(t)) return n + ", পরীক্ষার প্রস্তুতি কেমন চলছে? মন দিয়ে পড়ুন, আপনার জন্য শুভকামনা! 💪";
+    if (exam || /পরীক্ষা/.test(t)) return n + ", পরীক্ষার প্রস্তুতি কেমন? বই খুললেই ঘুম পায়, আবার ফোন খুললেই ঘুম ভাগে… চেনা সমস্যা, তাই না? 😂 তবুও মন দিয়ে পড়ুন, শুভকামনা! 💪";
     var c = b.querySelectorAll(".item:not(.exit)").length;
-    if (c) return past ? n + ", এই দিনে আপনার " + bn(c) + "টি ক্লাস ছিল। সব ঠিকঠাক গেছে তো?" : n + ", এই দিনে আপনার " + bn(c) + "টি ক্লাস আছে। সময়মতো পৌঁছে যাবেন, শুভ কামনা! 😊";
-    return n + ", এই দিনে কোনো ক্লাস নেই। একটু বিশ্রাম নিন, কেমন আছেন?";
+    if (c) return past ? n + ", এই দিনে আপনার " + bn(c) + "টি ক্লাস ছিল। সব ঠিকঠাক গেছে তো? নাকি মনটা তখন অন্য কোথাও ঘুরছিল? 🤭" : n + ", এই দিনে আপনার " + bn(c) + "টি ক্লাস আছে। সময়মতো পৌঁছে যাবেন, নইলে স্যারের \"কী ব্যাপার?\" শুনতে হবে 😅";
+    return n + ", এই দিনে কোনো ক্লাস নেই 🎉 ঘুমকে আজ ফুল ডিউটি দিন, তবে ফোনের গ্যালারিতে ডুবে যাবেন না যেন! 😴📱";
   };
-  var noticeLine = function (m, b) { return b.querySelector(".nbk") || b.querySelector(".empty") ? "" : m.name + ", নতুন কোনো নোটিশ মিস করেননি তো? 📢"; };
-  var hwLine = function (m, b) { return b.querySelector(".nbk") || b.querySelector(".empty") ? "" : m.name + ", হোমওয়ার্ক সময়মতো জমা দিতে ভুলবেন না। আপনি পারবেন! 💪"; };
+  var noticeLine = function (m, b) { return b.querySelector(".nbk") || b.querySelector(".empty") ? "" : m.name + ", নতুন কোনো নোটিশ মিস করেননি তো? 📢 পরে \"আমি তো জানতামই না\" বললে আমি কিন্তু হাসব 😜"; };
+  var hwLine = function (m, b) { return b.querySelector(".nbk") || b.querySelector(".empty") ? "" : m.name + ", হোমওয়ার্ক সময়মতো জমা দিন! \"বন্ধুর খাতা থেকে টুকে নেব\" প্ল্যানটা আজ বাতিল 🙈😂 আপনি পারবেন! 💪"; };
 
   /* ---------- student list: highlight the saved student ---------- */
   function applyStu() {
@@ -193,7 +259,7 @@
   }
 
   /* ---------- ask-for-roll dialog (chat-style) ---------- */
-  var asking = false, sel = "A1", ov, tok = 0, tmr, kbound = false;
+  var asking = false, won = false, sel = "A1", ov, tok = 0, tmr, kbound = false;
   var release = function () { window.__meAsking = false; };
   var later = function (f, ms) { var t = tok; setTimeout(function () { if (t === tok && asking) f(); }, ms); };
 
@@ -211,7 +277,7 @@
       '<label for="mer">আপনার ক্লাস রোল নম্বর কত?</label>' +
       '<input id="mer" inputmode="numeric" autocomplete="off" placeholder="যেমন: 2685xxx" maxlength="12">' +
       '<div class="fbn" id="men"></div>' +
-      '<p class="fbp" style="margin-top:2px">🔒 আপনার রোলটা এই ফোনে সেভ থাকবে। চাইলে যেকোনো সময় নিচের Coming soon অংশের বাটন থেকে মুছে দিতে পারবেন। আর না বললে? কোনো সমস্যা নেই, তবে সাইট খুললে আমি আবার জিজ্ঞেস করব 😉</p>' +
+      '<p class="fbp" style="margin-top:2px">🔒 আপনার রোলটা এই ফোনে সেভ থাকবে। চাইলে যেকোনো সময় নিচের Coming soon অংশের বাটন থেকে মুছে দিতে পারবেন। আর না বললে? কোনো সমস্যা নেই, তবে সাইট খুললে আমি আবার জিজ্ঞেস করব 😉<br>আগে রোল দিয়েছিলেন কিন্তু ফোন/ব্রাউজার মুছে ফেলেছে? আবার একবার দিন, সব আগের মতো হয়ে যাবে।</p>' +
       '</div></div>' +
       '<div class="foot"><button id="mes" class="sv" type="button" disabled><svg class="i"><use href="#i-user"/></svg>আমাকে চিনে নাও!</button><button id="mek" type="button">এখন না</button></div>' +
       '</div>';
@@ -256,27 +322,31 @@
     if (!r) { n.className = "fbn"; n.textContent = ""; return s; }
     if (s) {
       n.className = "fbn ok";
-      n.textContent = "ওহ, আপনিই তো " + firstName(s.name) + "! 🎉 (" + tc(s.name) + ", গ্রুপ " + s.g + ") আপনাকে পেয়ে ভালো লাগছে।";
+      var hk = s.g + "|" + r;
+      if (!hitCache[hk]) hitCache[hk] = pickR(HIT);
+      n.textContent = fill(hitCache[hk], { name: firstName(s.name) }, { f: tc(s.name), g: s.g });
     } else {
       n.className = "fbn"; n.textContent = "🔍 খুঁজছি…";
       tmr = setTimeout(function () {
-        if (en($("mer").value) === r && !find(sel, r)) { n.className = "fbn no"; n.textContent = "হুম… " + sel + " গ্রুপে " + bn(r) + " নম্বর রোলে কাউকে পেলাম না 🤔 গ্রুপ বা রোলটা আরেকবার দেখবেন?"; }
+        if (en($("mer").value) === r && !find(sel, r)) { n.className = "fbn no"; n.textContent = fill(pickR(MISS), { name: "" }, { g: sel, r: bn(r) }); }
       }, 500);
     }
     return s;
   }
   function openAsk() {
-    build(); tok++;
+    build(); tok++; won = false;
     asking = true; sel = curGroup(); chips();
     $("mer").value = ""; upd();
     ov.classList.add("show"); /* no body lock: the page behind stays usable */
     var h = hr(), hi = h < 4 ? "এত রাতেও জেগে আছেন?" : h < 12 ? "শুভ সকাল!" : h < 17 ? "শুভ দুপুর!" : h < 20 ? "শুভ সন্ধ্যা!" : "শুভ রাত্রি!";
-    botSay([hi + " আমি আপনার ক্লাস রুটিনের সাথী 🤖", "আপনার রোল নম্বরটা বলবেন? তাহলে আপনাকে নাম ধরে ডাকতে পারব, আর রোজ খোঁজখবরও নেব 😊"]);
+    botSay([hi + " আমি আপনার ক্লাস রুটিনের সাথী 🤖", "আপনার রোল নম্বরটা বলবেন? তাহলে আপনাকে নাম ধরে ডাকতে পারব, আর রোজ খোঁজখবরও নেব, সাথে থাকবে মজার মজার কথা 😄",
+      "ভয় নেই, আমি কামড়াই না! 🐶 (শুধু ক্লাস ফাঁকি দিলে একটু ফাজলামি করি 😜)"]);
   }
   function close(skip) {
     if (!ov) return;
     asking = false; tok++; clearTimeout(tmr);
     ov.classList.remove("show"); release();
+    if (won) { won = false; applyAll(); return; }
     if (skip) toast("ঠিক আছে! পরের বার আবার জিজ্ঞেস করব 😄");
   }
   /* full-screen canvas confetti: two cannons + a centre burst (skipped for reduced-motion) */
@@ -336,20 +406,22 @@
     logRoll("add", sel, en($("mer").value));
     var n = firstName(s.name), md = ov.querySelector(".modal");
     tok++; clearTimeout(tmr);
-    $("meb").innerHTML = '<div class="mewin"><div class="mewb"><span>🎉</span></div><h3>স্বাগতম, <b>' + esc(n) + '</b>!</h3><p>আজ থেকে আমি আপনার খোঁজখবর রাখব। ক্লাসের আগে মনে করিয়ে দেব, আর মাঝে মাঝে জিজ্ঞেসও করব — কেমন আছেন? 💙</p></div>';
-    ov.querySelector(".foot").style.display = "none";
+    $("meb").innerHTML = '<div class="mewin"><div class="mewb"><span>🎉</span></div><h3>স্বাগতম, <b>' + esc(n) + '</b>!</h3><p>' + esc(pickR(WIN)) + '</p><p style="margin-top:8px">' + esc(fill(pickR(FUN), { name: n })) + '</p></div>';
+    won = true;
+    var ft = ov.querySelector(".foot");
+    ft.innerHTML = '<button id="mewok" class="sv" type="button">ঠিক আছে, পড়ে ফেলেছি 👍</button>';
+    $("mewok").onclick = function () { close(false); };
     var hd = ov.querySelector(".head h2"); if (hd) hd.innerHTML = "দারুণ! ✨";
     confetti(md);
     if (curGroup() !== sel) { var gb = document.querySelector('.grp .g[data-g="' + sel + '"]'); if (gb) gb.click(); }
     applyAll();
-    setTimeout(function () { asking = false; ov.classList.remove("show"); release(); applyAll(); }, 3600);
   }
   function removeRoll() {
     var m = me();
     if (m) logRoll("rm", m.g, m.roll);
     lsDel(KEY); lsDel(SKIP);
     applyAll();
-    toast(m ? "ঠিক আছে " + m.name + ", রোল মুছে দিলাম। আবার দেখা হবে! 👋" : "রোল নম্বর ক্যাশ মুছে ফেলা হয়েছে");
+    toast(m ? m.name + ", " + pickR(BYE) : "রোল নম্বর ক্যাশ মুছে ফেলা হয়েছে");
   }
 
   /* ---------- first visit: ask once (after the welcome popup is gone) ---------- */

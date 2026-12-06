@@ -1,4 +1,25 @@
 const CR_API="https://api.class-routine.jhbd.dev.cv";
+/* ---- personal data keep-safe: localStorage can be wiped by the browser (iPhone Safari after 7 idle days, low storage ...).
+   A cookie copy of the small personal keys is kept and restored when localStorage comes back empty. ---- */
+window.__crBk=(function(){
+ var KEYS=["cr_me","cr_me_skip","cr_defgrp"],CK="cr_bk",last=null;
+ function save(){try{
+  var o={},i,v;for(i=0;i<KEYS.length;i++){v=localStorage.getItem(KEYS[i]);if(v!=null)o[KEYS[i]]=v}
+  var s=JSON.stringify(o);if(s===last)return;last=s;
+  if(s==="{}"){document.cookie=CK+"=;max-age=0;path=/;SameSite=Lax";return}
+  document.cookie=CK+"="+encodeURIComponent(s)+";max-age=31536000;path=/;SameSite=Lax"+(location.protocol==="https:"?";Secure":"")
+ }catch(e){}}
+ function restore(){try{
+  var m=document.cookie.match(/(?:^|; )cr_bk=([^;]*)/);if(!m)return;
+  var o=JSON.parse(decodeURIComponent(m[1])),i,k;if(!o||typeof o!=="object")return;
+  /* the person removed their roll on purpose? then the cookie was already cleared by save() */
+  for(i=0;i<KEYS.length;i++){k=KEYS[i];if(typeof o[k]==="string"&&localStorage.getItem(k)==null)localStorage.setItem(k,o[k])}
+ }catch(e){}}
+ restore();save();
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ try{addEventListener("pagehide",save);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")save()});setInterval(save,5000)}catch(e){}
+ return{save:save,restore:restore};
+})();
 function crLoad(b,p,min){if(!b||b.classList.contains("ld"))return p;min=min==null?400:min;b.classList.add("ld");b.setAttribute("aria-busy","true");const t=Date.now();Promise.resolve(p).catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,Math.max(0,min-(Date.now()-t))))).then(()=>{b.classList.remove("ld");b.removeAttribute("aria-busy")});return p}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".act:not(.soon),.go,.ni,.exhero");if(b)crLoad(b,null,450)},true);
 const __goApp=c=>{
