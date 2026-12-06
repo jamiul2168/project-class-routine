@@ -164,7 +164,29 @@
     ["ল্যাবে প্রজেক্টের ডেমো দিচ্ছিলাম, সব ঠিকঠাক চলছিল 😌", "স্যার ঢুকলেন… আর ঠিক তখনই সব বন্ধ হয়ে গেল! 🫠"],
     ["পরীক্ষার হলে সবচেয়ে বেশি কাজে লাগে কী? ✏️", "যেটা আগের রাতে পড়িনি, সেটাই প্রশ্নে আসে — মানে ভাগ্য! 🍀🤣"],
     ["মা: \"পড়তে বসেছিস?\" 👩‍🍳 ছেলে: \"হ্যাঁ মা, একদম!\"", "(বই খোলা, ফোনে রিল চলছে 📲😜)"],
-    ["রুটিন দেখে হঠাৎ মনে হলো, আজ ছুটি! 🎉 তারপর ক্যালেন্ডার দেখলাম…", "ভুল বুঝেছিলাম, ক্লাস আছে! 😭"]
+    ["রুটিন দেখে হঠাৎ মনে হলো, আজ ছুটি! 🎉 তারপর ক্যালেন্ডার দেখলাম…", "ভুল বুঝেছিলাম, ক্লাস আছে! 😭"],
+    ["শিক্ষক: \"তোমার হোমওয়ার্ক কোথায়?\" 📚 ছাত্র: \"স্যার, কুকুরে খেয়ে ফেলেছে।\"", "শিক্ষক: \"তোমার তো কুকুরই নেই!\" ছাত্র: \"নতুন নিয়েছি, স্যার!\" 🐶😂"],
+    ["পরীক্ষার হলে ঢোকার আগে সবাই বলে \"কিছুই পড়িনি\" 😰", "ফলাফলের দিন দেখা যায়, যে সবচেয়ে বেশি বলেছিল সে-ই সবার আগে! 🤐"],
+    ["ওয়াইফাই আর ভালো নোটের মিল কী? 📡", "দুটোই ঠিক দরকারের সময় পাওয়া যায় না! 😭"],
+    ["ছাত্র: \"স্যার, কাল শরীর খারাপ ছিল বলে আসতে পারিনি।\" 🤒 স্যার: \"ফেসবুকে তো দেখলাম ঘুরতে গিয়েছিলে!\"", "ছাত্র: \"ওটাই তো অসুখ স্যার, ঘোরার রোগ!\" 🏖️😂"],
+    ["ঘুম থেকে উঠে ভাবলাম আজ ক্লাস নেই 🥱", "অ্যালার্ম বলল: \"আমি তোমাকে ৭ বার ডেকেছি, আর তুমি ৭ বারই আমাকে চুপ করিয়েছ!\" ⏰😭"],
+    ["বাগ ঠিক করার তিনটা ধাপ 🔧", "১) অস্বীকার করা, ২) দোষ কম্পিউটারের দেওয়া, ৩) দেখা, ভুলটা আসলে নিজেরই! 🙈"],
+    ["কম্পিউটারকে বললাম: \"তুমি আমার কথা শোনো না কেন?\" 🖥️", "সে বলল: \"আমি শুধু কমান্ড বুঝি, তোমার মনের কথা না!\" 💔😂"],
+    ["ছাত্রের তিন অস্ত্র ⚔️", "\"নেটওয়ার্ক ছিল না\", \"ফোন বন্ধ ছিল\", আর \"কাল ঠিক করে দেব\"! 📵😜"],
+    ["ক্লাস টেস্টের আগের দিনের ছাত্র আর ঈদের আগের দিনের দর্জির মিল কী? 🧵", "দুজনেই সারারাত জেগে শেষ মুহূর্তের কাজ করে! 🌙"],
+    ["ছাত্রজীবনের তিনটা সত্য 📖", "১) নোট বন্ধুর কাছে, ২) সময় নেই, ৩) ক্যান্টিনে বাকি আছে! 🥲"],
+    ["রাতে পড়তে বসলাম, ভাবলাম \"একটু ফোনটা দেখে নিই\" 📱", "চোখ খুলে দেখি সকাল! পড়া? সে তো পাশেই ঘুমাচ্ছে! 😴☀️"],
+    ["ফেসবুকে স্ট্যাটাস দিলাম \"পড়াশোনায় ব্যস্ত\" 🤳", "তারপর স্ট্যাটাসের লাইক গুনতে গুনতেই আধঘণ্টা শেষ! 😂"],
+    ["চা-ওয়ালা: \"চা কেমন লাগল, ভাই?\" ☕ ছাত্র: \"পরীক্ষার প্রশ্নের মতো!\"", "\"মানে?\" \"কিছুই বুঝলাম না, কিন্তু শেষ পর্যন্ত গিলতে হলো!\" 😅"],
+    ["কোড রিভিউয়ে স্যার: \"এটা কী লিখেছ?\" 🧐 ছাত্র: \"স্যার, এটা ফিচার!\"", "স্যার: \"আর এটা?\" ছাত্র: \"ওটাও ফিচার, শুধু এখনো কেউ বোঝেনি!\" 😎"],
+    ["সবচেয়ে ধীরগতির সুপারকম্পিউটার কোনটা? 🐌", "ল্যাবের সেই পুরোনো পিসি, চালু হতে হতে ক্লাসই শেষ! 🖥️😂"],
+    ["{n}, আপনার ফোনের ক্যালকুলেটর কেন সবসময় ঠিক বলে? 🧮", "কারণ সে আপনার মতো \"দেখা যাবে\" বলে এড়িয়ে যায় না! 😜"],
+    ["ছুটির দিন আর সবচেয়ে মজার ক্লাসের মিল কী? 🎉", "দুটোই এত তাড়াতাড়ি শেষ হয়ে যায়! 😭"],
+    ["স্যার: \"কম্পিউটারের সবচেয়ে বিপজ্জনক ভাইরাস কোনটা?\" 🦠", "ছাত্র: \"স্যার, \\\"আমি ঠিক করে দিচ্ছি\\\" বলে বন্ধুর হাতে পিসি দেওয়া!\" 😂"],
+    ["ক্লাসে সবচেয়ে দ্রুতগতির জিনিস কী? 🚀", "ছুটির ঘণ্টা বাজার পর ছাত্রদের বেরিয়ে যাওয়া! 🏃💨"],
+    ["মোবাইল ডেটা শেষ হলে হঠাৎ সবাই কত পড়ুয়া হয়ে যায়! 📵", "বই খুলে এমনভাবে দেখে, যেন প্রথমবার দেখছে! 📖😂"],
+    ["ছাত্র: \"স্যার, আমি কি এই বিষয়ে ফেল করব?\" 😟", "স্যার: \"না, তুমি শুধু পাস করতে একটু বেশি সময় নেবে!\" 😅"],
+    ["{n}, পরীক্ষার আগের রাতে সবচেয়ে বড় প্রশ্ন কী? 🌙", "\"এখন ঘুমাব, নাকি সকালে উঠে পড়ব?\" (আর সকালে ঘুমই ভাঙে না!) 😴"]
   ];
   /* কোন জোক দেখা হয়েছে মনে রাখে (localStorage "cr_jk"), তাই রিফ্রেশ বা আবার রোল দিলেও একই জোক আসে না.
      সব জোক দেখা শেষ হলে আবার শুরু হয়, তবে শেষ দেখা জোকটা সাথে সাথেই ফিরে আসে না. */
@@ -459,6 +481,7 @@
     var s = upd(); if (!s) return;
     lsSet(KEY, JSON.stringify({ g: sel, roll: en($("mer").value), name: s.name }));
     lsDel(SKIP);
+    lsSet(JD, today()); jokeDay = true;
     logRoll("add", sel, en($("mer").value));
     var n = firstName(s.name), md = ov.querySelector(".modal");
     tok++; clearTimeout(tmr);
@@ -481,6 +504,46 @@
     toast(m ? m.name + ", " + pickR(BYE) : "রোল নম্বর ক্যাশ মুছে ফেলা হয়েছে");
   }
 
+
+  /* ---------- আজকের জোক: বাটন থেকে খোলে, আর রোল দেওয়া ইউজারকে দিনে একবার নিজে থেকেও আসে ---------- */
+  var JD = "cr_jd", jov, jopen = false;
+  var today = function () { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  var jName = function () { var m = me(); return m ? m.name : "বন্ধু"; };
+  var jokeClose = function () { if (!jov) return; jov.classList.remove("show"); jopen = false; if (!document.querySelector(".overlay.show")) document.body.classList.remove("lock"); };
+  function jokeBuild() {
+    if (jov) return;
+    jov = document.createElement("div");
+    jov.className = "overlay"; jov.id = "mejov";
+    jov.innerHTML =
+      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mejt">' +
+      '<div class="head"><button class="close" id="mejx" type="button" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button>' +
+      '<h2 id="mejt">আজকের জোক 😂</h2><span class="date">একটু হেসে নিন</span></div>' +
+      '<div class="body"><div class="mewin" style="padding-top:2px"><div id="mejv"></div></div></div>' +
+      '<div class="foot"><button id="mejn" type="button">আরেকটা জোক 😂</button><button id="mejk2" class="sv" type="button">ঠিক আছে 👍</button></div>' +
+      '</div>';
+    document.body.appendChild(jov);
+    $("mejn").onclick = function () { $("mejv").innerHTML = jokeHtml(nextJoke(), jName()); };
+    $("mejk2").onclick = jokeClose;
+    $("mejx").onclick = jokeClose;
+    jov.onclick = function (e) { if (e.target === jov) jokeClose(); };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && jopen) jokeClose(); });
+  }
+  function openJoke() {
+    jokeBuild();
+    $("mejv").innerHTML = jokeHtml(nextJoke(), jName());
+    jov.classList.add("show"); document.body.classList.add("lock"); jopen = true;
+  }
+  /* once per day: wait until no other popup is open, then show one joke (only for people who gave their roll) */
+  var jokeDay = false;
+  function dailyJoke(n) {
+    if (jokeDay || !me() || lsGet(JD) === today()) return;
+    var busy = document.querySelector(".overlay.show") || window.__meAsking || document.body.classList.contains("lock") ||
+      ($("ap") && $("ap").classList.contains("show"));
+    if (busy) { if (n < 60) setTimeout(function () { dailyJoke(n + 1); }, 1500); return; }
+    jokeDay = true; lsSet(JD, today());
+    setTimeout(function () { if (!document.querySelector(".overlay.show")) openJoke(); }, 700);
+  }
+
   /* ---------- first visit: ask once (after the welcome popup is gone) ---------- */
   function tryAsk(n) {
     if (me()) { release(); return; }
@@ -501,6 +564,7 @@
   function wire() {
     var bt = $("mebt");
     if (bt) bt.onclick = function () { me() ? removeRoll() : openAsk(); };
+    var jb = $("jko"); if (jb) jb.onclick = openJoke;
     ["b", "ntbody", "hwb", "stb"].forEach(function (id) { watch(id, { childList: true }); });
     watch("fbov", { attributes: true, attributeFilter: ["class"] });
     watch("wb", { attributes: true, attributeFilter: ["hidden"] });
@@ -523,4 +587,5 @@
   wire();
   applyAll();
   boot(0);
+  setTimeout(function () { dailyJoke(0); }, 2500);
 })();

@@ -1807,3 +1807,11 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 /* roll added: joke box */
 .mejoke{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--chipb);font-size:14px;line-height:1.65;font-weight:600;color:var(--muted);animation:meItem .4s ease both}
 .mejoke b{display:block;margin-top:6px;color:var(--text);font-weight:800}
+
+/* today's joke: full-width strip under the Explore grid */
+.jkrow{margin-top:8px}
+.jkrow .act.jk{width:100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:0;padding:12px 14px;text-align:left}
+.jkrow .act.jk .ai{margin:0;flex:none}
+.jkrow .act.jk .at2{font-size:14px}
+.jkrow .act.jk small{margin-left:auto;font-size:11px}
+#mejov .modal{max-width:420px}
