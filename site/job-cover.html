@@ -266,9 +266,9 @@ background:color-mix(in srgb,var(--acc) 12%,transparent) url("data:image/svg+xml
 .pl .prule{width:calc(40*var(--mm));border:0;border-top:1px solid #000;margin:calc(4*var(--mm)) auto calc(12*var(--mm));height:0}
 .pl .pbox{border:1px solid #b0b0b0;margin:0 0 calc(9*var(--mm))}
 .pl .pbox h2{margin:0;padding:calc(2.6*var(--mm)) calc(5*var(--mm));font-size:calc(12*var(--pt));font-weight:700;letter-spacing:calc(2*var(--u));text-transform:uppercase;border-bottom:1px solid #b0b0b0;background:#f5f5f5;line-height:normal}
-.pl .prow{display:grid;grid-template-columns:calc(52*var(--mm)) 1fr calc(36*var(--mm)) 1fr;border-bottom:1px solid #dcdcdc;font-size:calc(14*var(--pt));line-height:normal}
+.pl .prow{display:grid;grid-template-columns:calc(56*var(--mm)) 1fr calc(36*var(--mm)) 1fr;border-bottom:1px solid #dcdcdc;font-size:calc(14*var(--pt));line-height:normal}
 .pl .prow:last-child{border-bottom:0}
-.pl .prow>*{padding:calc(3.4*var(--mm)) calc(4*var(--mm));min-height:calc(12*var(--mm))}
+.pl .prow>*{padding:calc(var(--rp,3.4)*var(--mm)) calc(4*var(--mm));min-height:calc(12*var(--mm))}
 .pl .prow b{font-weight:700}
 .pl .prow .pv{grid-column:2/5}
 .pl .prow.pp .pv{grid-column:auto}
@@ -302,7 +302,7 @@ background:color-mix(in srgb,var(--acc) 12%,transparent) url("data:image/svg+xml
 .pl .pbox{border-color:#777;box-shadow:calc(.9*var(--mm)) calc(.9*var(--mm)) 0 #d9d9d9}
 .pl .pbox h2{border-left:calc(2.4*var(--mm)) solid #000;border-bottom-color:#777;background:#f0f0f0}
 #pcard{display:none!important}
-.pl .prow>b{display:flex;justify-content:space-between;gap:calc(2*var(--mm))}
+.pl .prow>b{display:flex;justify-content:space-between;gap:calc(2*var(--mm));white-space:nowrap}
 .pl .prow>b::after{content:":";font-weight:700}
 /* ===== New color: same bordered design, accent follows Cover color ===== */
 .pl.col{--k:#0f8a8a;--kl:#eef6f6;--km:#cfe5e5;--kb:#8fc4c4}
@@ -323,6 +323,11 @@ background:color-mix(in srgb,var(--acc) 12%,transparent) url("data:image/svg+xml
 .pl{font-family:"TinosEmb","Times New Roman",Times,"Liberation Serif","ShurjoWeb",serif}
 .pl .pinst{font-family:"Redaction","TinosEmb","Times New Roman",Times,serif;font-size:44px;line-height:56px;font-weight:700}
 .pl .pbox h2{font-family:"Redaction","TinosEmb","Times New Roman",Times,serif}
+/* ===== লম্বা Job Title / Subject ছোট না হয়ে পরের লাইনে নামবে ===== */
+.s:not(.khata) .tt.wr,.s:not(.khata) .sj.wr{display:flex;align-items:baseline;white-space:normal;height:auto;line-height:1.3;padding-top:4px}
+.s:not(.khata) .tt.wr span.u,.s:not(.khata) .sj.wr span.u{display:block;flex:1 1 0;min-width:0!important;height:auto;line-height:1.3;white-space:normal;overflow-wrap:anywhere;vertical-align:baseline}
+.pl .pbox{margin-bottom:calc(8*var(--mm))}
+.pl .prow .pv{white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -498,9 +503,10 @@ function jobTxt(v){v=String(v||"").trim();return /^\d{1,3}$/.test(v)?v+" ("+numW
 function paint(k){document.querySelectorAll('[data-k="'+k+'"]').forEach(function(e){e.classList.toggle("nl",!S[k]&&DASH);if(!S[k]&&DASH)e.textContent=(k==="title"||k==="subject")?"":"-";else if(k=="date"&&!S[k])e.innerHTML="<u></u>/<u></u>/<u class=\"w\"></u>";else e.textContent=k=="date"?fmtD(S[k]):k=="job"?jobTxt(S[k]):(S[k]||"")});fitAll()}
 function fmtD(v){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||"");return m?m[3]+"/"+m[2]+"/"+m[1]:(v||"")}
 function fitEl(e){var base=e.dataset.fs||(e.dataset.fs=parseFloat(getComputedStyle(e).fontSize));var fs=+base,line=e.classList.contains("tt")||e.classList.contains("sj");e.style.fontSize=fs+"px";
+ if(line)e.classList.remove("wr");
  function w(){if(!line)return e.scrollWidth;var t=0;for(var i=0;i<e.children.length;i++)t+=e.children[i].offsetWidth+24;return t}
  var box=line?740:e.clientWidth;
- while(fs>13&&w()>box){fs-=1;e.style.fontSize=fs+"px"}}
+ if(line){if(w()>box){e.classList.add("wr");while(fs>14&&e.offsetHeight>80){fs-=1;e.style.fontSize=fs+"px"}}}else while(fs>13&&w()>box){fs-=1;e.style.fontSize=fs+"px"}}
 function fitAll(){document.querySelectorAll(".vv,.jv,.tt,.sj,.fv").forEach(fitEl)}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
 addEventListener("load",fitAll);fitAll();
@@ -690,6 +696,14 @@ addEventListener("resize",fit);addEventListener("load",fit);fit();
  document.getElementById("tnew").onclick=function(){setDesign("plain",true);setP(false,true)};
  document.getElementById("tcol").onclick=function(){setDesign("plain",true);setP(true,true)};
  if(BW)setColor(false,true);paintPl();setDesign(DESIGN,false)})();
+
+/* ---- plain designs: if values wrap, tighten row spacing (font stays the same) so nothing touches the footer ---- */
+(function(){var _fa=fitAll;
+ fitAll=function(){_fa();var pl=document.querySelector(".pl");if(!pl||!pl.offsetHeight)return;
+  var bs=pl.querySelectorAll(".pbox"),last=bs[bs.length-1],ft=pl.querySelector(".pprep");if(!last||!ft)return;
+  pl.style.removeProperty("--rp");
+  for(var r=3.4;r>1.8&&last.getBoundingClientRect().bottom>ft.getBoundingClientRect().top-4;){r=Math.round((r-.2)*10)/10;pl.style.setProperty("--rp",r)}}})();
+fitAll();
 </script>
 </body>
 </html>
