@@ -50,3 +50,9 @@ index.html ekhon 3 file: `site/index.html`, `site/css/style.css`, `site/js/boot.
 - Funny lines live in the pools `FUN`, `HIT`, `MISS`, `WIN`, `DROP`, `BYE` near the top of `site/js/user.js` (use `{n}` for the first name). Add more lines there anytime.
 - Only `site/js/user.js` changed (+ `sw.js` VERSION cr-v64). No Worker change.
 - Reading time: after a name is saved, the welcome popup no longer closes by itself. It stays until the student taps "ঠিক আছে, পড়ে ফেলেছি 👍" (or X / outside / Esc). sw.js VERSION is NOT bumped for this (kept at cr-v63). Toasts (e.g. after Remove Roll) now stay longer, scaled to the text length (3.5s up to 10s).
+
+## Cleanup (v80)
+- Removed the old duplicate copies at the project root (`index.html`, `admin.html`, `sw.js`, `css/`, `js/`). Only `site/` is deployed (see `wrangler.jsonc`), so edit files inside `site/` only.
+- Removed unused files: `site/tile.png`, `site/IdSerif_700.woff2`, `WORKER_UPDATE.txt` (the exam changes are already in the Worker), `worker-with-phones.js`.
+- `worker.js` is the one full Worker file (includes /api/rolls, /api/rolllog, /api/phones, /api/phones/all, /api/phones/del). Paste it into the Cloudflare Worker.
+- Admin > Student list: admin can remove a number a student added (Remove button; needs `/api/phones/del`). The contact box on the site accepts digits only.
