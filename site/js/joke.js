@@ -392,9 +392,9 @@ function build(){
   var o=document.createElement("div");
   o.className="overlay";o.id="jkov";
   o.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="jkt">'+
-    '<div class="head"><button class="close" id="jkx" type="button" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button><h2 id="jkt">আজকের জোক 😄</h2><span class="date" id="jkd"></span></div>'+
-    '<div class="body"><div class="mejoke" id="jkb"></div></div>'+
-    '<div class="foot"><button id="jkn" type="button"><svg class="i"><use href="#i-smile"/></svg>আরেকটা জোক</button><button id="jkc" class="sv" type="button">ঠিক আছে 👍</button></div>'+
+    '<div class="head jkhd"><button class="close" id="jkx" type="button" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button><span class="jkic" aria-hidden="true"><svg class="i"><use href="#i-smile"/></svg></span><div class="jkhx"><h2 id="jkt">আজকের জোক</h2><span class="date" id="jkd"></span></div></div>'+
+    '<div class="body"><div class="jkcard" id="jkb"></div></div>'+
+    '<div class="foot"><button id="jkn" type="button"><svg class="i"><use href="#i-refresh"/></svg>আরেকটা জোক</button><button id="jkc" class="sv" type="button">ঠিক আছে 👍</button></div>'+
     '</div>';
   document.body.appendChild(o);
   var close=function(){o.classList.remove("show");if(!document.querySelector(".overlay.show"))document.body.classList.remove("lock")};
@@ -406,9 +406,10 @@ function build(){
 function render(){
   var j=JOKES[cur],b=$("jkb");
   b.textContent="";
-  var a=document.createElement("span");a.textContent=j[0];
-  var c=document.createElement("b");c.textContent=j[1];
+  var a=document.createElement("p");a.className="jks";a.textContent=j[0];
+  var c=document.createElement("p");c.className="jkp";c.textContent=j[1];
   b.appendChild(a);b.appendChild(c);
+  b.classList.remove("jkin");void b.offsetWidth;b.classList.add("jkin");
   $("jkd").textContent=fresh?"আজকের জন্য বাছাই করা":"একটু হেসে নিন";
 }
 function open(){
