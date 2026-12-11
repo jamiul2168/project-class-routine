@@ -1824,11 +1824,37 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 .dvwhy b{color:var(--text)}
 .dvct{margin:0 0 14px;border:2px solid #16a34a;background:linear-gradient(135deg,color-mix(in srgb,#16a34a 14%,var(--card)),var(--card));box-shadow:0 10px 24px -12px rgba(22,163,74,.6)}
 .dvct h4{color:#16a34a;font-size:15px}
-.stct{display:grid;gap:3px;margin-bottom:10px;padding:11px 13px;border-radius:14px;border:2px solid #16a34a;background:linear-gradient(135deg,color-mix(in srgb,#16a34a 14%,var(--card)),var(--card))}
-.stct b{color:#16a34a;font-size:14px}.stct span{font-size:12.5px;line-height:1.55;color:var(--muted)}
-.spf{display:grid;grid-template-columns:90px 1fr;gap:8px;margin-top:8px}
-.spf input{min-width:0;min-height:42px;padding:8px 10px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font:inherit;font-size:14px}
-.spf button{grid-column:1/3;min-height:44px;border:0;border-radius:12px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font:inherit;font-weight:700;font-size:14px;box-shadow:0 8px 18px -6px rgba(22,163,74,.55)}
+/* contact / add-number card: same look as the other cards (theme colours) */
+
+.ctc{margin:12px 0;padding:14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1)}
+.ctc-h{display:flex;align-items:center;gap:11px}
+.ctc-i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--soft);color:var(--accent)}
+.ctc-i .i{width:18px;height:18px}
+.ctc-t{min-width:0;display:grid;gap:2px}.ctc-t b{font-size:14.5px;font-weight:800;color:var(--text)}.ctc-t small{font-size:12px;line-height:1.4;color:var(--muted)}
+.spf{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.spf input{width:100%;min-width:0;min-height:44px;padding:9px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:15px;box-sizing:border-box}
+.spf input:focus{outline:none;border-color:var(--accent);background:var(--card);box-shadow:0 0 0 4px var(--soft)}
+.spf button{min-height:44px;border:0;border-radius:12px;background:var(--grad);color:#fff;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:0 8px 18px -8px var(--selsh,rgba(67,56,202,.5))}
 .spf button:disabled{opacity:.6}
-.spm{margin:6px 0 0;font-size:12.5px;font-weight:600;min-height:0}.spm.ok{color:#16a34a}.spm.no{color:#dc2626}
-.act.st small{color:#16a34a;font-weight:700}
+.spm{margin:7px 0 0;font-size:12.5px;font-weight:600}.spm:empty{display:none}.spm.ok{color:var(--accent)}.spm.no{color:#dc2626}
+.ctc-f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.ctc-f span{font-size:11.5px;line-height:1.4;color:var(--muted)}
+.ctc-l{flex:none;display:flex;align-items:center;gap:2px;border:0;background:none;color:var(--accent);font:inherit;font-weight:700;font-size:12.5px;padding:4px 0;cursor:pointer}
+.ctc-l .i{width:15px;height:15px}
+/* success popup */
+.spo-m{max-width:340px}
+.spo-b{padding:24px 20px 6px;text-align:center}
+.spo-ck{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:var(--grad);box-shadow:0 12px 26px -8px var(--selsh,rgba(67,56,202,.5));animation:spp .45s cubic-bezier(.3,1.6,.5,1) both}
+.spo-ck svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.spo-b h2{margin:0 0 8px;font-size:18px;color:var(--text)}
+.spo-n{margin:0;font-weight:700;font-size:15px;color:var(--text)}.spo-p{margin:2px 0 0;font-weight:800;font-size:17px;letter-spacing:.5px;color:var(--accent)}
+.spo-t{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+@keyframes spp{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* add-number button: same tinted look as Sync / View Routine / Call */
+.ctc .spf button#spb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;background:var(--soft);color:var(--accent);border:1px solid var(--chipb);box-shadow:none;font-weight:700;font-size:14.5px;transition:transform .15s,filter .15s;-webkit-tap-highlight-color:transparent}
+.ctc .spf button#spb .i{width:18px;height:18px;flex:none}
+.ctc .spf button#spb:hover{filter:brightness(.97)}
+.ctc .spf button#spb:active{transform:scale(.97)}
+.ctc .spf button#spb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctc .spf button#spb:disabled{opacity:.6;cursor:progress}

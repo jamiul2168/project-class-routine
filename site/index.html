@@ -93,6 +93,12 @@
     <button id="syb" type="button" title="Manual sync" aria-label="Manual sync"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/></svg><span>Sync</span><i class="sydot" hidden></i></button>
     <div class="syinfo" id="syi" aria-live="polite"><span id="syt"><small>Last sync</small><b>—</b></span></div>
   </div>
+<section class="ctc" id="ctc" aria-labelledby="ctct">
+    <div class="ctc-h"><span class="ctc-i"><svg class="i"><use href="#i-phone"/></svg></span><div class="ctc-t"><b id="ctct">যেকোনো সময় যোগাযোগ করুন</b><small>অনেক সময় যোগাযোগের দরকার হয়, তাই সবার নম্বর এক জায়গায়</small></div></div>
+    <div class="spf"><input id="spr" inputmode="numeric" autocomplete="off" placeholder="রোল: 2685xxxx" aria-label="রোল"><input id="spn" type="tel" inputmode="tel" autocomplete="tel" placeholder="মোবাইল নম্বর: 01XXXXXXXXX" aria-label="মোবাইল নম্বর"><button id="spb" type="button"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span>যোগ করুন</span></button></div>
+    <p class="spm" id="spm" aria-live="polite"></p>
+    <div class="ctc-f"><span>🔒 একবার দিলে নিজে বদলানো যাবে না</span><button class="ctc-l" id="ctl" type="button">সবার নম্বর<svg class="i"><use href="#i-chr"/></svg></button></div>
+  </section>
 <div class="tkr" id="tkr" hidden></div>
 <section class="nslsec" id="nslsec" hidden><div class="nsl" id="nsl" aria-roledescription="carousel" aria-label="বিষয়ভিত্তিক নোটিশ"><div class="nsl-t" id="nslt"></div><div class="nsl-d" id="nsld"></div></div></section>
   <div class="nowc" id="nowc" aria-live="polite"></div>
@@ -121,7 +127,7 @@
     <button class="act gl-o" id="glo" type="button"><span class="ai"><svg class="i"><use href="#i-link"/></svg></span><span class="at2">Group Links</span><small>WhatsApp &amp; Messenger</small></button>
     <button class="act tc" id="tco" type="button"><span class="ai"><svg class="i"><use href="#i-user"/></svg></span><span class="at2">Teachers</span><small>Names &amp; phones</small></button>
     <button class="act nt" id="nto" type="button"><span class="ai"><svg class="i"><use href="#i-bell"/></svg></span><span class="at2">Notices</span><small id="ncnt"></small></button>
-    <button class="act st" id="sto" type="button"><span class="ai"><svg class="i"><use href="#i-users"/></svg></span><span class="at2">Student List</span><small>📞 নম্বর যোগ করুন</small></button>
+    <button class="act st" id="sto" type="button"><span class="ai"><svg class="i"><use href="#i-users"/></svg></span><span class="at2">Student List</span><small>নম্বর যোগ করুন</small></button>
     <button class="act fb" id="fbo" type="button"><span class="ai"><svg class="i"><use href="#i-edit"/></svg></span><span class="at2">Feedback</span><small>আপনার মতামত দিন</small></button>
   </div>
   <div class="jkrow"><button class="act jk" id="jko" type="button"><span class="ai"><svg class="i"><use href="#i-smile"/></svg></span><span class="at2">আজকের জোক</span><small>একটু হেসে নিন 😄</small></button></div></section>
@@ -180,8 +186,7 @@
 </div></div>
 <div class="overlay" id="st"><div class="modal" role="dialog" aria-modal="true">
   <div class="head"><button class="close" id="stx" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button><h2>ছাত্র তালিকা</h2><span class="date" id="sts"></span></div>
-  <div class="body"><div class="stct"><b>📞 যেকোনো সময় যোগাযোগ করুন</b><span>কারণ: অনেক সময় একে অপরের সাথে যোগাযোগের দরকার হয়। তাই নিচে আপনার রোল ও মোবাইল নম্বর লিখে যোগ করুন, সবাই সবার নম্বর দেখে কল করতে পারবে। একবার নম্বর যোগ হলে আর নিজে বদলানো যাবে না, বদলাতে হলে অ্যাডমিনকে জানান।</span>
- <div class="spf"><input id="spr" inputmode="numeric" autocomplete="off" placeholder="আপনার রোল" aria-label="রোল"><input id="spn" type="tel" inputmode="tel" autocomplete="tel" placeholder="মোবাইল নম্বর (01XXXXXXXXX)" aria-label="মোবাইল নম্বর"><button id="spb" type="button">নম্বর যোগ করুন</button></div><p class="spm" id="spm" aria-live="polite"></p></div><input id="sq" class="sq" type="search" inputmode="search" autocomplete="off" placeholder="নাম, রোল বা নম্বর খুঁজুন (যেমন: 2685xxx)"><div id="stb"></div></div>
+  <div class="body"><input id="sq" class="sq" type="search" inputmode="search" autocomplete="off" placeholder="নাম, রোল বা নম্বর খুঁজুন (যেমন: 2685xxx)"><div id="stb"></div></div>
   <div class="foot"><button id="stc">Close</button></div>
 </div></div>
 <div class="overlay" id="ap"><div class="modal" role="dialog" aria-modal="true">
@@ -216,6 +221,10 @@
 
 
 
+<div class="overlay" id="spo"><div class="modal spo-m" role="dialog" aria-modal="true" aria-labelledby="spot">
+  <div class="spo-b"><div class="spo-ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="spot">নম্বর যোগ হয়েছে!</h2><p class="spo-n" id="spon"></p><p class="spo-p" id="spop"></p><p class="spo-t">এখন সবাই Student List-এ আপনার নম্বর দেখতে পাবে।</p></div>
+  <div class="foot"><button id="spol" type="button" class="sv">সবার নম্বর দেখুন</button><button id="spoc" type="button">ঠিক আছে</button></div>
+</div></div>
 <div class="overlay" id="dv"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dvt">
   <div class="head"><button class="close" id="dvx" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button><h2 id="dvt">ডেভেলপার পরিচিতি</h2><span class="date">BPI (CST) ক্লাস রুটিন</span></div>
   <div class="body">

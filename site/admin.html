@@ -182,7 +182,7 @@ main{display:block;max-width:var(--w);margin:0 auto;padding:40px 24px 150px;min-
 .srhd{font-size:12px;font-weight:600;color:var(--mut);padding:0 2px}.srow{padding:6px 0;border-top:1px solid var(--line)}
 .srn{font-size:12px;color:var(--mut);text-align:center;font-weight:500}
 .srow input{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:#fff;font-weight:500}
-.srow .sph{grid-column:2/4;font-variant-numeric:tabular-nums}.srow .sro{font-variant-numeric:tabular-nums;background:var(--hov);text-align:center}.srow input:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px rgba(0,0,0,.08)}
+.srow .sph.st::placeholder{color:#16a34a;opacity:1;font-weight:700}.srow .spadd{grid-column:2/5;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:13px;font-weight:700;color:#16a34a;background:color-mix(in srgb,#16a34a 10%,transparent);border:1px solid color-mix(in srgb,#16a34a 28%,transparent);border-radius:8px;padding:6px 10px;font-variant-numeric:tabular-nums}.srow .spadd[hidden]{display:none}.srow .spadd small{font-weight:500;color:var(--mut)}.srow .sph{grid-column:2/4;font-variant-numeric:tabular-nums}.srow .sro{font-variant-numeric:tabular-nums;background:var(--hov);text-align:center}.srow input:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px rgba(0,0,0,.08)}
 .srow input.dup{border-color:var(--bad);background:var(--bads);color:var(--bad)}
 .srx{width:42px;height:42px;padding:0;display:grid;place-items:center}.srbulk summary{font-size:13px}.srbtns{display:flex;gap:8px}
 @media(max-width:760px){
@@ -917,6 +917,7 @@ async function imp2(){if(!await confirmBox("Import 2nd shift routine?","Adds gro
  Object.keys(first).forEach(k=>{if(!D.teachers.some(x=>x.key===k))D.teachers.push({key:k,name:T2[k]||k,title:"",phone:"",code:first[k],groups:"2"})});
  mark("groups");mark("teachers");mark("routine");F.g="A2";editor("routine");toast("Imported. Press Publish to make it live.")}
 let SR=[];
+let PHD={};
 function studentsEd(){const m=$("#main"),gl=groupIds();
  if(!gl.length){m.innerHTML=head("students")+`<div class="card empty"><b>Add a group first</b><span class=m>Student lists belong to a group such as A1 or B1.</span><br><button class="btn p" data-a=go data-v=groups>Go to Groups & guides</button></div>`;return}
  if(!gl.includes(F.sg))F.sg=gl[0];
@@ -926,6 +927,7 @@ function studentsEd(){const m=$("#main"),gl=groupIds();
  <div class="card pad grid">
  <div class=srtop><input class=inp id=sq type=search placeholder="Search by roll or name" aria-label="Search students"><span class="m sm" id=sc></span></div>
  <div class=srhd><span>#</span><span>Roll</span><span>Name &amp; phone (a number typed here overrides, and is the only way to change a number a student added)</span><span></span></div>
+ <p class="m sm" id=phs aria-live=polite></p>
  <div id=srl></div>
  <div class=srbtns><button type=button class="btn" id=sadd>${ic("plus",18)}Add student</button></div>
  <details class=srbulk><summary>Bulk paste (names and roll numbers, one per line)</summary>
@@ -938,17 +940,27 @@ function studentsEd(){const m=$("#main"),gl=groupIds();
  const rl=$("#srl");
  const dups=()=>{const c={};SR.forEach(x=>{const k=x.roll.trim();if(k)c[k]=(c[k]||0)+1});return c};
  const count=()=>{$("#sc").textContent=SR.filter(x=>x.roll.trim()||x.name.trim()).length+" students"};
- const draw=()=>{rl.innerHTML=SR.length?SR.map((x,i)=>`<div class=srow data-i=${i}><span class=srn>${i+1}</span><input class=sro data-k=roll inputmode=numeric placeholder="Roll" aria-label="Roll ${i+1}" value="${esc(x.roll)}"><input class=snm data-k=name placeholder="Name" aria-label="Name ${i+1}" value="${esc(x.name)}"><input class=sph data-k=phone type=tel inputmode=tel placeholder="Phone (01XXXXXXXXX)" aria-label="Phone ${i+1}" value="${esc(x.phone||"")}"><button type=button class="btn sq d srx" data-del=${i} aria-label="Remove student ${i+1}">${ic("trash",16)}</button></div>`).join(""):`<p class="m sm" style="text-align:center;padding:14px 0">No students yet. Tap Add student or use Bulk paste.</p>`;mark2();count();filt()};
+ const kk=v=>String(v==null?"":v).replace(/[\u09e6-\u09ef]/g,c=>c.charCodeAt(0)-2534).trim();
+ const ph0=o=>{if(o&&typeof o==="object"&&!Array.isArray(o)){if(o.phones&&typeof o.phones==="object")o=o.phones;else if(o.data&&typeof o.data==="object")o=o.data}
+  const m={},put=(r,v)=>{const p=v&&typeof v==="object"?v.phone:v;if(r&&(typeof p==="string"||typeof p==="number")&&String(p).trim())m[kk(r)]=String(p).trim()};
+  if(Array.isArray(o))o.forEach(r=>r&&put(r.roll,r.phone));else if(o&&typeof o==="object")Object.keys(o).forEach(k=>put(k,o[k]));return m};
+ const paint=()=>{rl.querySelectorAll(".srow").forEach(r=>{const x=SR[+r.dataset.i],b=r.querySelector(".spadd"),i=r.querySelector(".sph");if(!x||!b||!i)return;const p=PHD[kk(x.roll)];
+  if(p){b.hidden=false;b.innerHTML="\ud83d\udcde "+esc(p)+" <small>added by student"+((x.phone||"").trim()&&(x.phone||"").trim()!==p?" \u00b7 overridden by the number below":"")+"</small>";i.classList.add("st");i.placeholder="Type a number here to override"}
+  else{b.hidden=true;b.textContent="";i.classList.remove("st");i.placeholder="Phone (01XXXXXXXXX)"}})};
+ const draw=()=>{rl.innerHTML=SR.length?SR.map((x,i)=>`<div class=srow data-i=${i}><span class=srn>${i+1}</span><input class=sro data-k=roll inputmode=numeric placeholder="Roll" aria-label="Roll ${i+1}" value="${esc(x.roll)}"><input class=snm data-k=name placeholder="Name" aria-label="Name ${i+1}" value="${esc(x.name)}"><div class=spadd hidden></div><input class="sph${PHD[kk(x.roll)]?" st":""}" data-k=phone type=tel inputmode=tel placeholder="${esc(PHD[kk(x.roll)]?'Type a number here to override':"Phone (01XXXXXXXXX)")}" aria-label="Phone ${i+1}" value="${esc(x.phone||"")}"><button type=button class="btn sq d srx" data-del=${i} aria-label="Remove student ${i+1}">${ic("trash",16)}</button></div>`).join(""):`<p class="m sm" style="text-align:center;padding:14px 0">No students yet. Tap Add student or use Bulk paste.</p>`;mark2();count();filt();paint()};
  const mark2=()=>{const c=dups();rl.querySelectorAll(".srow").forEach(r=>{const i=+r.dataset.i,k=SR[i].roll.trim();r.querySelector(".sro").classList.toggle("dup",!!k&&c[k]>1)})};
  const filt=()=>{const q=$("#sq").value.trim().toLowerCase();rl.querySelectorAll(".srow").forEach(r=>{const x=SR[+r.dataset.i];r.style.display=!q||x.roll.toLowerCase().includes(q)||x.name.toLowerCase().includes(q)?"":"none"})};
- rl.addEventListener("input",e=>{const el=e.target,r=el.closest(".srow");if(!r||!el.dataset.k)return;SR[+r.dataset.i][el.dataset.k]=el.value;$("#se").textContent="";mark2();count()});
+ rl.addEventListener("input",e=>{const el=e.target,r=el.closest(".srow");if(!r||!el.dataset.k)return;SR[+r.dataset.i][el.dataset.k]=el.value;$("#se").textContent="";mark2();count();paint()});
  rl.addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;SR.splice(+b.dataset.del,1);draw()});
  $("#sq").oninput=filt;
  $("#sadd").onclick=()=>{$("#sq").value="";SR.push({roll:"",name:"",phone:""});draw();const r=rl.querySelectorAll(".srow");const l=r[r.length-1];if(l){l.scrollIntoView({block:"center",behavior:"smooth"});l.querySelector(".sro").focus({preventScroll:true})}};
  $("#sapply").onclick=()=>{const L=v=>v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),n=L($("#sn").value),r=L($("#sr").value),se=$("#se");
   if(n.length!==r.length){se.textContent="Names ("+n.length+") and roll numbers ("+r.length+") must be the same count. Check for blank or extra lines.";return}
   SR=r.map((x,i)=>({roll:x,name:n[i],phone:""}));$("#sq").value="";se.textContent="";draw()};
- draw()}
+ draw();
+ const phs=$("#phs"),loadPHD=async()=>{let er="";for(const p of ["/api/phones/all","/api/phones"]){try{PHD=ph0(await api(p));paint();const n=Object.keys(PHD).length;phs.className="m sm";phs.textContent=n?n+" number"+(n>1?"s":"")+" added by students (shown in green under each name).":"No student has added a number yet.";return}catch(e){er=e.message||"error"}}
+  phs.className="m sm err";phs.textContent="Could not load the numbers students added: "+er+" \u2014 check that the Worker has the /api/phones route."};
+ loadPHD()}
 function ssave(){const se=$("#se"),rows=SR.map(x=>({roll:x.roll.trim(),name:x.name.trim(),phone:String(x.phone||"").replace(/[\s\-()]/g,"").trim()})).filter(x=>x.roll||x.name);
  const bad=rows.findIndex(x=>!x.roll||!x.name);
  if(bad>-1){se.textContent=(rows[bad].roll?"Roll "+rows[bad].roll+" has no name.":"\""+rows[bad].name+"\" has no roll number.");return}
