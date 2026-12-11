@@ -1816,19 +1816,19 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 .jkrow .act.jk small{margin-left:auto;font-size:11px}
 #mejov .modal{max-width:420px}
 
-/* joke button (bottom of the main section) */
-.jkrow{margin-top:12px}
-.jkrow .act.jk{--t1:#f59e0b;width:100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:0;padding:14px 16px;text-align:left;border:1px solid color-mix(in srgb,#f59e0b 35%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,#fbbf24 22%,var(--card)),color-mix(in srgb,#fb923c 12%,var(--card)));box-shadow:0 6px 18px -8px rgba(245,158,11,.55);position:relative;overflow:hidden}
-.jkrow .act.jk:hover{border-color:#f59e0b;box-shadow:0 10px 24px -8px rgba(245,158,11,.65)}
-.jkrow .act.jk .ai{width:46px;height:46px;border-radius:14px;margin:0;flex:none;background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 4px 10px -3px rgba(249,115,22,.6)}
-.jkrow .act.jk .ai .i{width:26px;height:26px;color:#fff!important;stroke-width:1.9}
-.jkrow .act.jk .jkt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.jkrow .act.jk .at2{font-size:15px;font-weight:800}
-.jkrow .act.jk small{display:block;margin:0;font-size:12px;color:var(--muted)}
-.jkrow .act.jk .jkc{width:20px;height:20px;margin:0;flex:none;color:#d97706;transition:transform .2s}
-.jkrow .act.jk:hover .jkc{transform:translateX(3px)}
-/* laughing-face icon inside the joke popup */
-.jkic{width:22px;height:22px;vertical-align:-5px;margin-right:6px;color:#f59e0b}
-.foot #mejn,.foot #mejb{display:flex;align-items:center;justify-content:center;gap:6px;background:color-mix(in srgb,#fbbf24 22%,var(--card));color:#b45309;border:1px solid color-mix(in srgb,#f59e0b 35%,transparent)}
-.foot #mejn .jkic,.foot #mejb .jkic{margin:0;vertical-align:0;width:20px;height:20px;color:#d97706}
-#mejt .jkic{margin-right:8px}
+/* developer dialog: contact box */
+.dvct .dvctn{font-weight:700;color:#16a34a;margin-bottom:8px}
+.dvcr{margin:0}
+.dvph2{display:block;margin-top:2px;font-weight:700;letter-spacing:.3px;color:var(--text)}
+.dvwhy{margin-top:10px!important;font-size:12.5px!important;color:var(--muted)!important}
+.dvwhy b{color:var(--text)}
+.dvct{margin:0 0 14px;border:2px solid #16a34a;background:linear-gradient(135deg,color-mix(in srgb,#16a34a 14%,var(--card)),var(--card));box-shadow:0 10px 24px -12px rgba(22,163,74,.6)}
+.dvct h4{color:#16a34a;font-size:15px}
+.stct{display:grid;gap:3px;margin-bottom:10px;padding:11px 13px;border-radius:14px;border:2px solid #16a34a;background:linear-gradient(135deg,color-mix(in srgb,#16a34a 14%,var(--card)),var(--card))}
+.stct b{color:#16a34a;font-size:14px}.stct span{font-size:12.5px;line-height:1.55;color:var(--muted)}
+.spf{display:grid;grid-template-columns:90px 1fr;gap:8px;margin-top:8px}
+.spf input{min-width:0;min-height:42px;padding:8px 10px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font:inherit;font-size:14px}
+.spf button{grid-column:1/3;min-height:44px;border:0;border-radius:12px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font:inherit;font-weight:700;font-size:14px;box-shadow:0 8px 18px -6px rgba(22,163,74,.55)}
+.spf button:disabled{opacity:.6}
+.spm{margin:6px 0 0;font-size:12.5px;font-weight:600;min-height:0}.spm.ok{color:#16a34a}.spm.no{color:#dc2626}
+.act.st small{color:#16a34a;font-weight:700}
