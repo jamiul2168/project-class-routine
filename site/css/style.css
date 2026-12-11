@@ -1858,3 +1858,16 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 .ctc .spf button#spb:active{transform:scale(.97)}
 .ctc .spf button#spb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ctc .spf button#spb:disabled{opacity:.6;cursor:progress}
+
+/* today's joke: polished strip (v2) */
+.jkrow .act.jk{--t1:#f59e0b;position:relative;overflow:hidden!important;gap:14px;padding:14px 14px 14px 16px;min-height:0!important;border-radius:18px;border:1px solid color-mix(in srgb,var(--t1) 30%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--t1) 13%,var(--card)) 0%,var(--card) 62%);box-shadow:0 6px 18px -10px color-mix(in srgb,var(--t1) 70%,transparent),var(--sh1)}
+.jkrow .act.jk:before{content:"";display:block!important;position:absolute;right:-28px;top:-34px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--t1) 22%,transparent),transparent 68%);pointer-events:none}
+.jkrow .act.jk:hover{border-color:color-mix(in srgb,var(--t1) 55%,var(--line));box-shadow:0 10px 24px -10px color-mix(in srgb,var(--t1) 80%,transparent)}
+.jkrow .act.jk .ai{width:44px!important;height:44px!important;border-radius:14px!important;margin:0!important;background:linear-gradient(135deg,#fbbf24,#f97316)!important;box-shadow:0 6px 14px -6px rgba(249,115,22,.7)!important}
+.jkrow .act.jk .ai .i{width:24px!important;height:24px!important;color:#fff!important}
+.jkrow .act.jk .jkt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;position:relative}
+.jkrow .act.jk .at2{font-size:15px!important;font-weight:800;letter-spacing:.1px;line-height:1.25}
+.jkrow .act.jk .jkt small{display:block!important;margin:0!important;font-size:12px!important;line-height:1.3;color:var(--muted)}
+.jkrow .act.jk .jkgo{flex:none;position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--t1) 16%,transparent);transition:transform .2s var(--ease),background .2s}
+.jkrow .act.jk .jkgo .i{width:16px;height:16px;margin:0;color:#b45309}
+.jkrow .act.jk:hover .jkgo{transform:translateX(3px);background:color-mix(in srgb,var(--t1) 26%,transparent)}
