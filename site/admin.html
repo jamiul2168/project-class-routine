@@ -297,6 +297,7 @@ main{padding:24px 16px 150px}
 .btn.p.dng,.btn.p.dng:hover{background:var(--bad);border-color:var(--bad);color:#fff}
 .dlg:has(.pp){max-width:400px}
 @media(max-width:760px){#tw{left:16px;right:16px;width:auto;top:calc(68px + env(safe-area-inset-top,0px))}.dlg:has(.pp){max-width:none}}
+.phsum{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(22,163,74,.1);font-size:14px;font-weight:700}.phsum .ok{color:#16a34a}.phsum .no{color:#dc2626}
 </style>
 </head><body><div id="root"></div>
 <script>
@@ -928,6 +929,7 @@ function studentsEd(){const m=$("#main"),gl=groupIds();
  <div class=srtop><input class=inp id=sq type=search placeholder="Search by roll or name" aria-label="Search students"><span class="m sm" id=sc></span></div>
  <div class=srhd><span>#</span><span>Roll</span><span>Name &amp; phone (a number typed here overrides, and is the only way to change a number a student added)</span><span></span></div>
  <p class="m sm" id=phs aria-live=polite></p>
+ <div id=phsum class=phsum hidden></div>
  <div id=srl></div>
  <div class=srbtns><button type=button class="btn" id=sadd>${ic("plus",18)}Add student</button></div>
  <details class=srbulk><summary>Bulk paste (names and roll numbers, one per line)</summary>
@@ -944,7 +946,8 @@ function studentsEd(){const m=$("#main"),gl=groupIds();
  const ph0=o=>{if(o&&typeof o==="object"&&!Array.isArray(o)){if(o.phones&&typeof o.phones==="object")o=o.phones;else if(o.data&&typeof o.data==="object")o=o.data}
   const m={},put=(r,v)=>{const p=v&&typeof v==="object"?v.phone:v;if(r&&(typeof p==="string"||typeof p==="number")&&String(p).trim())m[kk(r)]=String(p).trim()};
   if(Array.isArray(o))o.forEach(r=>r&&put(r.roll,r.phone));else if(o&&typeof o==="object")Object.keys(o).forEach(k=>put(k,o[k]));return m};
- const paint=()=>{rl.querySelectorAll(".srow").forEach(r=>{const x=SR[+r.dataset.i],b=r.querySelector(".spadd"),i=r.querySelector(".sph");if(!x||!b||!i)return;const p=PHD[kk(x.roll)];
+ const sumPH=()=>{const el=$("#phsum");if(!el)return;const L=SR.filter(x=>x.roll.trim()),w=L.filter(x=>PHD[kk(x.roll)]).length,t=L.length;el.hidden=!t;el.innerHTML="<b>"+esc(F.sg)+"</b>: <span class=ok>"+w+" jon number diyeche</span> \u00b7 <span class=no>"+(t-w)+" jon dey ni</span> \u00b7 total "+t+" jon"};
+ const paint=()=>{sumPH();rl.querySelectorAll(".srow").forEach(r=>{const x=SR[+r.dataset.i],b=r.querySelector(".spadd"),i=r.querySelector(".sph");if(!x||!b||!i)return;const p=PHD[kk(x.roll)];
   if(p){b.hidden=false;b.innerHTML="\ud83d\udcde "+esc(p)+" <small>added by student"+((x.phone||"").trim()&&(x.phone||"").trim()!==p?" \u00b7 overridden by the number below":"")+"</small><button type=button class=sprm data-rm=\""+esc(kk(x.roll))+"\">Remove</button>";i.classList.add("st");i.placeholder="Type a number here to override"}
   else{b.hidden=true;b.textContent="";i.classList.remove("st");i.placeholder="Phone (01XXXXXXXXX)"}})};
  const draw=()=>{rl.innerHTML=SR.length?SR.map((x,i)=>`<div class=srow data-i=${i}><span class=srn>${i+1}</span><input class=sro data-k=roll inputmode=numeric placeholder="Roll" aria-label="Roll ${i+1}" value="${esc(x.roll)}"><input class=snm data-k=name placeholder="Name" aria-label="Name ${i+1}" value="${esc(x.name)}"><div class=spadd hidden></div><input class="sph${PHD[kk(x.roll)]?" st":""}" data-k=phone type=tel inputmode=tel placeholder="${esc(PHD[kk(x.roll)]?'Type a number here to override':"Phone (01XXXXXXXXX)")}" aria-label="Phone ${i+1}" value="${esc(x.phone||"")}"><button type=button class="btn sq d srx" data-del=${i} aria-label="Remove student ${i+1}">${ic("trash",16)}</button></div>`).join(""):`<p class="m sm" style="text-align:center;padding:14px 0">No students yet. Tap Add student or use Bulk paste.</p>`;mark2();count();filt();paint()};
