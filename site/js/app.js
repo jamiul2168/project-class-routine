@@ -606,19 +606,29 @@ function openSt(){const L=STU.filter(x=>x.g===GROUP);$("sts").textContent="গ�
   $("stb").innerHTML=rows.length?rows.map(o=>`<div class="tcr"><span class="sn">${bn(o.i+1)}</span><div class="tci"><b>${eh(o.x.name)}</b>${phOf(o.x)?`<small>${eh(phOf(o.x))}</small>`:""}</div>${phOf(o.x)?`<a class="call" href="tel:${eh(String(phOf(o.x)).replace(/[^\d+]/g,""))}" aria-label="${eh(o.x.name)} কে কল করুন"><svg class="i"><use href="#i-phone"/></svg><span>Call</span></a>`:""}<span class="rl">${eh(o.x.roll)}</span></div>`).join(""):`<p class="note" style="text-align:center">${L.length?"কিছু পাওয়া যায়নি":"এই গ্রুপের তালিকা এখনো যোগ করা হয়নি"}</p>`};
  $("sq").value="";$("sq").oninput=e=>draw(e.target.value);stRedraw=()=>draw($("sq").value);draw("");loadPh();$("st").classList.add("show");document.body.classList.add("lock");$("stb").parentNode.scrollTop=0}
 document.querySelectorAll(".act.soon").forEach(b=>b.onclick=()=>toast("Coming soon"));
+const spFind=r=>{r=dg(r);if(!r)return null;return STU.find(x=>{const a=String(x.roll).trim();return a===r||(/^\d+$/.test(a)&&/^\d+$/.test(r)&&+a===+r)})||null};
+const nmShow=()=>{const m=$("spm"),r=dg($("spr").value);if(!r){m.textContent="";m.className="spm";return}const s=spFind(r);
+ if(s){m.textContent="✓ "+s.name+(phOf(s)?" · নম্বর আগেই যোগ করা আছে":"");m.className="spm "+(phOf(s)?"no":"ok")}
+ else if(r.length>=5){m.textContent="এই রোল তালিকায় নেই";m.className="spm no"}else{m.textContent="";m.className="spm"}};
+$("spr").addEventListener("input",nmShow);
+[$("spr"),$("spn")].forEach((i,k)=>{i.maxLength=k?13:12;i.addEventListener("input",()=>{const v=i.value,c=v.replace(/[\u09e6-\u09ef]/g,d=>d.charCodeAt(0)-2534).replace(/\D/g,"");if(c!==v){i.value=c;if(i===$("spr"))nmShow()}})});
+const spOpen=(n,p)=>{$("spon").textContent=n;$("spop").textContent=p;$("spo").classList.add("show");document.body.classList.add("lock")};
+const spClose=()=>{$("spo").classList.remove("show");document.body.classList.remove("lock")};
+$("spoc").onclick=spClose;$("spo").onclick=e=>{if(e.target.id==="spo")spClose()};$("spol").onclick=()=>{spClose();$("sto").click()};
 $("spb").onclick=async()=>{const roll=dg($("spr").value),ph=dg($("spn").value).replace(/[\s\-()]/g,""),m=$("spm"),b=$("spb");
  const set=(t,ok)=>{m.textContent=t;m.className="spm "+(ok?"ok":"no")};
  if(!roll){set("আপনার রোল নম্বর লিখুন");return}
  if(!STU.some(x=>String(x.roll).trim()===roll)){set("এই রোল তালিকায় নেই, রোল আবার দেখুন");return}
  if(!/^(\+?88)?01[3-9]\d{8}$/.test(ph)){set("সঠিক মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)");return}
- const sx=STU.find(x=>String(x.roll).trim()===roll);if(sx&&phOf(sx)){set("এই রোলের নম্বর আগেই যোগ করা আছে। বদলাতে হলে অ্যাডমিনের সাথে যোগাযোগ করুন।");return}
+ const sx=spFind(roll);if(sx&&phOf(sx)){set("এই রোলের নম্বর আগেই যোগ করা আছে। বদলাতে হলে অ্যাডমিনের সাথে যোগাযোগ করুন।");return}
  const num=ph.replace(/^\+?88/,"");b.disabled=true;
  let hs=0;try{const r=await fetch(CR_API+"/api/phones",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({roll,phone:num})}),o=await r.json().catch(()=>({}));
   hs=r.status;if(!r.ok||!o.ok)throw new Error(o.error||"");
   PH[roll]=num;try{localStorage.setItem("cr_ph",JSON.stringify(PH))}catch(e){}
-  $("spn").value="";set("✓ আপনার নম্বর যোগ হয়েছে, এখন সবাই দেখতে পাবে",1);if(stRedraw)stRedraw()}
+  $("spn").value="";set("");$("spr").value="";nmShow();if(stRedraw)stRedraw();spOpen(sx?sx.name:"",num)}
  catch(e){set(hs===404||/^Not found$/i.test(e.message)?"সার্ভারে নম্বর সংরক্ষণ এখনো চালু হয়নি। অ্যাডমিনকে জানান।":hs===403?"এই ওয়েবসাইট থেকে নম্বর যোগ করার অনুমতি নেই। অ্যাডমিনকে জানান।":e.message&&!/fetch|JSON|Unexpected|Failed/i.test(e.message)?e.message:"যোগ করা যায়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন")}
  b.disabled=false};
+$("ctl").onclick=()=>$("sto").click();
 const closeSt=()=>{$("st").classList.remove("show");document.body.classList.remove("lock")};
 $("sto").onclick=openSt;$("stx").onclick=closeSt;$("stc").onclick=closeSt;$("st").onclick=e=>{if(e.target.id==="st")closeSt()};
 const closeTc=()=>{$("tc").classList.remove("show");document.body.classList.remove("lock")};
