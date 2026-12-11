@@ -28,3 +28,17 @@ EXAM GROUPS (A1, B1, A2, B2 together)
   (A1+B1 stays "A1B1", A2+B2 stays "A2B2", all four = empty = all groups).
   If you already added EDIT 2 above, change   g:String(r.g||"").slice(0,4)   to   g:String(r.g||"").slice(0,40)
   otherwise the Worker cuts a list such as "A1,B1,A2" down to 4 characters.
+
+STUDENT PHONE NUMBERS (students add their own number: needed for the "নম্বর যোগ করুন" form in Student List)
+=================================================================================
+Easiest: replace your whole Worker code with `worker-with-phones.js` (your current Worker + the new /api/phones route).
+No KV or new binding is needed: it uses your existing D1 database ("DB") and creates the table `phones` by itself.
+
+What was added to the Worker (only these 2 things):
+  1) const PHDDL="CREATE TABLE IF NOT EXISTS phones(roll TEXT PRIMARY KEY,phone TEXT,at INTEGER)";SCHEMA.push(PHDDL);
+  2) a new route  if(p==="/api/phones"){...}  placed just before  if(p==="/api/id/check"){...}
+     GET  -> {"2685001":"01712345678", ...}   (only for your allowed domains, 60 requests/min per IP)
+     POST -> {roll, phone}: the roll must exist in the student list, phone must be a BD mobile (01[3-9]xxxxxxxx),
+             8 tries per 10 min per IP. A roll's number can be added only ONCE: after that the student cannot change it
+             (the Worker answers 409). To change it, the admin types the new number in Admin > Student list > Phone;
+             the admin's number always overrides the student's.

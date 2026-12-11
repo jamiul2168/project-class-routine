@@ -182,7 +182,7 @@ main{display:block;max-width:var(--w);margin:0 auto;padding:40px 24px 150px;min-
 .srhd{font-size:12px;font-weight:600;color:var(--mut);padding:0 2px}.srow{padding:6px 0;border-top:1px solid var(--line)}
 .srn{font-size:12px;color:var(--mut);text-align:center;font-weight:500}
 .srow input{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:#fff;font-weight:500}
-.srow .sro{font-variant-numeric:tabular-nums;background:var(--hov);text-align:center}.srow input:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px rgba(0,0,0,.08)}
+.srow .sph{grid-column:2/4;font-variant-numeric:tabular-nums}.srow .sro{font-variant-numeric:tabular-nums;background:var(--hov);text-align:center}.srow input:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px rgba(0,0,0,.08)}
 .srow input.dup{border-color:var(--bad);background:var(--bads);color:var(--bad)}
 .srx{width:42px;height:42px;padding:0;display:grid;place-items:center}.srbulk summary{font-size:13px}.srbtns{display:flex;gap:8px}
 @media(max-width:760px){
@@ -436,7 +436,7 @@ async function start(){restore();refresh.p=null;await refresh();shell();nav(init
 
 /* ---------- shell and navigation ---------- */
 const su=()=>ME.role==="super";
-const NAVL=()=>[["overview","Overview","home",0],["progress","Progress","layers",0],["feedback","Feedback","bell",0],["rolls","Roll users","users",0],...(su()?[["idcards","ID Cards","shield",0]]:[]),["routine","Class routine","cal",0],["notices","Notices","bell",0],["notices:subject","Subject notices","bell",0],["homework","Homework","book",0],["exams","Exam routine","edit",0],["share","Share card","share",0],["subjects","Subjects","book",1],["teachers","Teachers","users",1],["students","Student list","users",1],["groups","Groups & guides","layers",1],["links","Group links","link",1],["files:cover","Cover Page","file",1],["files:files","Files","img",1],["files:main","Main Routine","cal",1],["holidays","Holidays","lock",1],["timings","Time changes","clock",1],["settings","Settings","cog",1],["review",su()?"Review":"My submissions","check",2],...(su()?[["admins","Sub admins","shield",2],["log","Activity","clock",2]]:[])];
+const NAVL=()=>[["overview","Overview","home",0],["progress","Progress","layers",0],["feedback","Feedback","bell",0],...(su()?[["idcards","ID Cards","shield",0]]:[]),["routine","Class routine","cal",0],["notices","Notices","bell",0],["notices:subject","Subject notices","bell",0],["homework","Homework","book",0],["exams","Exam routine","edit",0],["share","Share card","share",0],["subjects","Subjects","book",1],["teachers","Teachers","users",1],["students","Student list","users",1],["groups","Groups & guides","layers",1],["links","Group links","link",1],["files:cover","Cover Page","file",1],["files:files","Files","img",1],["files:main","Main Routine","cal",1],["holidays","Holidays","lock",1],["timings","Time changes","clock",1],["settings","Settings","cog",1],["review",su()?"Review":"My submissions","check",2],...(su()?[["admins","Sub admins","shield",2],["log","Activity","clock",2]]:[])];
 const MAIN4=["overview","routine","notices","review"];
 function shell(){const L=NAVL(),GN=["Daily work","Setup","Administration"];
  let side="",last=-1;L.forEach(n=>{if(n[3]!==last){last=n[3];side+=`<div class=gl>${GN[n[3]]}</div>`}side+=`<button class=nv data-v=${n[0]}>${ic(n[2],18)}<span>${n[1]}</span><span data-b=${n[0]}></span></button>`});
@@ -921,11 +921,11 @@ function studentsEd(){const m=$("#main"),gl=groupIds();
  if(!gl.length){m.innerHTML=head("students")+`<div class="card empty"><b>Add a group first</b><span class=m>Student lists belong to a group such as A1 or B1.</span><br><button class="btn p" data-a=go data-v=groups>Go to Groups & guides</button></div>`;return}
  if(!gl.includes(F.sg))F.sg=gl[0];
  const cnt=g=>D.students.filter(x=>x.g===g).length;
- SR=D.students.filter(x=>x.g===F.sg).map(x=>({roll:String(x.roll==null?"":x.roll),name:String(x.name==null?"":x.name)}));
+ SR=D.students.filter(x=>x.g===F.sg).map(x=>({roll:String(x.roll==null?"":x.roll),name:String(x.name==null?"":x.name),phone:String(x.phone==null?"":x.phone)}));
  m.innerHTML=head("students")+`<div class=seg role=group aria-label=Group>${gl.map(g=>`<button aria-pressed=${g===F.sg} class="${g===F.sg?"on":""}" data-a=sgrp data-v="${esc(g)}">${esc(g)} <small>${cnt(g)}</small></button>`).join("")}</div>
  <div class="card pad grid">
  <div class=srtop><input class=inp id=sq type=search placeholder="Search by roll or name" aria-label="Search students"><span class="m sm" id=sc></span></div>
- <div class=srhd><span>#</span><span>Roll</span><span>Name</span><span></span></div>
+ <div class=srhd><span>#</span><span>Roll</span><span>Name &amp; phone (a number typed here overrides, and is the only way to change a number a student added)</span><span></span></div>
  <div id=srl></div>
  <div class=srbtns><button type=button class="btn" id=sadd>${ic("plus",18)}Add student</button></div>
  <details class=srbulk><summary>Bulk paste (names and roll numbers, one per line)</summary>
@@ -938,22 +938,23 @@ function studentsEd(){const m=$("#main"),gl=groupIds();
  const rl=$("#srl");
  const dups=()=>{const c={};SR.forEach(x=>{const k=x.roll.trim();if(k)c[k]=(c[k]||0)+1});return c};
  const count=()=>{$("#sc").textContent=SR.filter(x=>x.roll.trim()||x.name.trim()).length+" students"};
- const draw=()=>{rl.innerHTML=SR.length?SR.map((x,i)=>`<div class=srow data-i=${i}><span class=srn>${i+1}</span><input class=sro data-k=roll inputmode=numeric placeholder="Roll" aria-label="Roll ${i+1}" value="${esc(x.roll)}"><input class=snm data-k=name placeholder="Name" aria-label="Name ${i+1}" value="${esc(x.name)}"><button type=button class="btn sq d srx" data-del=${i} aria-label="Remove student ${i+1}">${ic("trash",16)}</button></div>`).join(""):`<p class="m sm" style="text-align:center;padding:14px 0">No students yet. Tap Add student or use Bulk paste.</p>`;mark2();count();filt()};
+ const draw=()=>{rl.innerHTML=SR.length?SR.map((x,i)=>`<div class=srow data-i=${i}><span class=srn>${i+1}</span><input class=sro data-k=roll inputmode=numeric placeholder="Roll" aria-label="Roll ${i+1}" value="${esc(x.roll)}"><input class=snm data-k=name placeholder="Name" aria-label="Name ${i+1}" value="${esc(x.name)}"><input class=sph data-k=phone type=tel inputmode=tel placeholder="Phone (01XXXXXXXXX)" aria-label="Phone ${i+1}" value="${esc(x.phone||"")}"><button type=button class="btn sq d srx" data-del=${i} aria-label="Remove student ${i+1}">${ic("trash",16)}</button></div>`).join(""):`<p class="m sm" style="text-align:center;padding:14px 0">No students yet. Tap Add student or use Bulk paste.</p>`;mark2();count();filt()};
  const mark2=()=>{const c=dups();rl.querySelectorAll(".srow").forEach(r=>{const i=+r.dataset.i,k=SR[i].roll.trim();r.querySelector(".sro").classList.toggle("dup",!!k&&c[k]>1)})};
  const filt=()=>{const q=$("#sq").value.trim().toLowerCase();rl.querySelectorAll(".srow").forEach(r=>{const x=SR[+r.dataset.i];r.style.display=!q||x.roll.toLowerCase().includes(q)||x.name.toLowerCase().includes(q)?"":"none"})};
  rl.addEventListener("input",e=>{const el=e.target,r=el.closest(".srow");if(!r||!el.dataset.k)return;SR[+r.dataset.i][el.dataset.k]=el.value;$("#se").textContent="";mark2();count()});
  rl.addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;SR.splice(+b.dataset.del,1);draw()});
  $("#sq").oninput=filt;
- $("#sadd").onclick=()=>{$("#sq").value="";SR.push({roll:"",name:""});draw();const r=rl.querySelectorAll(".srow");const l=r[r.length-1];if(l){l.scrollIntoView({block:"center",behavior:"smooth"});l.querySelector(".sro").focus({preventScroll:true})}};
+ $("#sadd").onclick=()=>{$("#sq").value="";SR.push({roll:"",name:"",phone:""});draw();const r=rl.querySelectorAll(".srow");const l=r[r.length-1];if(l){l.scrollIntoView({block:"center",behavior:"smooth"});l.querySelector(".sro").focus({preventScroll:true})}};
  $("#sapply").onclick=()=>{const L=v=>v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),n=L($("#sn").value),r=L($("#sr").value),se=$("#se");
   if(n.length!==r.length){se.textContent="Names ("+n.length+") and roll numbers ("+r.length+") must be the same count. Check for blank or extra lines.";return}
-  SR=r.map((x,i)=>({roll:x,name:n[i]}));$("#sq").value="";se.textContent="";draw()};
+  SR=r.map((x,i)=>({roll:x,name:n[i],phone:""}));$("#sq").value="";se.textContent="";draw()};
  draw()}
-function ssave(){const se=$("#se"),rows=SR.map(x=>({roll:x.roll.trim(),name:x.name.trim()})).filter(x=>x.roll||x.name);
+function ssave(){const se=$("#se"),rows=SR.map(x=>({roll:x.roll.trim(),name:x.name.trim(),phone:String(x.phone||"").replace(/[\s\-()]/g,"").trim()})).filter(x=>x.roll||x.name);
  const bad=rows.findIndex(x=>!x.roll||!x.name);
  if(bad>-1){se.textContent=(rows[bad].roll?"Roll "+rows[bad].roll+" has no name.":"\""+rows[bad].name+"\" has no roll number.");return}
+ const bp=rows.find(x=>x.phone&&!/^\+?\d{10,14}$/.test(x.phone));if(bp){se.textContent="Phone of roll "+bp.roll+" looks wrong. Use digits only, like 01XXXXXXXXX.";return}
  const d=rows.find((x,i)=>rows.findIndex(y=>y.roll===x.roll)!==i);if(d){se.textContent="Roll "+d.roll+" appears twice.";return}
- D.students=D.students.filter(x=>x.g!==F.sg).concat(rows.map(x=>({g:F.sg,roll:x.roll,name:x.name})));
+ D.students=D.students.filter(x=>x.g!==F.sg).concat(rows.map(x=>x.phone?{g:F.sg,roll:x.roll,name:x.name,phone:x.phone}:{g:F.sg,roll:x.roll,name:x.name}));
  mark("students");toast(rows.length?rows.length+" students saved. Press Publish to make it live.":"List cleared. Press Publish to make it live.");editor("students")}
 const catBar=()=>{const bad=D.files.filter(x=>!FCATS.includes(x.cat||"")).length;if(F.fc==="__bad"&&!bad)F.fc=FCATS[0];if(F.fc==="__bad")return`<div style="margin-bottom:12px"><button class="btn s" data-a=fcat data-v="${FCATS[0]}">\u2190 Back</button></div>`;if(!bad)return"";return`<div class=note style="margin-bottom:12px">${ic("warn",18)}<span>${bad} file${bad>1?"s have":" has"} no valid category and is hidden here.</span><button class="btn s" data-a=fcat data-v="__bad">Show</button></div>`};
 const nBar=()=>{if(NSUB())return"";const o=D.notices.filter(r=>r.code).length;return o?`<div class=note style="margin-bottom:12px">${ic("bell",18)}<span>${o} subject notice${o>1?"s are":" is"} listed separately in Subject notices.</span><button class="btn s" data-a=go data-v="notices:subject">Open</button></div>`:""};

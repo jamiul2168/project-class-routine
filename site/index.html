@@ -79,7 +79,6 @@
 <div class="wrap">
 
   <header class="hd">
-    <div class="wbr" id="wb" hidden aria-live="polite"><div class="wbi" id="wbi" aria-hidden="true"></div><div class="wbt"><div class="wbh"><span id="wbh">Welcome back!</span><span class="wbw" aria-hidden="true">👋<i></i><i></i><i></i></span></div><div class="wbs" id="wbs"></div><div class="wbl" id="wbl" hidden></div></div></div>
         <div class="hd-top">
       <div class="ic lg"><img id="lgi" src="logo.png" alt="BPI (CST) logo" width="46" height="46" onerror="this.onerror=null;this.src='https://res.cloudinary.com/ddgebw6ej/image/upload/f_auto,q_auto/v1791972086/pb1im5uat1y45jgjeq1p.jpg'"></div>
       <div class="hd-t"><small>Polytechnic Institute</small><span id="inst"></span></div>
@@ -122,7 +121,7 @@
     <button class="act gl-o" id="glo" type="button"><span class="ai"><svg class="i"><use href="#i-link"/></svg></span><span class="at2">Group Links</span><small>WhatsApp &amp; Messenger</small></button>
     <button class="act tc" id="tco" type="button"><span class="ai"><svg class="i"><use href="#i-user"/></svg></span><span class="at2">Teachers</span><small>Names &amp; phones</small></button>
     <button class="act nt" id="nto" type="button"><span class="ai"><svg class="i"><use href="#i-bell"/></svg></span><span class="at2">Notices</span><small id="ncnt"></small></button>
-    <button class="act st" id="sto" type="button"><span class="ai"><svg class="i"><use href="#i-users"/></svg></span><span class="at2">Student List</span><small>Names &amp; roll</small></button>
+    <button class="act st" id="sto" type="button"><span class="ai"><svg class="i"><use href="#i-users"/></svg></span><span class="at2">Student List</span><small>📞 নম্বর যোগ করুন</small></button>
     <button class="act fb" id="fbo" type="button"><span class="ai"><svg class="i"><use href="#i-edit"/></svg></span><span class="at2">Feedback</span><small>আপনার মতামত দিন</small></button>
   </div>
   <div class="jkrow"><button class="act jk" id="jko" type="button"><span class="ai"><svg class="i"><use href="#i-smile"/></svg></span><span class="at2">আজকের জোক</span><small>একটু হেসে নিন 😄</small></button></div></section>
@@ -130,7 +129,6 @@
   <div class="acts">
     <button class="act soon" type="button"><span class="ai"><svg class="i"><use href="#i-book"/></svg></span><span class="at2">Syllabus</span><small>Coming soon</small></button>
     <button class="act soon" type="button"><span class="ai"><svg class="i"><use href="#i-award"/></svg></span><span class="at2">Results</span><small>Coming soon</small></button>
-    <button class="act mebtn" id="mebt" type="button"><span class="ai"><svg class="i"><use href="#i-user"/></svg></span><span class="at2" id="mebt1">Add Roll</span><small id="mebt2">নাম ধরে ডাকবে</small></button>
   </div></section>
   <p class="note" id="nt"></p>
   <div class="dev"><button class="dv-t dvb" id="dvo" type="button" aria-haspopup="dialog"><img class="dvav" src="https://res.cloudinary.com/ddgebw6ej/image/upload/f_auto,q_auto/v1793109836/lacnibofhjqowmhxrmcn.jpg" alt="" width="28" height="28" loading="lazy" decoding="async" onerror="this.style.display='none'"><span>Developed by <b>Jamiul Hasan</b></span><svg class="i dvch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><a href="https://facebook.com/jamiul2168" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Facebook</a></div>
@@ -182,7 +180,8 @@
 </div></div>
 <div class="overlay" id="st"><div class="modal" role="dialog" aria-modal="true">
   <div class="head"><button class="close" id="stx" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button><h2>ছাত্র তালিকা</h2><span class="date" id="sts"></span></div>
-  <div class="body"><input id="sq" class="sq" type="search" inputmode="search" autocomplete="off" placeholder="নাম বা রোল খুঁজুন (যেমন: 2685xxx)"><div id="stb"></div></div>
+  <div class="body"><div class="stct"><b>📞 যেকোনো সময় যোগাযোগ করুন</b><span>কারণ: অনেক সময় একে অপরের সাথে যোগাযোগের দরকার হয়। তাই নিচে আপনার রোল ও মোবাইল নম্বর লিখে যোগ করুন, সবাই সবার নম্বর দেখে কল করতে পারবে। একবার নম্বর যোগ হলে আর নিজে বদলানো যাবে না, বদলাতে হলে অ্যাডমিনকে জানান।</span>
+ <div class="spf"><input id="spr" inputmode="numeric" autocomplete="off" placeholder="আপনার রোল" aria-label="রোল"><input id="spn" type="tel" inputmode="tel" autocomplete="tel" placeholder="মোবাইল নম্বর (01XXXXXXXXX)" aria-label="মোবাইল নম্বর"><button id="spb" type="button">নম্বর যোগ করুন</button></div><p class="spm" id="spm" aria-live="polite"></p></div><input id="sq" class="sq" type="search" inputmode="search" autocomplete="off" placeholder="নাম, রোল বা নম্বর খুঁজুন (যেমন: 2685xxx)"><div id="stb"></div></div>
   <div class="foot"><button id="stc">Close</button></div>
 </div></div>
 <div class="overlay" id="ap"><div class="modal" role="dialog" aria-modal="true">
@@ -220,6 +219,11 @@
 <div class="overlay" id="dv"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dvt">
   <div class="head"><button class="close" id="dvx" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button><h2 id="dvt">ডেভেলপার পরিচিতি</h2><span class="date">BPI (CST) ক্লাস রুটিন</span></div>
   <div class="body">
+    <div class="dvbx dvct"><h4><em>📞</em>যোগাযোগ</h4>
+      <p class="dvctn">যেকোনো সময় যোগাযোগ করতে পারেন।</p>
+      <div class="tcr dvcr"><div class="tca" style="--c:#6366f1;--ct:#fff">J</div><div class="tci"><b>Jamiul Hasan</b><small>Developer 👨‍💻 · এই অ্যাপের ডেভেলপার</small><small class="dvph2">01XXXXXXXXX</small></div><a class="call" href="tel:01XXXXXXXXX"><svg class="i"><use href="#i-phone"/></svg><span>Call</span></a></div>
+      <p class="dvwhy"><b>কেন:</b> অনেক সময় যোগাযোগের দরকার হয় — রুটিন/নোটিশে ভুল পেলে বা নতুন আপডেট জানাতে।</p>
+    </div>
     <div class="dvh">
       <div class="dvph"><img src="https://res.cloudinary.com/ddgebw6ej/image/upload/f_auto,q_auto/v1793109836/lacnibofhjqowmhxrmcn.jpg" alt="Jamiul Hasan" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="dvfb">JH</div></div>
       <h3 class="dvnm">Jamiul Hasan</h3>
@@ -266,6 +270,5 @@
 
 
 <script src="js/app.js"></script>
-<script src="js/user.js"></script>
 </body>
 </html>
