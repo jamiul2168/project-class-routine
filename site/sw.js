@@ -1,6 +1,6 @@
 /* Class Routine service worker. Offline support.
    Deploy korle VERSION number baran (cr-v63, cr-v62 ...) jate purono cache muche jay. */
-const VERSION = "cr-v85";
+const VERSION = "cr-v86";
 const SHELL = VERSION + "-shell";   // app files
 const RUNTIME = VERSION + "-rt";    // api data, files, images, fonts
 
@@ -10,6 +10,7 @@ const CORE = [
   "js/boot.js",
   "js/app.js",
   "js/joke.js",
+  "js/extras.js",
   "manifest.webmanifest",
   "icon-192.png",
   "icon-512.png",

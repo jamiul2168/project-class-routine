@@ -43,7 +43,7 @@
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-bld" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10"/><path d="M2 21h20"/><path d="M8 7h4M8 11h4M8 15h4"/></symbol>
 <symbol id="i-timer" viewBox="0 0 24 24"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></symbol>
 <symbol id="i-hour" viewBox="0 0 24 24"><path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4A2 2 0 0 0 17 6.2V2"/></symbol>
-<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V9h-4.5"/></symbol><symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V9h-4.5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
 <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
 <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
@@ -118,6 +118,9 @@
     <button class="act nt" id="nto" type="button"><span class="ai"><svg class="i"><use href="#i-bell"/></svg></span><span class="at2">Notices</span><small id="ncnt"></small></button>
     <button class="act st" id="sto" type="button"><span class="ai"><svg class="i"><use href="#i-users"/></svg></span><span class="at2">Student List</span><small>নম্বর যোগ করুন</small></button>
     <button class="act fb" id="fbo" type="button"><span class="ai"><svg class="i"><use href="#i-edit"/></svg></span><span class="at2">Feedback</span><small>আপনার মতামত দিন</small></button>
+    <button class="act nz" id="nzo" type="button"><span class="ai"><svg class="i"><use href="#i-moon"/></svg></span><span class="at2">নামাজ</span><small id="nzc">বরিশালের সময়</small></button>
+    <button class="act gp" id="gpo" type="button"><span class="ai"><svg class="i"><use href="#i-calc"/></svg></span><span class="at2">GPA</span><small>ক্যালকুলেটর</small></button>
+    <button class="act mm" id="mmo" type="button"><span class="ai"><svg class="i"><use href="#i-cam"/></svg></span><span class="at2">Memories</span><small id="mmc"></small></button>
   </div>
   <div class="jkrow"><button class="act jk" id="jko" type="button" aria-label="আজকের জোক পড়ুন"><span class="ai"><svg class="i"><use href="#i-smile"/></svg></span><span class="jkt"><span class="at2">আজকের জোক</span><small>একটু হেসে নিন 😄</small></span><span class="jkgo" aria-hidden="true"><svg class="i"><use href="#i-chr"/></svg></span></button></div></section>
   <section class="cats soonsec"><h3 class="ch"><span class="chi"><svg class="i"><use href="#i-clock"/></svg></span> Coming soon</h3>
@@ -249,5 +252,6 @@
 
 <script src="js/app.js"></script>
 <script src="js/joke.js"></script>
+<script src="js/extras.js"></script>
 </body>
 </html>

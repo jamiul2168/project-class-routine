@@ -92,7 +92,7 @@ const tom=new Date(today);tom.setDate(tom.getDate()+1);
 const autoDate=()=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate());if(n.getHours()*60+n.getMinutes()>=pFor(GROUP,d)[6][1]-15)d.setDate(d.getDate()+1);if(d<START)d.setTime(START.getTime());return d};
 const hol=d=>{const k=iso(d);return HOL.find(x=>k>=x.f&&k<=x.t)};
 const fdt=k=>{const [y,m,d]=k.split("-").map(Number);return bn(d)+" "+MON[m-1]+" "+bn(y)};
-const eh=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),su=u=>/^https:\/\/[^\s<>"']+$/i.test(String(u||"").trim())?String(u).trim():"",telN=p=>String(p==null?"":p).replace(/[^\d+]/g,"");
+const eh=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),su=u=>/^https:\/\/[^\s<>"']+$/i.test(String(u||"").trim())?String(u).trim():"",telN=p=>String(p==null?"":p).replace(/[^\d+]/g,"");const waN=p=>{let d=String(p==null?"":p).replace(/\D/g,"");if(/^01\d{9}$/.test(d))d="88"+d;else if(/^1\d{9}$/.test(d))d="880"+d;return d};
 let userPicked=false,wkOff=0;
 $("d").value=iso(autoDate());
 const cur=()=>{const [y,m,d]=$("d").value.split("-").map(Number);return new Date(y,m-1,d)};
@@ -589,7 +589,7 @@ function openTc(){
   const CI=TEACH.filter(x=>x.ci),cin=new Set(CI.map(x=>x.n));
   if(SHIFT==="2nd"){const seen={};L=[];Object.values(R).forEach(rows=>rows.forEach(r=>{const dc=r[0]==="25811"?"28511":r[0],nm=TN[r[1]]||r[1],k=nm+dc;if(seen[k]||cin.has(nm))return;seen[k]=1;L.push({n:nm,s:NM[dc]||dc,c:dc,p:(TEACH.find(y=>y.n===nm&&y.p)||{}).p})}))}
   else{const g=GROUP[0];L=TEACH.filter(x=>!x.ci&&(x.g==="AB"||x.g===g))}
-  const row=(x,ci)=>`<div class="tcr${ci?" ci":""}"><div class="tca" style="--c:${ci?"var(--accent)":COL[x.c]||"#6366f1"};--ct:${ci?"#fff":ink(COL[x.c]||"#6366f1")}${!ci&&COL2[x.c]?`;--c2:${COL2[x.c]}`:""}">${eh(x.n[0]||"")}</div><div class="tci"><b>${eh(x.n)}${x.t?" ("+eh(x.t)+")":""}${ci?'<span class="cib">CI</span>':""}</b><small>${ci?(x.s?eh(x.s)+" · "+bn(eh(x.c)):"সিআই"):eh(x.s)+" · "+bn(eh(x.c))}</small></div>${x.p?`<a class="call" href="tel:${telN(x.p)}">${ico("phone")}<span>${eh(x.p)}</span></a>`:`<span class="nonum">নম্বর শিগগিরই</span>`}</div>`;
+  const row=(x,ci)=>`<div class="tcr${ci?" ci":""}"><div class="tca" style="--c:${ci?"var(--accent)":COL[x.c]||"#6366f1"};--ct:${ci?"#fff":ink(COL[x.c]||"#6366f1")}${!ci&&COL2[x.c]?`;--c2:${COL2[x.c]}`:""}">${eh(x.n[0]||"")}</div><div class="tci"><b>${eh(x.n)}${x.t?" ("+eh(x.t)+")":""}${ci?'<span class="cib">CI</span>':""}</b><small>${ci?(x.s?eh(x.s)+" · "+bn(eh(x.c)):"সিআই"):eh(x.s)+" · "+bn(eh(x.c))}</small></div>${x.p?`<div class="tcact"><a class="call" href="tel:${telN(x.p)}" aria-label="${eh(x.n)} কে কল করুন">${ico("phone")}<span>${eh(x.p)}</span></a><a class="call wa" href="https://wa.me/${waN(x.p)}" target="_blank" rel="noopener noreferrer" aria-label="${eh(x.n)} কে WhatsApp এ মেসেজ করুন">${ico("wa")}</a></div>`:`<span class="nonum">নম্বর শিগগিরই</span>`}</div>`;
   $("tcb").innerHTML=(CI.length?`<div class="tsh">সিআই</div>`+CI.map(x=>row(x,1)).join("")+(L.length?`<div class="tsh">বিষয় শিক্ষক</div>`:""):"")+L.map(x=>row(x,0)).join("");
   $("tc").classList.add("show");document.body.classList.add("lock");$("tcb").scrollTop=0;
 }
