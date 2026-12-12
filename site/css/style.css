@@ -1987,6 +1987,31 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 .mxi{width:100%;max-height:30%;overflow:auto;padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px));color:#fff;text-align:center;box-sizing:border-box}
 .mxi b{display:block;font-size:16px}.mxi small{opacity:.7;font-size:12px}.mxi p{margin:6px 0 0;font-size:13.5px;line-height:1.6;opacity:.92}
 
-#gpmb #gpres{position:sticky;top:-1px;z-index:3;margin:-2px 0 10px}
-#gpmb #gpres .gpr{margin:0;padding:10px 12px;box-shadow:0 8px 18px -12px rgba(30,64,175,.5)}
-#gpmb #gpres .gpr b{font-size:32px}
+#gpmb #gpres{position:sticky;top:-1px;z-index:3;margin:-2px 0 8px}
+#gpmb #gpres .gpr{margin:0;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border-radius:16px;box-shadow:0 8px 18px -12px rgba(30,64,175,.5)}
+#gpmb .gpl{flex:none;line-height:1.05}
+#gpmb .gpl small{font-size:11px}
+#gpmb .gpl b{font-size:28px;line-height:1.1}
+#gpmb .gpm{min-width:0;text-align:right}
+#gpmb .gpm span{display:block;font-size:11.5px}
+#gpmb .gpm em{font-size:12px;margin-top:2px;line-height:1.35}
+#gpwn:empty{display:none}
+#gpwn{margin:0 0 8px}
+#gpwn .gpw{margin:0 0 6px;font-size:11px;padding:5px 8px}
+
+/* student photo upload (memories) */
+.mmup{width:100%;margin:0 0 12px}
+.mmf{display:grid;gap:6px}
+.mml{font-size:12px;font-weight:700;color:var(--muted);margin-top:6px}
+.mmf input[type=text],.mmf textarea{width:100%;box-sizing:border-box;min-height:42px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}
+.mmf input:focus,.mmf textarea:focus{outline:0;border-color:var(--accent)}
+.mmpick{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1.5px dashed var(--chipb);border-radius:14px;background:var(--soft);color:var(--accent);font-weight:700}
+.mmpick .i{width:20px;height:20px}
+.mmprev img{width:100%;max-height:220px;object-fit:contain;border-radius:14px;background:var(--soft);display:block}
+.mmgr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mmgr button{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:700}
+.mmgr button.on{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.mmsend{width:100%;margin-top:10px}
+.mmsend:disabled{opacity:.6}
+
+.mmt.bad[data-err]:after{content:"ছবি লোড হয়নি (" attr(data-err) ")";text-align:center;padding:0 8px}

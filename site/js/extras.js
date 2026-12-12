@@ -203,10 +203,13 @@
   }
   function gpaResultHtml() {
     var c = gpaCalc();
-    if (c.gpa == null) return '<div class="gpr"><small>আপনার GPA</small><b>—</b><span>বিষয়ের গ্রেড ও ক্রেডিট দিন</span></div>';
-    return '<div class="gpr ok"><small>আপনার GPA</small><b>' + bn(f2(c.gpa)) + '</b><span>মোট ক্রেডিট ' + bn(c.cr % 1 ? c.cr.toFixed(1) : c.cr) + ' · ' + bn(c.used) + 'টি বিষয়</span><em>' + remark(c.gpa) + '</em>' +
-      (c.noC ? '<div class="gpw">' + bn(c.noC) + 'টি বিষয়ে ক্রেডিট দেওয়া হয়নি, সেগুলো হিসাবে ধরা হয়নি।</div>' : '') +
-      (c.hasF ? '<div class="gpw">F থাকলে বোর্ড সাধারণত ওই সেমিস্টার রেফার্ড দেখায়। সঠিক ফলাফলের জন্য বোর্ডের রেজাল্ট দেখুন।</div>' : '') + '</div>';
+    if (c.gpa == null) return '<div class="gpr"><div class="gpl"><small>আপনার GPA</small><b>—</b></div><div class="gpm"><span>বিষয়ের গ্রেড ও ক্রেডিট দিন</span></div></div>';
+    return '<div class="gpr ok"><div class="gpl"><small>আপনার GPA</small><b>' + bn(f2(c.gpa)) + '</b></div><div class="gpm"><span>মোট ক্রেডিট ' + bn(c.cr % 1 ? c.cr.toFixed(1) : c.cr) + ' · ' + bn(c.used) + 'টি বিষয়</span><em>' + remark(c.gpa) + '</em></div></div>';
+  }
+  function gpaWarnHtml() {
+    var c = gpaCalc(); if (c.gpa == null) return "";
+    return (c.noC ? '<div class="gpw">' + bn(c.noC) + 'টি বিষয়ে ক্রেডিট দেওয়া হয়নি, সেগুলো হিসাবে ধরা হয়নি।</div>' : '') +
+      (c.hasF ? '<div class="gpw">F থাকলে বোর্ড সাধারণত ওই সেমিস্টার রেফার্ড দেখায়। সঠিক ফলাফলের জন্য বোর্ডের রেজাল্ট দেখুন।</div>' : '');
   }
   function gradeSel(v) {
     return '<select data-f="g" aria-label="গ্রেড"><option value="">গ্রেড</option>' + GR.map(function (g) {
@@ -257,7 +260,7 @@
     var gt = G.tab === "gpa";
     var h = '<div class="gptabs" role="tablist"><button type="button" data-tab="gpa" class="' + (gt ? "on" : "") + '">সেমিস্টার GPA</button><button type="button" data-tab="cg" class="' + (gt ? "" : "on") + '">CGPA</button></div>';
     if (gt) {
-      h += '<div id="gpres">' + gpaResultHtml() + '</div><div class="gprows" id="gprows">' + rowsHtml() + '</div>' +
+      h += '<div id="gpres">' + gpaResultHtml() + '</div><div id="gpwn">' + gpaWarnHtml() + '</div><div class="gprows" id="gprows">' + rowsHtml() + '</div>' +
         '<div class="gpbar"><button type="button" class="gpb" data-act="add">' + ico("plus") + 'বিষয় যোগ করুন</button><button type="button" class="gpb d" data-act="clr">সব মুছুন</button></div>' +
         '<div class="gpsv"><span>এই GPA সেভ করুন:</span><select id="gpsem">' + semOpts(G.pick || 1) + '</select><button type="button" class="gpb p" data-act="save">CGPA তে যোগ</button></div>' +
         '<details class="gptb"><summary>গ্রেড তালিকা দেখুন</summary><table><tr><th>নম্বর</th><th>গ্রেড</th><th>পয়েন্ট</th></tr>' + GR.map(function (g, i) {
@@ -300,7 +303,7 @@
           else if (!inp.value.trim()) { r.g = ""; row.querySelector("select").value = ""; }
         } else if (f === "g") { r.g = inp.value; r.m = ""; row.querySelector('[data-f="m"]').value = ""; }
         else r[f] = inp.value;
-        res.innerHTML = gpaResultHtml();
+        res.innerHTML = gpaResultHtml(); var wn = $("gpwn"); if (wn) wn.innerHTML = gpaWarnHtml();
       } else if (sr) {
         var i = +sr.dataset.s; G.sem[i] = G.sem[i] || {}; G.sem[i][f] = inp.value;
         res.innerHTML = cgResultHtml();
@@ -310,7 +313,7 @@
     b.addEventListener("change", function (e) {
       var inp = e.target, row = inp.closest(".gprow");
       if (inp.tagName === "SELECT" && row && inp.dataset.f === "g") {
-        var r = G.rows[+row.dataset.i]; r.g = inp.value; r.m = ""; row.querySelector('[data-f="m"]').value = ""; $("gpres").innerHTML = gpaResultHtml(); gSave();
+        var r = G.rows[+row.dataset.i]; r.g = inp.value; r.m = ""; row.querySelector('[data-f="m"]').value = ""; $("gpres").innerHTML = gpaResultHtml(); $("gpwn").innerHTML = gpaWarnHtml(); gSave();
       }
     });
     var o = $("gpo"); if (o) o.onclick = function () { gRender(); openM(gModal); };
@@ -319,7 +322,7 @@
   /* =====================================================================
      3. MEMORIES (class photo gallery; admin uploads, students view)
      ===================================================================== */
-  var PAGE = 12, mShown = PAGE, mList = [], mModal, lb, lbI = 0;
+  var PAGE = 12, mShown = PAGE, mList = [], mModal, lb, lbI = 0, mUp = false, mPic = null;
   var fileUrl = function (id, dl) { return (typeof CR_API === "string" ? CR_API : "") + "/api/file/" + encodeURIComponent(id) + (dl ? "?dl=1" : ""); };
   function memories() {
     var L = ((window.__C && window.__C.MEM) || []).map(function (x, i) { return { t: x.t, d: x.d, x: x.x, f: x.f, n: x.n, o: i }; });
@@ -330,32 +333,122 @@
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return "";
     return bn(+m[3]) + " " + MO[+m[2] - 1] + " " + bn(m[1]);
   }
+  /* A photo that fails to load is fetched once more with CORS and cache off.
+     - works: shown from a blob (so a bad cached copy can never block it)
+     - fails: the real reason (404 / 403 / 500 ...) is shown on the tile */
+  function imgFix(img) {
+    var id = img.getAttribute("data-f"); if (!id || img.__tried) return; img.__tried = true;
+    var tile = img.closest(".mmt"), lbx = img.getAttribute("data-lb");
+    var bad = function (why) {
+      if (lbx) { img.replaceWith(Object.assign(document.createElement("span"), { textContent: "ছবি লোড হয়নি (" + why + ")" })); return; }
+      if (tile) { tile.classList.add("bad"); tile.setAttribute("data-err", why); }
+      img.remove();
+    };
+    fetch(fileUrl(id) + "?cb=" + Date.now(), { mode: "cors", cache: "no-store", credentials: "omit" }).then(function (r) {
+      if (!r.ok) return bad(r.status);
+      return r.blob().then(function (b) {
+        if (!/^image\//i.test(b.type)) return bad("ফাইল ছবি নয়");
+        img.src = URL.createObjectURL(b);
+      });
+    }).catch(function () { bad("নেটওয়ার্ক/CORS"); });
+  }
+  document.addEventListener("error", function (e) { var t = e.target; if (t && t.tagName === "IMG" && t.hasAttribute("data-f")) imgFix(t); }, true);
+
   function mTile() {
     var el = $("mmc"); if (!el) return;
     var n = ((window.__C && window.__C.MEM) || []).length;
     el.textContent = n ? bn(n) + "টি ছবি" : "শিগগিরই";
   }
+  var upBtn = '<button type="button" class="gpb p mmup" data-up>' + ico("cam") + 'আপনার ছবি যোগ করুন</button>';
+  function meInfo() {
+    var m = ls.get("cr_me", null) || {}, g = String(m.g || m.group || ls.get("cr_defgrp", "") || "").toUpperCase();
+    return { g: ["A1", "B1", "A2", "B2"].indexOf(g) >= 0 ? g : "", r: String(m.roll || m.r || "") };
+  }
+  function upHtml() {
+    var me = meInfo();
+    return '<div class="mmf"><button type="button" class="gpb" data-upback>' + ico("chl") + 'ফিরে যান</button>' +
+      '<p class="nzmeta">ছবি অ্যাডমিন দেখে অনুমোদন দিলে তবেই সবার কাছে দেখা যাবে। (সর্বোচ্চ ৫টি ছবি অপেক্ষায় থাকতে পারে)</p>' +
+      '<label class="mml">ছবি বাছুন</label><button type="button" class="mmpick" data-pick>' + ico("cam") + '<span id="mmpn">গ্যালারি থেকে ছবি বাছুন</span></button>' +
+      '<input type="file" id="mmfile" accept="image/jpeg,image/png,image/webp,image/*" hidden><div id="mmprev" class="mmprev"></div>' +
+      '<label class="mml">গ্রুপ</label><div class="mmgr">' + ["A1", "B1", "A2", "B2"].map(function (g) { return '<button type="button" data-g="' + g + '" class="' + (me.g === g ? "on" : "") + '">' + g + '</button>'; }).join("") + '</div>' +
+      '<label class="mml">ক্লাস রোল</label><input id="mmroll" type="text" inputmode="numeric" maxlength="12" placeholder="যেমন 2685xxx" value="' + esc(me.r) + '">' +
+      '<label class="mml">শিরোনাম (ঐচ্ছিক)</label><input id="mmtit" type="text" maxlength="80" placeholder="যেমন: পিকনিকের দিন">' +
+      '<label class="mml">ক্যাপশন (ঐচ্ছিক)</label><textarea id="mmmsg" rows="2" maxlength="300" placeholder="ছবি সম্পর্কে দু-এক কথা"></textarea>' +
+      '<button type="button" class="gpb p mmsend" data-send>পাঠান</button></div>';
+  }
   function mRender() {
     mList = memories();
-    $("mms").textContent = mList.length ? bn(mList.length) + "টি ছবি" : "";
     var b = $("mmmb");
-    if (!mList.length) { b.innerHTML = '<div class="mmem"><div class="mmei">' + ico("cam") + '</div><b>এখনো কোনো স্মৃতি যোগ হয়নি</b><span>ক্লাসের সুন্দর মুহূর্তের ছবি যোগ হলে এখানে দেখা যাবে।</span></div>'; return; }
-    var h = "", last = "";
+    if (mUp) { $("mms").textContent = "ছবি পাঠান"; b.innerHTML = upHtml(); return; }
+    $("mms").textContent = mList.length ? bn(mList.length) + "টি ছবি" : "";
+    if (!mList.length) { b.innerHTML = upBtn + '<div class="mmem"><div class="mmei">' + ico("cam") + '</div><b>এখনো কোনো স্মৃতি যোগ হয়নি</b><span>ক্লাসের সুন্দর মুহূর্তের ছবি যোগ হলে এখানে দেখা যাবে।</span></div>'; return; }
+    var h = upBtn, last = "";
     mList.slice(0, mShown).forEach(function (x, i) {
       var g = x.d ? MO[+x.d.slice(5, 7) - 1] + " " + bn(x.d.slice(0, 4)) : "অন্যান্য";
       if (g !== last) { if (last) h += "</div>"; h += '<div class="mmh">' + g + '</div><div class="mmg">'; last = g; }
-      h += '<button type="button" class="mmt" data-i="' + i + '" aria-label="' + esc(x.t || "ছবি") + '"><img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'bad\');this.remove()">' +
+      h += '<button type="button" class="mmt" data-i="' + i + '" aria-label="' + esc(x.t || "ছবি") + '"><img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" data-f="' + esc(x.f) + '" loading="lazy" decoding="async">' +
         (x.t ? '<span class="mmcap">' + esc(x.t) + '</span>' : "") + "</button>";
     });
     h += "</div>";
     if (mList.length > mShown) h += '<button type="button" class="gpb mmmore" data-more>আরও দেখুন (' + bn(mList.length - mShown) + 'টি বাকি)</button>';
     b.innerHTML = h;
   }
+  /* shrink the chosen photo so it fits the server limit (about 500 KB) */
+  function shrink(file) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var best = null;
+        [1280, 1024, 800, 640].some(function (mx) {
+          var k = Math.min(1, mx / Math.max(im.width, im.height)), c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+          var cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height);
+          return [0.82, 0.7, 0.58, 0.46].some(function (q) {
+            var d = c.toDataURL("image/jpeg", q); best = d;
+            return d.length - 23 < 780000;
+          });
+        });
+        URL.revokeObjectURL(u);
+        if (best && best.length - 23 < 800000) res({ url: best, data: best.split(",")[1] }); else rej(new Error("ছবিটি অনেক বড়, ছোট ছবি বাছুন"));
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("ছবিটি পড়া যায়নি (JPG/PNG/WebP দিন)")); };
+      im.src = u;
+    });
+  }
+  function upBind() {
+    var b = $("mmmb");
+    b.addEventListener("click", function (e) {
+      if (e.target.closest("[data-up]")) { mUp = true; mPic = null; mRender(); b.scrollTop = 0; return; }
+      if (e.target.closest("[data-upback]")) { mUp = false; mRender(); return; }
+      if (e.target.closest("[data-pick]")) { var f = $("mmfile"); if (f) f.click(); return; }
+      var gb = e.target.closest(".mmgr [data-g]");
+      if (gb) { b.querySelectorAll(".mmgr [data-g]").forEach(function (x) { x.classList.toggle("on", x === gb); }); return; }
+      var sd = e.target.closest("[data-send]");
+      if (sd) {
+        var g = b.querySelector(".mmgr .on"), roll = ($("mmroll").value || "").replace(/[০-৯]/g, function (d) { return BN.indexOf(d); }).replace(/\D/g, "");
+        if (!mPic) return toast("আগে একটি ছবি বাছুন");
+        if (!g) return toast("গ্রুপ বাছুন");
+        if (!roll) return toast("ক্লাস রোল দিন");
+        sd.disabled = true; sd.textContent = "পাঠানো হচ্ছে…";
+        fetch((typeof CR_API === "string" ? CR_API : "") + "/api/mem/submit", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ g: g.dataset.g, roll: roll, title: $("mmtit").value.trim(), msg: $("mmmsg").value.trim(), mime: "image/jpeg", data: mPic.data }) })
+          .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || ""); }); })
+          .then(function () { mUp = false; mPic = null; mRender(); toast("ধন্যবাদ! অ্যাডমিন অনুমোদন দিলে ছবি দেখা যাবে 🎉"); })
+          .catch(function (er) { sd.disabled = false; sd.textContent = "পাঠান"; toast(er.message && !/fetch|JSON|Unexpected/i.test(er.message) ? er.message : "পাঠানো যায়নি, আবার চেষ্টা করুন"); });
+      }
+    });
+    b.addEventListener("change", function (e) {
+      if (e.target.id !== "mmfile" || !e.target.files[0]) return;
+      var pn = $("mmpn"); pn.textContent = "ছবি প্রস্তুত হচ্ছে…";
+      shrink(e.target.files[0]).then(function (r) { mPic = r; pn.textContent = "অন্য ছবি বাছুন"; $("mmprev").innerHTML = '<img src="' + r.url + '" alt="">'; })
+        .catch(function (er) { mPic = null; pn.textContent = "গ্যালারি থেকে ছবি বাছুন"; $("mmprev").innerHTML = ""; toast(er.message); });
+    });
+  }
   function lbShow(i) {
     if (!mList.length) return;
     lbI = (i + mList.length) % mList.length;
     var x = mList[lbI];
-    lb.querySelector(".mximg").innerHTML = '<img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{textContent:\'ছবি লোড হয়নি\'}))">';
+    lb.querySelector(".mximg").innerHTML = '<img src="' + esc(fileUrl(x.f)) + '" data-f="' + esc(x.f) + '" data-lb="1" alt="' + esc(x.t || "") + '">';
     lb.querySelector(".mxc").textContent = bn(lbI + 1) + " / " + bn(mList.length);
     lb.querySelector(".mxi").innerHTML = (x.t ? "<b>" + esc(x.t) + "</b>" : "") + (x.d ? "<small>" + esc(dLabel(x.d)) + "</small>" : "") + (x.x ? "<p>" + esc(x.x) + "</p>" : "");
     var dl = lb.querySelector(".mxdl"); dl.href = fileUrl(x.f, 1); dl.setAttribute("download", x.n || "memory.jpg");
@@ -380,12 +473,13 @@
       var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) lbShow(lbI + (dx < 0 ? 1 : -1));
     }, { passive: true });
+    upBind();
     mModal.addEventListener("click", function (e) {
       var t = e.target.closest(".mmt");
       if (t && !t.classList.contains("bad")) return lbOpen(+t.dataset.i);
       if (e.target.closest("[data-more]")) { mShown += PAGE; var sc = $("mmmb").scrollTop; mRender(); $("mmmb").scrollTop = sc; }
     });
-    var o = $("mmo"); if (o) o.onclick = function () { mShown = PAGE; mRender(); openM(mModal); };
+    var o = $("mmo"); if (o) o.onclick = function () { mShown = PAGE; mUp = false; mRender(); openM(mModal); };
     mTile(); setInterval(mTile, 20000);
   }
 

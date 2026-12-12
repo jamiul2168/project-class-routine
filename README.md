@@ -56,3 +56,11 @@ index.html ekhon 3 file: `site/index.html`, `site/css/style.css`, `site/js/boot.
 - Removed unused files: `site/tile.png`, `site/IdSerif_700.woff2`, `WORKER_UPDATE.txt` (the exam changes are already in the Worker), `worker-with-phones.js`.
 - `worker.js` is the one full Worker file (includes /api/rolls, /api/rolllog, /api/phones, /api/phones/all, /api/phones/del). Paste it into the Cloudflare Worker.
 - Admin > Student list: admin can remove a number a student added (Remove button; needs `/api/phones/del`). The contact box on the site accepts digits only.
+
+
+## Student photo upload + photo-load fix (v89)
+- Memories page: **"আপনার ছবি যোগ করুন"** button (student picks photo, group, roll, optional title/caption). Photo is shrunk on the phone and sent to `/api/mem/submit`; it waits for admin approval (`/api/memsub`, `/api/memsub/act`). NOTE: admin.html has no screen for these yet.
+- GPA calculator: result box is now compact; warnings sit below it.
+- Photos that fail to load are retried once with CORS (no cache). If it still fails, the tile shows the real reason, e.g. `ছবি লোড হয়নি (404)`.
+- `sw.js` (cr-v89): /api/file/ answers are fetched with CORS and only 200 answers are cached (an <img> request is opaque, so a failed answer used to be cached forever).
+- `worker.js`: R2 `get` only gets `range` when the request has a Range header; file responses send `Cross-Origin-Resource-Policy: cross-origin`. Paste worker.js into the Cloudflare Worker and deploy.
