@@ -359,7 +359,18 @@
     var n = ((window.__C && window.__C.MEM) || []).length;
     el.textContent = n ? bn(n) + "টি ছবি" : "শিগগিরই";
   }
-  var upBtn = '<button type="button" class="gpb p mmup" data-up>' + ico("cam") + 'আপনার ছবি যোগ করুন</button>';
+  var upBtn = '<div class="mmuprow"><button type="button" class="act mm mmup" data-up><span class="ai">' + ico("cam") + '</span><span class="mmupt"><span class="at2">আপনার ছবি যোগ করুন</span><small>ক্লাসের মুহূর্তের ছবি শেয়ার করুন</small></span><span class="mmupgo" aria-hidden="true">' + ico("plus") + '</span></button></div>';
+  /* popup shown after a photo is sent */
+  var okModal;
+  function okPop() {
+    if (!okModal) {
+      okModal = makeModal("mmok", "ধন্যবাদ!", "mmoks", "mmokov");
+      okModal.querySelector(".foot button").textContent = "ঠিক আছে";
+      $("mmokb").innerHTML = '<div class="mmokc"><div class="mmokic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
+        '<b>আপনার ছবি পাঠানো হয়েছে 🎉</b><span>অ্যাডমিন দেখে অনুমোদন দিলে ছবিটি ক্লাসের স্মৃতিতে সবার জন্য দেখা যাবে।</span></div>';
+    }
+    openM(okModal);
+  }
   function meInfo() {
     var m = ls.get("cr_me", null) || {}, g = String(m.g || m.group || ls.get("cr_defgrp", "") || "").toUpperCase();
     return { g: ["A1", "B1", "A2", "B2"].indexOf(g) >= 0 ? g : "", r: String(m.roll || m.r || "") };
@@ -433,7 +444,7 @@
         fetch((typeof CR_API === "string" ? CR_API : "") + "/api/mem/submit", { method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ g: g.dataset.g, roll: roll, title: $("mmtit").value.trim(), msg: $("mmmsg").value.trim(), mime: "image/jpeg", data: mPic.data }) })
           .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || ""); }); })
-          .then(function () { mUp = false; mPic = null; mRender(); toast("ধন্যবাদ! অ্যাডমিন অনুমোদন দিলে ছবি দেখা যাবে 🎉"); })
+          .then(function () { mUp = false; mPic = null; mRender(); okPop(); })
           .catch(function (er) { sd.disabled = false; sd.textContent = "পাঠান"; toast(er.message && !/fetch|JSON|Unexpected/i.test(er.message) ? er.message : "পাঠানো যায়নি, আবার চেষ্টা করুন"); });
       }
     });

@@ -2000,7 +2000,7 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 #gpwn .gpw{margin:0 0 6px;font-size:11px;padding:5px 8px}
 
 /* student photo upload (memories) */
-.mmup{width:100%;margin:0 0 12px}
+
 .mmf{display:grid;gap:6px}
 .mml{font-size:12px;font-weight:700;color:var(--muted);margin-top:6px}
 .mmf input[type=text],.mmf textarea{width:100%;box-sizing:border-box;min-height:42px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}
@@ -2015,3 +2015,21 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 .mmsend:disabled{opacity:.6}
 
 .mmt.bad[data-err]:after{content:"ছবি লোড হয়নি (" attr(data-err) ")";text-align:center;padding:0 8px}
+
+/* upload button: same look as the site's wide buttons */
+.mmuprow{margin:0 0 14px}
+.mmuprow .act.mmup{--t1:#db2777;width:100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:0;padding:14px 14px 14px 16px;text-align:left;position:relative;overflow:hidden;border-radius:18px;border:1px solid color-mix(in srgb,var(--t1) 30%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--t1) 13%,var(--card)) 0%,var(--card) 62%);box-shadow:0 6px 18px -10px color-mix(in srgb,var(--t1) 70%,transparent),var(--sh1);color:var(--text)}
+.mmuprow .act.mmup .ai{width:44px;height:44px;border-radius:14px;margin:0;background:linear-gradient(135deg,#f472b6,#db2777);box-shadow:0 6px 14px -6px rgba(219,39,119,.7)}
+.mmuprow .act.mmup .ai .i{width:24px;height:24px;color:#fff!important}
+.mmupt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.mmuprow .act.mmup .at2{font-size:15px;font-weight:800;line-height:1.25}
+.mmuprow .act.mmup small{margin:0;font-size:11.5px}
+.mmupgo{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--t1) 14%,transparent)}
+.mmupgo .i{width:16px;height:16px;color:var(--t1)}
+
+/* success popup */
+.mmokc{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:18px 8px 8px}
+.mmokic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#34d399,#16a34a);color:#fff;box-shadow:0 10px 24px -8px rgba(22,163,74,.6);animation:fade .4s}
+.mmokic svg{width:38px;height:38px}
+.mmokc b{font-size:17px;margin-top:6px}
+.mmokc span{font-size:13px;line-height:1.65;color:var(--muted)}
