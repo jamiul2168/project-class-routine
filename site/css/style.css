@@ -2029,3 +2029,23 @@ textarea.mmin{padding:10px 12px;resize:vertical;min-height:64px;line-height:1.5}
 #gpmb #gpres .gpr b{font-size:30px}
 .gpm{margin:0 0 8px;text-align:center;font-weight:700;font-size:13.5px}
 #gpwn .gpw{margin:0 0 8px}
+.nzopt button[data-adj]{min-width:34px;padding:0 8px;font-size:15px}.nzopt button.nzrs{font-size:12px;color:#dc2626}
+
+/* v3d: prayer tabs + my own times */
+.nzh.my .nzn{font-size:20px}
+.nzin{width:118px;min-height:40px;border:1px solid var(--line);border-radius:12px;padding:0 8px;background:var(--bg);color:var(--text);font:inherit;font-size:14px;box-sizing:border-box}
+.nzin:focus{outline:0;border-color:var(--accent)}
+.nzclr{width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center;flex:none}
+.nzclr .i{width:15px;height:15px}
+.nzwn{color:#b45309!important;font-weight:700}
+
+/* v3e: shareable result image */
+.gpsh{padding:12px;border:1px solid color-mix(in srgb,#2563eb 25%,var(--line));border-radius:16px;background:color-mix(in srgb,#2563eb 5%,var(--card));margin:0 0 12px}
+.gpsh input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--text);font:inherit;font-size:14px;box-sizing:border-box;margin-bottom:10px}
+.gpsh input:focus{outline:0;border-color:var(--accent)}
+.gpsh .gpbar{margin:0}
+.gpsh .gpb{flex:1}
+
+/* v3f: overall letter grade chip */
+.gpl2{display:inline-block;font-style:normal;font-weight:800;font-size:13px;line-height:1;padding:5px 12px;border-radius:99px;margin:4px 0 6px;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 78%,#fff),var(--gc));box-shadow:0 6px 14px -8px var(--gc)}
+#gpmb #gpres .gpr .gpl2{margin:0 0 2px}
