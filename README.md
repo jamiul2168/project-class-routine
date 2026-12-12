@@ -64,3 +64,8 @@ index.html ekhon 3 file: `site/index.html`, `site/css/style.css`, `site/js/boot.
 - Photos that fail to load are retried once with CORS (no cache). If it still fails, the tile shows the real reason, e.g. `ছবি লোড হয়নি (404)`.
 - `sw.js` (cr-v89): /api/file/ answers are fetched with CORS and only 200 answers are cached (an <img> request is opaque, so a failed answer used to be cached forever).
 - `worker.js`: R2 `get` only gets `range` when the request has a Range header; file responses send `Cross-Origin-Resource-Policy: cross-origin`. Paste worker.js into the Cloudflare Worker and deploy.
+
+## Photo upload redesign (v91)
+- Upload form uses the feedback-form look (group chips, roll box, live name check `✓ Name`, Send button in the footer). Roll -> name comes from the student list; group switches by itself if the roll belongs to one student only.
+- Success popup with animated tick + confetti. Empty sub-title pill under popup titles is hidden.
+- The student's roll and group are saved with the approved photo (`roll`, `grp` in memories; worker.js `/api/memsub/act`) and shown on the tile and in the viewer. The name is NOT shown. boot.js maps them (`r`, `gp`). Deploy worker.js for this.

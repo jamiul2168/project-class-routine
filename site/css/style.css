@@ -2033,3 +2033,41 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 .mmokic svg{width:38px;height:38px}
 .mmokc b{font-size:17px;margin-top:6px}
 .mmokc span{font-size:13px;line-height:1.65;color:var(--muted)}
+
+
+/* ===== photo upload: same look as the feedback form ===== */
+#mmm .date:empty,#mmok .date:empty{display:none}
+.fbb.mmmore{display:flex;width:100%;justify-content:center;align-self:stretch;margin-top:14px}
+#mmm .fbb[data-upback]{margin-bottom:10px}
+.mmff{gap:6px}
+.mmff>*{animation:meItem .5s cubic-bezier(.2,.9,.3,1) both}
+.mmff>*:nth-child(1){animation-delay:.04s}.mmff>*:nth-child(2){animation-delay:.08s}.mmff>*:nth-child(3){animation-delay:.12s}
+.mmff>*:nth-child(4){animation-delay:.16s}.mmff>*:nth-child(5){animation-delay:.2s}.mmff>*:nth-child(6){animation-delay:.24s}
+.mmff>*:nth-child(7){animation-delay:.28s}.mmff>*:nth-child(8){animation-delay:.32s}.mmff>*:nth-child(9){animation-delay:.36s}
+.mmff>*:nth-child(10){animation-delay:.4s}.mmff>*:nth-child(11){animation-delay:.44s}
+.mmff .fbg button.on{animation:mePop .35s cubic-bezier(.2,1.6,.4,1);box-shadow:0 8px 18px -6px color-mix(in srgb,var(--accent) 60%,transparent)}
+.mmff .fbn{line-height:1.45}
+.mmff .fbn.ok,.mmff .fbn.no{padding:10px 12px;border-radius:14px;font-weight:700;font-size:13px;animation:mePop .4s cubic-bezier(.2,1.6,.4,1)}
+.mmff .fbn.ok{background:color-mix(in srgb,#22c55e 12%,var(--card));border:1px solid color-mix(in srgb,#22c55e 35%,transparent);color:#15803d}
+.mmff .fbn.no{background:color-mix(in srgb,#f59e0b 12%,var(--card));border:1px solid color-mix(in srgb,#f59e0b 35%,transparent);color:#b45309}
+.mmff textarea{min-height:90px}
+.mmby{position:absolute;top:7px;left:7px;padding:3px 8px;border-radius:99px;background:rgba(15,23,42,.62);color:#fff;font-size:10.5px;font-weight:700;backdrop-filter:blur(4px)}
+
+/* ===== success popup ===== */
+#mmok.overlay{align-items:center;padding:16px}
+#mmok .modal{max-width:380px;max-height:none;border-radius:28px;animation:mmokIn .6s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes mmokIn{from{opacity:0;transform:translateY(30px) scale(.84)}to{opacity:1;transform:none}}
+.mmokc{position:relative;animation:none!important}
+.mmokc>*:not(.mmcf){animation:meItem .5s both}
+.mmokc .ck{animation-delay:.1s!important}
+.mmokc h3{animation-delay:.5s!important}.mmokc p{animation-delay:.6s!important}.mmokc .nm{animation-delay:.7s!important}.mmokc .tp{animation-delay:.8s!important}
+.mmckx{position:relative;background:linear-gradient(135deg,#34d399,#16a34a)!important;color:#fff!important;border:0!important;box-shadow:0 14px 28px -10px rgba(22,163,74,.65)!important;animation:mePop .6s .15s cubic-bezier(.2,1.6,.4,1) both!important}
+.mmckx svg{width:40px;height:40px}
+.mmckx path{stroke-dasharray:30;stroke-dashoffset:30;animation:mmDraw .5s .5s ease forwards}
+.mmckx i{position:absolute;inset:0;border-radius:50%;border:2px solid #22c55e;opacity:0;animation:mmRing 1.7s .6s ease-out infinite}
+.mmckx i+i{animation-delay:1.45s}
+@keyframes mmDraw{to{stroke-dashoffset:0}}
+@keyframes mmRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.9);opacity:0}}
+.mmcf{position:absolute;left:50%;top:54px;width:8px;height:12px;margin-left:-4px;border-radius:2px;opacity:0;pointer-events:none;animation:mmCf 1.3s ease-out forwards}
+@keyframes mmCf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){#mmok *,.mmff>*{animation:none!important}.mmckx path{stroke-dashoffset:0}.mmcf{display:none}}
