@@ -305,7 +305,7 @@ const $=(s,r=document)=>r.querySelector(s),R=$("#root"),esc=s=>String(s??"").rep
 const ss={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},clear:()=>{try{const d=localStorage.getItem("cr_dev");localStorage.clear();if(d)localStorage.setItem("cr_dev",d)}catch(e){}}};
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],DS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],ORD=["1st","2nd","3rd","4th","5th","6th","7th"],SWATCH=["#6366f1","#0ea5e9","#10b981","#f59e0b","#ef4444","#ec4899","#8b5cf6","#14b8a6"];
 const SEED=null;
-let API="https://api.class-routine.jhbd.dev.cv",TK=ss.get("cr_tk")||"",ME=null,D={},LIVE={},META={},V="overview",DIRTY={},F={g:"",day:null,eg:"",el:"bn"},PEND=0,NAVT=0,BASE={},REJ=[],RJ={};
+let API="https://api.class-routine.jhbd.dev.cv",TK=ss.get("cr_tk")||"",ME=null,D={},LIVE={},META={},V="overview",DIRTY={},F={g:"",day:null,eg:"",el:"bn"},PEND=0,MSP=0,NAVT=0,BASE={},REJ=[],RJ={};
 try{ME=JSON.parse(ss.get("cr_me")||"null")}catch(e){}
 
 /* ---------- icons ---------- */
@@ -433,13 +433,13 @@ function login(o){R.innerHTML=`<div class=lgn>${art()}<div class=lform><div clas
   catch(x){TK="";ME=null;fail("Signed in, but the data could not load: "+x.message)}}
  $("#lf").onsubmit=e=>{e.preventDefault();go()};pb.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go()}})}
 /* ---------- data ---------- */
-async function refresh(){const r=await api("/api/content");PEND=r.pending;REJ=r.rej||[];if(refresh.p&&ME&&ME.role!=="super"){const n=REJ.filter(x=>!refresh.p.has(x.id));if(n.length)setTimeout(()=>toast("Your "+((SC[n[0].section]||{}).t||n[0].section)+" change was rejected. Open Mine to see why.",1,6000),300)}refresh.p=new Set(REJ.map(x=>x.id));META=r.content;for(const s in SC){LIVE[s]=clone(r.content[s]?.data||[]);if(!DIRTY[s]){D[s]=clone(LIVE[s]);BASE[s]=r.content[s]?.rev}}}
+async function refresh(){const r=await api("/api/content");PEND=r.pending;if(ME&&ME.role==="super"){try{const m=await api("/api/memsub");MSP=Array.isArray(m)?m.length:0}catch(e){}}REJ=r.rej||[];if(refresh.p&&ME&&ME.role!=="super"){const n=REJ.filter(x=>!refresh.p.has(x.id));if(n.length)setTimeout(()=>toast("Your "+((SC[n[0].section]||{}).t||n[0].section)+" change was rejected. Open Mine to see why.",1,6000),300)}refresh.p=new Set(REJ.map(x=>x.id));META=r.content;for(const s in SC){LIVE[s]=clone(r.content[s]?.data||[]);if(!DIRTY[s]){D[s]=clone(LIVE[s]);BASE[s]=r.content[s]?.rev}}}
 function initView(){try{let k=(location.hash||"").slice(1)||ss.get("cr_v")||"";k=k.replace(/^files-/,"files:").replace(/^notices-/,"notices:");return NAVL().some(n=>n[0]===k)?k:V}catch(e){return V}}
 async function start(){restore();refresh.p=null;await refresh();shell();nav(initView());if(!su()&&REJ.length)setTimeout(()=>toast("Your "+((SC[REJ[0].section]||{}).t||REJ[0].section)+" change was rejected. Open Mine to see why.",1,6000),600)}
 
 /* ---------- shell and navigation ---------- */
 const su=()=>ME.role==="super";
-const NAVL=()=>[["overview","Overview","home",0],["progress","Progress","layers",0],["feedback","Feedback","bell",0],...(su()?[["idcards","ID Cards","shield",0]]:[]),["routine","Class routine","cal",0],["notices","Notices","bell",0],["notices:subject","Subject notices","bell",0],["homework","Homework","book",0],["exams","Exam routine","edit",0],["memories","Memories","img",0],["share","Share card","share",0],["subjects","Subjects","book",1],["teachers","Teachers","users",1],["students","Student list","users",1],["groups","Groups & guides","layers",1],["links","Group links","link",1],["files:cover","Cover Page","file",1],["files:files","Files","img",1],["files:main","Main Routine","cal",1],["holidays","Holidays","lock",1],["timings","Time changes","clock",1],["settings","Settings","cog",1],["review",su()?"Review":"My submissions","check",2],...(su()?[["admins","Sub admins","shield",2],["log","Activity","clock",2]]:[])];
+const NAVL=()=>[["overview","Overview","home",0],["progress","Progress","layers",0],["feedback","Feedback","bell",0],...(su()?[["memsub","Student photos","img",0],["idcards","ID Cards","shield",0]]:[]),["routine","Class routine","cal",0],["notices","Notices","bell",0],["notices:subject","Subject notices","bell",0],["homework","Homework","book",0],["exams","Exam routine","edit",0],["memories","Memories","img",0],["share","Share card","share",0],["subjects","Subjects","book",1],["teachers","Teachers","users",1],["students","Student list","users",1],["groups","Groups & guides","layers",1],["links","Group links","link",1],["files:cover","Cover Page","file",1],["files:files","Files","img",1],["files:main","Main Routine","cal",1],["holidays","Holidays","lock",1],["timings","Time changes","clock",1],["settings","Settings","cog",1],["review",su()?"Review":"My submissions","check",2],...(su()?[["admins","Sub admins","shield",2],["log","Activity","clock",2]]:[])];
 const MAIN4=["overview","routine","notices","review"];
 function shell(){const L=NAVL(),GN=["Daily work","Setup","Administration"];
  let side="",last=-1;L.forEach(n=>{if(n[3]!==last){last=n[3];side+=`<div class=gl>${GN[n[3]]}</div>`}side+=`<button class=nv data-v=${n[0]}>${ic(n[2],18)}<span>${n[1]}</span><span data-b=${n[0]}></span></button>`});
@@ -452,7 +452,7 @@ function shell(){const L=NAVL(),GN=["Daily work","Setup","Administration"];
  $("#lo").onclick=out;$("#pn").onclick=chPin;
  $("#main").onclick=e=>{const t=e.target.closest("[data-a]");if(t&&ACT[t.dataset.a])ACT[t.dataset.a](t,e)};
  $("#dd").onclick=discard;$("#dp").onclick=e=>spin(e.currentTarget,()=>save(V));badges()}
-function badges(){drafts();const L=NAVL();R.querySelectorAll("[data-b]").forEach(b=>{const v=b.dataset.b;b.className="";b.textContent="";if(v==="review"&&su()&&PEND){b.className="cnt";b.textContent=PEND}else if(v==="review"&&!su()&&REJ.length){b.className="cnt";b.textContent=REJ.length}else if(DIRTY[SK(v)]){b.className="dot";b.title="Unsaved changes"}});
+function badges(){drafts();const L=NAVL();R.querySelectorAll("[data-b]").forEach(b=>{const v=b.dataset.b;b.className="";b.textContent="";if(v==="review"&&su()&&PEND){b.className="cnt";b.textContent=PEND}else if(v==="review"&&!su()&&REJ.length){b.className="cnt";b.textContent=REJ.length}else if(v==="memsub"&&su()&&MSP){b.className="cnt";b.textContent=MSP}else if(DIRTY[SK(v)]){b.className="dot";b.title="Unsaved changes"}});
  R.querySelectorAll(".nv[data-v]").forEach(a=>a.classList.toggle("on",a.dataset.v===NK()));
  const n=L.find(x=>x[0]===NK()),tt=$("#tt");if(tt&&n)tt.textContent=n[1]}
 const GNN=["Daily work","Setup","Administration"];
@@ -886,7 +886,7 @@ const exWk=x=>DAYS[exDt(x.d).getDay()];
  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));if(!blob){toast("Could not save",1);return null}
  return{blob,fn:"exam-routine-"+(SELK||"all")+".png"}}
 
-const VIEWS={progress:o=>progress(o),feedback:o=>feedback(o),rolls:o=>rolls(o),idcards:o=>idcards(o),share:o=>shiftShare(o),overview:o=>overview(o),review:o=>review(o),admins:o=>admins(o),log:o=>log(o)};
+const VIEWS={progress:o=>progress(o),feedback:o=>feedback(o),memsub:o=>memsub(o),rolls:o=>rolls(o),idcards:o=>idcards(o),share:o=>shiftShare(o),overview:o=>overview(o),review:o=>review(o),admins:o=>admins(o),log:o=>log(o)};
 function nav(v){if(v==="notices:subject"){F.ns="subject";v="notices"}else if(v==="notices")F.ns="";if(String(v).startsWith("files:")){F.fc=FK[v.slice(6)]||"Cover Page";v="files"}V=v;try{const hk=NK().replace(":","-");history.replaceState(null,"","#"+hk);ss.set("cr_v",hk)}catch(e){}const tok=++NAVT;badges();syncDirty();scrollTo(0,0);const m=$("#main");
  if(VIEWS[v]){m.innerHTML=skel();Promise.resolve(VIEWS[v](()=>tok!==NAVT)).catch(e=>{if(tok===NAVT)toast(e.message,1)})}else editor(v)}
 const render=()=>{if(VIEWS[V])return nav(V);editor(V);badges();syncDirty()};
@@ -1284,6 +1284,21 @@ async function feedback(stale){const L=await api("/api/feedbacks");if(stale())re
   $("#fbback").onclick=list;
   const d=$("#fbdel");if(d)d.onclick=async()=>{if(!await confirmBox("Delete this feedback?","It will be removed permanently.","Delete",1))return;try{await api("/api/feedback/del",{id:+x.id});L.splice(i,1);list()}catch(e){toast(e.message,1)}}};
  list()}
+
+async function memsub(stale){let L=await api("/api/memsub");if(stale())return;if(!Array.isArray(L))L=[];MSP=L.length;badges();
+ const today=()=>new Date(Date.now()+216e5).toISOString().slice(0,10);
+ const paint=()=>{MSP=L.length;badges();$("#main").innerHTML=`<div class=ph><div><p class=crumb>Daily work</p><h1>Student photos</h1><p>${L.length} photo${L.length==1?"":"s"} waiting for approval. <b>Approve</b> adds it to Memories right away (the student's roll and group show with it, not the name). <b>Reject</b> deletes it.</p></div></div>`+
+  (L.length?L.map((x,i)=>`<section class=sec data-i=${i}><div class=sec-h><div><h2>${esc(x.name||"Student")} · ${esc(x.g)} · Roll ${esc(x.roll)}</h2><p class=m>${ago(x.at)}</p></div></div>
+   <div style="padding:14px 0 6px"><a href="${esc(fileUrl(x.file))}" target=_blank rel=noopener><img src="${esc(fileUrl(x.file))}" alt="" loading=lazy style="display:block;width:100%;max-height:360px;object-fit:contain;background:#f4f4f4;border-radius:10px" onerror="this.alt='Photo could not load';this.style.minHeight='80px'"></a></div>
+   ${x.msg?`<p class=pre style="margin:6px 0 10px">${esc(x.msg)}</p>`:""}
+   <div class=f style="margin-bottom:10px"><label class=f><span>Title (optional)</span><input data-t maxlength=80 value="${esc(x.title||"")}"></label></div>
+   <div class=f style="margin-bottom:14px"><label class=f><span>Date shown in Memories</span><input data-d type=date value="${today()}"></label></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn p" data-ok>${ic("check",18)}Approve</button><button class="btn d" data-no>${ic("trash",18)}Reject</button></div></section>`).join(""):`<div class=empty><b>No photos waiting</b>Photos students send from the Memories page will appear here.</div>`);
+  $("#main").querySelectorAll("section[data-i]").forEach(sc=>{const i=+sc.dataset.i,x=L[i];
+   const done=()=>{L.splice(i,1);paint()};
+   sc.querySelector("[data-ok]").onclick=e=>spin(e.currentTarget,async()=>{try{await api("/api/memsub/act",{id:+x.id,approve:true,title:sc.querySelector("[data-t]").value.trim(),date:sc.querySelector("[data-d]").value});toast("Approved. It is now in Memories.");done();try{await refresh();badges()}catch(_){}}catch(er){toast(er.message,1)}});
+   sc.querySelector("[data-no]").onclick=async e=>{const b=e.currentTarget;if(!await confirmBox("Reject this photo?","It will be deleted and the student will not see it in Memories.","Reject",1))return;spin(b,async()=>{try{await api("/api/memsub/act",{id:+x.id,approve:false});toast("Rejected");done()}catch(er){toast(er.message,1)}})}})};
+ paint()}
 
 setInterval(()=>{if(!document.hidden&&TK&&ME)refresh().then(badges).catch(()=>{})},6e4);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&TK&&ME)refresh().then(badges).catch(()=>{})});
