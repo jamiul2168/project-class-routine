@@ -94,10 +94,10 @@
     }
     var adj = TZ - LNG / 15, out = {};
     ["fajr", "sunrise", "dhuhr", "asr", "sunset", "isha"].forEach(function (k) {
-      var h = o[k] + adj; h = Math.floor(h * 60 + 0.5) / 60;
+      var h = o[k] + adj + (k === "dhuhr" ? 1 / 60 : 0); h = Math.floor(h * 60 + 0.5) / 60;
       out[k] = Date.UTC(y, m - 1, d) + h * 3600000 - TZ * 3600000;
     });
-    out.maghrib = out.sunset;
+    out.maghrib = out.sunset + 60000;
     return out;
   }
   var dhaka = function (ms) { return new Date(ms + TZ * 3600000); };
@@ -110,21 +110,24 @@
     MO = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
   function dayTimes(offset, hanafi) {
     var d = dhaka(Date.now() + offset * 864e5);
-    return calc(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), hanafi);
+    var o = calc(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), hanafi), a = (parseInt(ls.get("cr_nzadj", 0), 10) || 0) * 60000;
+    if (a) ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(function (k) { o[k] += a; });
+    return o;
   }
+  var nzAdj = function () { return parseInt(ls.get("cr_nzadj", 0), 10) || 0; };
   function waqt(hanafi) {
     var now = Date.now(), T = dayTimes(0, hanafi), Y = dayTimes(-1, hanafi), N = dayTimes(1, hanafi);
-    var cur = "", end = 0;
+    var cur = "", end = 0, late = false;
     if (now >= T.fajr && now < T.sunrise) { cur = "fajr"; end = T.sunrise; }
     else if (now >= T.dhuhr && now < T.asr) { cur = "dhuhr"; end = T.asr; }
     else if (now >= T.asr && now < T.maghrib) { cur = "asr"; end = T.maghrib; }
     else if (now >= T.maghrib && now < T.isha) { cur = "maghrib"; end = T.isha; }
-    else if (now >= T.isha) { cur = "isha"; end = N.fajr; }
-    else if (now < T.fajr) { cur = "isha"; end = T.fajr; }          /* after midnight, still last night's Isha */
+    else if (now >= T.isha) { var mid = (T.sunset + N.fajr) / 2; if (now < mid) { cur = "isha"; end = mid; } else late = true; }
+    else if (now < T.fajr) { late = true; }                         /* after the Islamic midnight, before Fajr */
     var order = ["fajr", "dhuhr", "asr", "maghrib", "isha"], nx = null;
     for (var i = 0; i < order.length; i++) if (T[order[i]] > now) { nx = { k: order[i], t: T[order[i]] }; break; }
     if (!nx) nx = { k: "fajr", t: N.fajr };
-    return { T: T, N: N, Y: Y, cur: cur, end: end, next: nx, now: now };
+    return { T: T, N: N, Y: Y, cur: cur, end: end, late: late, next: nx, now: now };
   }
   var NAME = { fajr: "ফজর", sunrise: "সূর্যোদয়", dhuhr: "যোহর", asr: "আসর", maghrib: "মাগরিব", isha: "এশা" };
   var nzName = function (k) { return k === "dhuhr" && dhaka(Date.now()).getUTCDay() === 5 ? "জুমুআ / যোহর" : NAME[k]; };
@@ -143,23 +146,27 @@
     if (!nzModal) return;
     var w = waqt(hanafi()), T = w.T, d = dhaka(w.now);
     $("nzs").textContent = "বরিশাল";
-    var rows = [["fajr", T.fajr, T.sunrise], ["sunrise", T.sunrise, 0], ["dhuhr", T.dhuhr, T.asr], ["asr", T.asr, T.maghrib], ["maghrib", T.maghrib, T.isha], ["isha", T.isha, w.N.fajr]];
+    var rows = [["fajr", T.fajr, T.sunrise], ["sunrise", T.sunrise, 0], ["dhuhr", T.dhuhr, T.asr], ["asr", T.asr, T.maghrib], ["maghrib", T.maghrib, T.isha], ["isha", T.isha, (T.sunset + w.N.fajr) / 2, 1]];
     var h = '<div class="nzh"><div class="nzd">' + WD[d.getUTCDay()] + ", " + bn(d.getUTCDate()) + " " + MO[d.getUTCMonth()] + " " + bn(d.getUTCFullYear()) + '</div>' +
       '<div class="nzl">পরবর্তী ওয়াক্ত</div><div class="nzn">' + esc(nzName(w.next.k)) + '</div><div class="nzt">' + fmt(w.next.t) + '</div>' +
       '<div class="nzr">আর ' + left(w.next.t - w.now) + '</div>' +
-      (w.cur ? '<div class="nzc">এখন চলছে: <b>' + esc(nzName(w.cur)) + '</b> · শেষ ' + fmt(w.end) + '</div>' : '') + '</div>';
+      (w.cur ? '<div class="nzc">এখন চলছে: <b>' + esc(nzName(w.cur)) + '</b> · শেষ ' + fmt(w.end) + (w.cur === "isha" ? " (রাতের অর্ধেক)" : "") + '</div>' : w.late ? '<div class="nzc late">রাতের অর্ধেক পার হয়েছে। এশা ফজরের আগ পর্যন্ত পড়া যায়, তবে এত দেরি করা মাকরূহ।</div>' : '') + '</div>';
     h += '<div class="nzlist">' + rows.map(function (r) {
       var k = r[0], isC = k === w.cur, past = !isC && r[1] < w.now && k !== "sunrise" ? " past" : "";
       return '<div class="nzrow' + (isC ? " cur" : "") + past + '"><span class="nzi">' + ico(k === "sunrise" ? "sun" : "moon") + '</span><span class="nzw"><b>' + esc(nzName(k)) +
-        '</b>' + (r[2] ? '<small>শেষ ' + fmt(r[2]) + '</small>' : '<small>নামাজ পড়া নিষিদ্ধ সময় শুরু</small>') + '</span><span class="nzv">' + fmt(r[1]) + '</span>' + (isC ? '<em>চলছে</em>' : '') + '</div>';
+        '</b>' + (r[2] ? '<small>শেষ ' + fmt(r[2]) + (r[3] ? " (রাতের অর্ধেক)" : "") + '</small>' : '<small>নামাজ পড়া নিষিদ্ধ সময় শুরু</small>') + '</span><span class="nzv">' + fmt(r[1]) + '</span>' + (isC ? '<em>চলছে</em>' : '') + '</div>';
     }).join("") + '</div>';
-    h += '<div class="nzopt"><span>আসর:</span><button type="button" data-a="h" class="' + (hanafi() ? "on" : "") + '">হানাফি</button><button type="button" data-a="s" class="' + (hanafi() ? "" : "on") + '">শাফেয়ী</button></div>' +
-      '<p class="nzmeta">সময়গুলো বরিশালের জন্য হিসাব করে দেখানো হয় (কারাচি পদ্ধতি, ফজর ও এশা ১৮°), ইন্টারনেট লাগে না। মসজিদের জামাত বা ইসলামিক ফাউন্ডেশনের ক্যালেন্ডারের সাথে ১–২ মিনিটের ফারাক হতে পারে।</p>';
+    var ad = nzAdj();
+    h += '<div class="nzopt"><span>সময় মেলান:</span><button type="button" data-adj="-1" aria-label="১ মিনিট কমান">−</button><b class="nzadj">' + (ad > 0 ? "+" : ad < 0 ? "−" : "") + bn(Math.abs(ad)) + ' মি</b><button type="button" data-adj="1" aria-label="১ মিনিট বাড়ান">+</button></div>' +
+      '<div class="nzopt"><span>আসর:</span><button type="button" data-a="h" class="' + (hanafi() ? "on" : "") + '">হানাফি</button><button type="button" data-a="s" class="' + (hanafi() ? "" : "on") + '">শাফেয়ী</button></div>' +
+      '<p class="nzmeta">বরিশালের জন্য ইসলামিক ফাউন্ডেশন বাংলাদেশের পদ্ধতিতে (ফজর ও এশা ১৮°, আসর হানাফি) হিসাব করা, ইন্টারনেট লাগে না। আপনার এলাকার মসজিদের সময় ১–২ মিনিট আলাদা হলে উপরের − / + দিয়ে মিলিয়ে নিন।</p>';
     $("nzmb").innerHTML = h;
   }
   function initNz() {
     nzModal = makeModal("nzm", "নামাজের সময়", "nzs");
     nzModal.addEventListener("click", function (e) {
+      var ab = e.target.closest("[data-adj]");
+      if (ab) { var v = Math.max(-9, Math.min(9, nzAdj() + (+ab.dataset.adj))); ls.set("cr_nzadj", v); nzRender(); nzTile(); return; }
       var b = e.target.closest("[data-a]"); if (!b) return;
       ls.set("cr_asr", b.dataset.a); nzRender(); nzTile();
     });
@@ -182,7 +189,12 @@
     var n = parseFloat(v); return isFinite(n) ? n : NaN;
   };
   var G = ls.get("cr_gpa", null) || {};
-  G.rows = Array.isArray(G.rows) && G.rows.length ? G.rows : [0, 1, 2, 3, 4, 5].map(function () { return { n: "", c: "", g: "", m: "" }; });
+  G.rows = Array.isArray(G.rows) && G.rows.length ? G.rows : [0, 1, 2, 3, 4, 5].map(function () { return { n: "", c: "", g: "", m: "", t: "100" }; });
+  G.rows.forEach(function (r) {
+    var s = String(r.m || ""), k = s.indexOf("/");
+    if (k > 0) { r.t = s.slice(k + 1).trim(); r.m = s.slice(0, k).trim(); }
+    if (r.t == null || r.t === "") r.t = "100";
+  });
   G.sem = G.sem && typeof G.sem === "object" ? G.sem : {};
   G.tab = G.tab === "cg" ? "cg" : "gpa";
   var gSave = function () { ls.set("cr_gpa", G); };
@@ -203,13 +215,35 @@
   }
   function gpaResultHtml() {
     var c = gpaCalc();
-    if (c.gpa == null) return '<div class="gpr"><div class="gpl"><small>আপনার GPA</small><b>—</b></div><div class="gpm"><span>বিষয়ের গ্রেড ও ক্রেডিট দিন</span></div></div>';
-    return '<div class="gpr ok"><div class="gpl"><small>আপনার GPA</small><b>' + bn(f2(c.gpa)) + '</b></div><div class="gpm"><span>মোট ক্রেডিট ' + bn(c.cr % 1 ? c.cr.toFixed(1) : c.cr) + ' · ' + bn(c.used) + 'টি বিষয়</span><em>' + remark(c.gpa) + '</em></div></div>';
+    if (c.gpa == null) return '<div class="gpr"><small>আপনার GPA</small><b>—</b><span>বিষয়ের গ্রেড ও ক্রেডিট দিন</span></div>';
+    return '<div class="gpr ok"><small>আপনার GPA</small><b>' + bn(f2(c.gpa)) + '</b><span>মোট ক্রেডিট ' + bn(c.cr % 1 ? c.cr.toFixed(1) : c.cr) + ' · ' + bn(c.used) + 'টি বিষয়</span></div>';
   }
   function gpaWarnHtml() {
     var c = gpaCalc(); if (c.gpa == null) return "";
-    return (c.noC ? '<div class="gpw">' + bn(c.noC) + 'টি বিষয়ে ক্রেডিট দেওয়া হয়নি, সেগুলো হিসাবে ধরা হয়নি।</div>' : '') +
+    return '<div class="gpm">' + remark(c.gpa) + '</div>' +
+      (c.noC ? '<div class="gpw">' + bn(c.noC) + 'টি বিষয়ে ক্রেডিট দেওয়া হয়নি, সেগুলো হিসাবে ধরা হয়নি।</div>' : '') +
       (c.hasF ? '<div class="gpw">F থাকলে বোর্ড সাধারণত ওই সেমিস্টার রেফার্ড দেখায়। সঠিক ফলাফলের জন্য বোর্ডের রেজাল্ট দেখুন।</div>' : '');
+  }
+  function updGpa() { var a = $("gpres"), w = $("gpwn"); if (a) a.innerHTML = gpaResultHtml(); if (w) w.innerHTML = gpaWarnHtml(); }
+  var asc = function (v) { return String(v == null ? "" : v).replace(/[০-৯]/g, function (c) { return BN.indexOf(c); }).replace(/\s+/g, ""); };
+  var isNum = function (v) { return /^\d+(?:\.\d+)?$/.test(v); };
+  function applyMarks(row) {
+    var r = G.rows[+row.dataset.i]; if (!r) return;
+    var hint = row.querySelector(".gph"), sel = row.querySelector("select"), got = asc(r.m), tot = asc(r.t) || "100";
+    hint.hidden = true; row.classList.remove("bad");
+    var show = function (msg, bad) { hint.textContent = msg; hint.hidden = false; if (bad) row.classList.add("bad"); };
+    if (!got) { r.g = ""; sel.value = ""; }
+    else if (!isNum(got)) show("প্রাপ্ত নম্বরে শুধু সংখ্যা লিখুন", 1);
+    else if (!isNum(tot) || !(parseFloat(tot) > 0)) show("মোট নম্বরে সঠিক সংখ্যা লিখুন (যেমন ১০০ বা ৫০)", 1);
+    else {
+      var a = parseFloat(got), b = parseFloat(tot);
+      if (a > b) show("প্রাপ্ত নম্বর মোট নম্বর (" + bn(tot) + ") এর বেশি হতে পারে না", 1);
+      else {
+        var pc = a / b * 100; r.g = m2g(pc); sel.value = r.g;
+        show(bn(got) + "/" + bn(tot) + " = " + bn(Math.round(pc * 10) / 10) + "% → " + r.g);
+      }
+    }
+    updGpa(); gSave();
   }
   function gradeSel(v) {
     return '<select data-f="g" aria-label="গ্রেড"><option value="">গ্রেড</option>' + GR.map(function (g) {
@@ -220,8 +254,10 @@
     return G.rows.map(function (r, i) {
       return '<div class="gprow" data-i="' + i + '"><input class="gpn" data-f="n" type="text" maxlength="40" placeholder="বিষয় ' + bn(i + 1) + ' (ঐচ্ছিক)" value="' + esc(r.n) + '" aria-label="বিষয়ের নাম">' +
         '<button type="button" class="gpx" data-del="' + i + '" aria-label="বিষয়টি মুছুন">' + ico("x") + '</button>' +
-        '<input data-f="m" type="text" inputmode="decimal" placeholder="নম্বর" value="' + esc(r.m) + '" aria-label="নম্বর (১০০ এর মধ্যে)">' + gradeSel(r.g) +
-        '<input data-f="c" type="text" inputmode="decimal" placeholder="ক্রেডিট" value="' + esc(r.c) + '" aria-label="ক্রেডিট"></div>';
+        '<label class="gpl"><span>মোট নম্বর</span><input data-f="t" type="text" inputmode="decimal" placeholder="১০০" value="' + esc(r.t) + '"></label>' +
+        '<label class="gpl"><span>প্রাপ্ত নম্বর</span><input data-f="m" type="text" inputmode="decimal" placeholder="যা পেয়েছেন" value="' + esc(r.m) + '"></label>' +
+        '<label class="gpl"><span>ক্রেডিট</span><input data-f="c" type="text" inputmode="decimal" placeholder="৩" value="' + esc(r.c) + '"></label>' +
+        '<label class="gpl gpg"><span>গ্রেড (নিজে বসবে, চাইলে বদলান)</span>' + gradeSel(r.g) + '</label><div class="gph" hidden></div></div>';
     }).join("");
   }
   function semOpts(sel) {
@@ -260,7 +296,7 @@
     var gt = G.tab === "gpa";
     var h = '<div class="gptabs" role="tablist"><button type="button" data-tab="gpa" class="' + (gt ? "on" : "") + '">সেমিস্টার GPA</button><button type="button" data-tab="cg" class="' + (gt ? "" : "on") + '">CGPA</button></div>';
     if (gt) {
-      h += '<div id="gpres">' + gpaResultHtml() + '</div><div id="gpwn">' + gpaWarnHtml() + '</div><div class="gprows" id="gprows">' + rowsHtml() + '</div>' +
+      h += '<div id="gpres">' + gpaResultHtml() + '</div><div id="gpwn">' + gpaWarnHtml() + '</div><p class="nzmeta gpnote">প্রতিটি বিষয়ে <b>মোট নম্বর</b> আর আপনার <b>প্রাপ্ত নম্বর</b> দিন, গ্রেড নিজে বসে যাবে। নম্বর না জানলে সরাসরি গ্রেড বেছে নিন।</p><div class="gprows" id="gprows">' + rowsHtml() + '</div>' +
         '<div class="gpbar"><button type="button" class="gpb" data-act="add">' + ico("plus") + 'বিষয় যোগ করুন</button><button type="button" class="gpb d" data-act="clr">সব মুছুন</button></div>' +
         '<div class="gpsv"><span>এই GPA সেভ করুন:</span><select id="gpsem">' + semOpts(G.pick || 1) + '</select><button type="button" class="gpb p" data-act="save">CGPA তে যোগ</button></div>' +
         '<details class="gptb"><summary>গ্রেড তালিকা দেখুন</summary><table><tr><th>নম্বর</th><th>গ্রেড</th><th>পয়েন্ট</th></tr>' + GR.map(function (g, i) {
@@ -275,16 +311,16 @@
     b.innerHTML = h;
   }
   function initGpa() {
-    gModal = makeModal("gpm", "GPA ক্যালকুলেটর", "gps");
+    gModal = makeModal("gpm", "GPA / CGPA ক্যালকুলেটর", "gps");
     $("gps").textContent = "৪.০০ স্কেল";
     var b = $("gpmb");
     b.addEventListener("click", function (e) {
       var t = e.target.closest("[data-tab],[data-act],[data-del]"); if (!t) return;
       if (t.dataset.tab) { G.tab = t.dataset.tab; gSave(); gRender(); return; }
-      if (t.dataset.del != null) { if (G.rows.length > 1) G.rows.splice(+t.dataset.del, 1); else G.rows[0] = { n: "", c: "", g: "", m: "" }; gSave(); gRender(); return; }
+      if (t.dataset.del != null) { if (G.rows.length > 1) G.rows.splice(+t.dataset.del, 1); else G.rows[0] = { n: "", c: "", g: "", m: "", t: "100" }; gSave(); gRender(); return; }
       var a = t.dataset.act;
-      if (a === "add") { if (G.rows.length >= 15) return toast("সর্বোচ্চ ১৫টি বিষয়"); G.rows.push({ n: "", c: "", g: "", m: "" }); gSave(); gRender(); var l = $("gprows"); l && l.lastElementChild && l.lastElementChild.scrollIntoView({ block: "nearest" }); }
-      else if (a === "clr") { G.rows = [0, 1, 2, 3, 4, 5].map(function () { return { n: "", c: "", g: "", m: "" }; }); gSave(); gRender(); }
+      if (a === "add") { if (G.rows.length >= 15) return toast("সর্বোচ্চ ১৫টি বিষয়"); G.rows.push({ n: "", c: "", g: "", m: "", t: "100" }); gSave(); gRender(); var l = $("gprows"); l && l.lastElementChild && l.lastElementChild.scrollIntoView({ block: "nearest" }); }
+      else if (a === "clr") { G.rows = [0, 1, 2, 3, 4, 5].map(function () { return { n: "", c: "", g: "", m: "", t: "100" }; }); gSave(); gRender(); }
       else if (a === "cclr") { G.sem = {}; gSave(); gRender(); }
       else if (a === "save") {
         var c = gpaCalc(); if (c.gpa == null) return toast("আগে বিষয়ের গ্রেড ও ক্রেডিট দিন");
@@ -297,23 +333,25 @@
       var res = $("gpres"), row = inp.closest(".gprow"), sr = inp.closest(".cgrow");
       if (row) {
         var r = G.rows[+row.dataset.i]; if (!r) return;
-        if (f === "m") {
-          r.m = inp.value; var n = num(inp.value);
-          if (n >= 0 && n <= 100) { r.g = m2g(n); row.querySelector("select").value = r.g; }
-          else if (!inp.value.trim()) { r.g = ""; row.querySelector("select").value = ""; }
-        } else if (f === "g") { r.g = inp.value; r.m = ""; row.querySelector('[data-f="m"]').value = ""; }
+        if (f === "m" || f === "t") {
+          r[f] = inp.value; clearTimeout(row._tm); row._tm = setTimeout(function () { applyMarks(row); }, 500); gSave(); return;
+        } else if (f === "g") { r.g = inp.value; r.m = ""; row.querySelector('[data-f="m"]').value = ""; row.querySelector(".gph").hidden = true; }
         else r[f] = inp.value;
-        res.innerHTML = gpaResultHtml(); var wn = $("gpwn"); if (wn) wn.innerHTML = gpaWarnHtml();
+        updGpa();
       } else if (sr) {
         var i = +sr.dataset.s; G.sem[i] = G.sem[i] || {}; G.sem[i][f] = inp.value;
         res.innerHTML = cgResultHtml();
       }
       gSave();
     });
+    b.addEventListener("focusout", function (e) {
+      var inp = e.target; if (!inp.dataset || (inp.dataset.f !== "m" && inp.dataset.f !== "t")) return;
+      var row = inp.closest(".gprow"); if (row) { clearTimeout(row._tm); applyMarks(row); }
+    });
     b.addEventListener("change", function (e) {
       var inp = e.target, row = inp.closest(".gprow");
       if (inp.tagName === "SELECT" && row && inp.dataset.f === "g") {
-        var r = G.rows[+row.dataset.i]; r.g = inp.value; r.m = ""; row.querySelector('[data-f="m"]').value = ""; $("gpres").innerHTML = gpaResultHtml(); $("gpwn").innerHTML = gpaWarnHtml(); gSave();
+        var r = G.rows[+row.dataset.i]; r.g = inp.value; r.m = ""; row.querySelector('[data-f="m"]').value = ""; row.querySelector(".gph").hidden = true; updGpa(); gSave();
       }
     });
     var o = $("gpo"); if (o) o.onclick = function () { gRender(); openM(gModal); };
@@ -322,10 +360,10 @@
   /* =====================================================================
      3. MEMORIES (class photo gallery; admin uploads, students view)
      ===================================================================== */
-  var PAGE = 12, mShown = PAGE, mList = [], mModal, lb, lbI = 0, mUp = false, mPic = null;
+  var PAGE = 12, mShown = PAGE, mList = [], mModal, lb, lbI = 0;
   var fileUrl = function (id, dl) { return (typeof CR_API === "string" ? CR_API : "") + "/api/file/" + encodeURIComponent(id) + (dl ? "?dl=1" : ""); };
   function memories() {
-    var L = ((window.__C && window.__C.MEM) || []).map(function (x, i) { return { t: x.t, d: x.d, x: x.x, f: x.f, n: x.n, r: x.r, gp: x.gp, o: i }; });
+    var L = ((window.__C && window.__C.MEM) || []).map(function (x, i) { return { t: x.t, d: x.d, x: x.x, f: x.f, n: x.n, o: i }; });
     L.sort(function (a, b) { if (a.d && b.d) return a.d < b.d ? 1 : a.d > b.d ? -1 : a.o - b.o; if (a.d) return -1; if (b.d) return 1; return a.o - b.o; });
     return L;
   }
@@ -333,162 +371,90 @@
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return "";
     return bn(+m[3]) + " " + MO[+m[2] - 1] + " " + bn(m[1]);
   }
-  /* A photo that fails to load is fetched once more with CORS and cache off.
-     - works: shown from a blob (so a bad cached copy can never block it)
-     - fails: the real reason (404 / 403 / 500 ...) is shown on the tile */
-  function imgFix(img) {
-    var id = img.getAttribute("data-f"); if (!id || img.__tried) return; img.__tried = true;
-    var tile = img.closest(".mmt"), lbx = img.getAttribute("data-lb");
-    var bad = function (why) {
-      if (lbx) { img.replaceWith(Object.assign(document.createElement("span"), { textContent: "ছবি লোড হয়নি (" + why + ")" })); return; }
-      if (tile) { tile.classList.add("bad"); tile.setAttribute("data-err", why); }
-      img.remove();
-    };
-    fetch(fileUrl(id) + "?cb=" + Date.now(), { mode: "cors", cache: "no-store", credentials: "omit" }).then(function (r) {
-      if (!r.ok) return bad(r.status);
-      return r.blob().then(function (b) {
-        if (!/^image\//i.test(b.type)) return bad("ফাইল ছবি নয়");
-        img.src = URL.createObjectURL(b);
-      });
-    }).catch(function () { bad("নেটওয়ার্ক/CORS"); });
-  }
-  document.addEventListener("error", function (e) { var t = e.target; if (t && t.tagName === "IMG" && t.hasAttribute("data-f")) imgFix(t); }, true);
-
   function mTile() {
     var el = $("mmc"); if (!el) return;
     var n = ((window.__C && window.__C.MEM) || []).length;
-    el.textContent = n ? bn(n) + "টি ছবি" : "শিগগিরই";
+    el.textContent = n ? bn(n) + "টি ছবি" : "ছবি দিন";
   }
-  var upBtn = '<div class="mmuprow"><button type="button" class="act mm mmup" data-up><span class="ai">' + ico("cam") + '</span><span class="mmupt"><span class="at2">আপনার ছবি যোগ করুন</span><small>ক্লাসের মুহূর্তের ছবি শেয়ার করুন</small></span><span class="mmupgo" aria-hidden="true">' + ico("plus") + '</span></button></div>';
-  var STUL = function () { return (window.__C && window.__C.STU) || []; };
-  var nzr = function (v) { return String(v || "").replace(/[০-৯]/g, function (d) { return BN.indexOf(d); }).replace(/\D/g, ""); };
-  var mWho = null;
-  function meInfo() {
-    var m = ls.get("cr_me", null) || {}, g = String(m.g || m.group || ls.get("cr_defgrp", "") || "A1").toUpperCase();
-    return { g: ["A1", "B1", "A2", "B2"].indexOf(g) >= 0 ? g : "A1", r: String(m.roll || m.r || "") };
-  }
-  function upHtml() {
-    var me = meInfo();
-    return '<button type="button" class="fbb" data-upback>' + ico("chl") + ' সব ছবি</button><div class="fbf mmff">' +
-      '<p class="fbp">📸 ছবি অ্যাডমিন দেখে অনুমোদন দিলে সবার জন্য দেখা যাবে। ছবির সাথে আপনার রোল ও গ্রুপ থাকবে (নাম দেখা যাবে না)।</p>' +
-      '<label>ছবি</label><button type="button" class="mmpick" data-pick>' + ico("cam") + '<span id="mmpn">গ্যালারি থেকে ছবি বাছুন</span></button>' +
-      '<input type="file" id="mmfile" accept="image/jpeg,image/png,image/webp,image/*" hidden><div id="mmprev" class="mmprev"></div>' +
-      '<label>গ্রুপ</label><div class="fbg" id="mmg">' + ["A1", "B1", "A2", "B2"].map(function (g) { return '<button type="button" data-g="' + g + '" class="' + (me.g === g ? "on" : "") + '">' + g + '</button>'; }).join("") + '</div>' +
-      '<label for="mmroll">রোল নম্বর</label><input id="mmroll" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="যেমন: 2685xxx" value="' + esc(me.r) + '"><div class="fbn" id="mmn"></div>' +
-      '<label for="mmtit">শিরোনাম (ঐচ্ছিক)</label><input id="mmtit" maxlength="80" placeholder="যেমন: পিকনিকের দিন">' +
-      '<label for="mmmsg">ক্যাপশন (ঐচ্ছিক)</label><textarea id="mmmsg" maxlength="300" placeholder="ছবি সম্পর্কে দু-এক কথা"></textarea></div>';
-  }
-  /* checks the roll against the student list: shows the name, picks the right group, enables Send */
-  function mCheck() {
-    var b = $("mmmb"), n = $("mmn"), sv = $("mmsv"); if (!n || !sv) return;
-    var r = nzr($("mmroll").value), gEl = b.querySelector("#mmg .on"), g = gEl ? gEl.dataset.g : "", ok = null;
-    if (r) {
-      var L = STUL();
-      ok = L.filter(function (x) { return x.g === g && String(x.roll).trim() === r; })[0] || null;
-      if (!ok) {
-        var m = L.filter(function (x) { return String(x.roll).trim() === r; });
-        if (m.length === 1) { ok = m[0]; b.querySelectorAll("#mmg [data-g]").forEach(function (x) { x.classList.toggle("on", x.dataset.g === ok.g); }); }
-      }
-    }
-    mWho = ok;
-    n.className = "fbn " + (r ? (ok ? "ok" : "no") : "");
-    n.textContent = r ? (ok ? "✓ " + ok.name : "এই গ্রুপে এই রোল পাওয়া যায়নি") : "";
-    sv.disabled = !(ok && mPic);
-  }
-  /* popup shown after a photo is sent */
-  var okModal;
-  function okPop(who) {
-    if (!okModal) {
-      okModal = makeModal("mmok", "ছবি পাঠানো হয়েছে", "mmoks", "mmokov");
-      var fb = okModal.querySelector(".foot button"); fb.textContent = "ঠিক আছে"; fb.classList.add("sv");
-    }
-    var nm = who ? String(who.name || "").trim() : "", first = nm.split(/\s+/)[0] || "";
-    var cf = "", cols = ["#f472b6", "#fbbf24", "#34d399", "#60a5fa", "#a78bfa", "#fb7185"];
-    for (var i = 0; i < 16; i++) {
-      var ang = Math.PI * 2 * i / 16 + Math.random() * .4, d = 70 + Math.random() * 70;
-      cf += '<span class="mmcf" style="--x:' + Math.round(Math.cos(ang) * d) + 'px;--y:' + Math.round(Math.sin(ang) * d - 20) + 'px;--r:' + Math.round(Math.random() * 540 - 270) + 'deg;background:' + cols[i % cols.length] + ';animation-delay:' + (0.45 + Math.random() * .15).toFixed(2) + 's"></span>';
-    }
-    $("mmokb").innerHTML = '<div class="fbty mmokc">' + cf +
-      '<div class="ck mmckx"><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
-      '<h3>ধন্যবাদ' + (first ? ", " + esc(first) : "") + '! 🎉</h3>' +
-      '<p>আপনার ছবি সফলভাবে পাঠানো হয়েছে।<br>অ্যাডমিন দেখে অনুমোদন দিলে ছবিটি ক্লাসের স্মৃতিতে সবার জন্য দেখা যাবে।</p>' +
-      (who ? '<div class="nm">' + esc(nm) + ' · ' + esc(who.g) + ' · রোল ' + bn(esc(String(who.roll).trim())) + '</div>' : "") +
-      '<div class="tp">💙 আপনার রোল ছবির সাথে যুক্ত থাকবে (নাম দেখা যাবে না)।</div></div>';
-    openM(okModal);
-  }
+  var mView = "grid";
+  var upBtn = '<button type="button" class="gpb p mmupb" data-up>' + ico("plus") + 'ছবি আপলোড করুন</button>';
   function mRender() {
+    mView = "grid";
     mList = memories();
-    var b = $("mmmb");
-    var sv = $("mmsv"); if (sv) { sv.style.display = mUp ? "" : "none"; sv.disabled = true; }
-    if (mUp) { $("mms").textContent = "ছবি পাঠান"; b.innerHTML = upHtml(); mCheck(); return; }
     $("mms").textContent = mList.length ? bn(mList.length) + "টি ছবি" : "";
+    var b = $("mmmb");
     if (!mList.length) { b.innerHTML = upBtn + '<div class="mmem"><div class="mmei">' + ico("cam") + '</div><b>এখনো কোনো স্মৃতি যোগ হয়নি</b><span>ক্লাসের সুন্দর মুহূর্তের ছবি যোগ হলে এখানে দেখা যাবে।</span></div>'; return; }
     var h = upBtn, last = "";
     mList.slice(0, mShown).forEach(function (x, i) {
       var g = x.d ? MO[+x.d.slice(5, 7) - 1] + " " + bn(x.d.slice(0, 4)) : "অন্যান্য";
       if (g !== last) { if (last) h += "</div>"; h += '<div class="mmh">' + g + '</div><div class="mmg">'; last = g; }
-      h += '<button type="button" class="mmt" data-i="' + i + '" aria-label="' + esc(x.t || "ছবি") + '"><img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" data-f="' + esc(x.f) + '" loading="lazy" decoding="async">' +
-        (x.r ? '<span class="mmby">রোল ' + bn(esc(x.r)) + '</span>' : "") + (x.t ? '<span class="mmcap">' + esc(x.t) + '</span>' : "") + "</button>";
+      h += '<button type="button" class="mmt" data-i="' + i + '" aria-label="' + esc(x.t || "ছবি") + '"><img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'bad\');this.remove()">' +
+        (x.t ? '<span class="mmcap">' + esc(x.t) + '</span>' : "") + "</button>";
     });
     h += "</div>";
-    if (mList.length > mShown) h += '<button type="button" class="fbb mmmore" data-more>আরও দেখুন (' + bn(mList.length - mShown) + 'টি বাকি)</button>';
+    if (mList.length > mShown) h += '<button type="button" class="gpb mmmore" data-more>আরও দেখুন (' + bn(mList.length - mShown) + 'টি বাকি)</button>';
     b.innerHTML = h;
   }
-  /* shrink the chosen photo so it fits the server limit (about 500 KB) */
-  function shrink(file) {
+  var GRPS = ["A1", "B1", "A2", "B2"];
+  function compress(file) {
     return new Promise(function (res, rej) {
-      var u = URL.createObjectURL(file), im = new Image();
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error("ছবিটি পড়া যায়নি, অন্য ছবি বেছে নিন")); };
       im.onload = function () {
-        var best = null;
-        [1280, 1024, 800, 640].some(function (mx) {
-          var k = Math.min(1, mx / Math.max(im.width, im.height)), c = document.createElement("canvas");
-          c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
-          var cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height);
-          return [0.82, 0.7, 0.58, 0.46].some(function (q) {
-            var d = c.toDataURL("image/jpeg", q); best = d;
-            return d.length - 23 < 780000;
-          });
-        });
-        URL.revokeObjectURL(u);
-        if (best && best.length - 23 < 800000) res({ url: best, data: best.split(",")[1] }); else rej(new Error("ছবিটি অনেক বড়, ছোট ছবি বাছুন"));
+        URL.revokeObjectURL(url);
+        var sc = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), cw = Math.round(im.naturalWidth * sc), ch = Math.round(im.naturalHeight * sc), q = 0.8, cv = document.createElement("canvas"), cx = cv.getContext("2d");
+        function draw() { cv.width = cw; cv.height = ch; cx.fillStyle = "#fff"; cx.fillRect(0, 0, cw, ch); cx.drawImage(im, 0, 0, cw, ch); }
+        function go() {
+          cv.toBlob(function (bl) {
+            if (!bl) return rej(new Error("ছবিটি ছোট করা যায়নি"));
+            if (bl.size > 520000) { if (q > 0.45) { q -= 0.1; return go(); } if (cw > 640) { cw = Math.round(cw * 0.8); ch = Math.round(ch * 0.8); q = 0.7; draw(); return go(); } return rej(new Error("ছবিটি অনেক বড়, অন্য ছবি বেছে নিন")); }
+            res(bl);
+          }, "image/jpeg", q);
+        }
+        draw(); go();
       };
-      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("ছবিটি পড়া যায়নি (JPG/PNG/WebP দিন)")); };
-      im.src = u;
+      im.src = url;
     });
   }
-  function upBind() {
-    var b = $("mmmb"), sv = $("mmsv");
-    b.addEventListener("click", function (e) {
-      if (e.target.closest("[data-up]")) { mUp = true; mPic = null; mRender(); b.scrollTop = 0; return; }
-      if (e.target.closest("[data-upback]")) { mUp = false; mRender(); return; }
-      if (e.target.closest("[data-pick]")) { var f = $("mmfile"); if (f) f.click(); return; }
-      var gb = e.target.closest("#mmg [data-g]");
-      if (gb) { b.querySelectorAll("#mmg [data-g]").forEach(function (x) { x.classList.toggle("on", x === gb); }); mCheck(); }
-    });
-    b.addEventListener("input", function (e) { if (e.target.id === "mmroll") mCheck(); });
-    b.addEventListener("change", function (e) {
-      if (e.target.id !== "mmfile" || !e.target.files[0]) return;
-      var pn = $("mmpn"); pn.textContent = "ছবি প্রস্তুত হচ্ছে…";
-      shrink(e.target.files[0]).then(function (r) { mPic = r; pn.textContent = "অন্য ছবি বাছুন"; $("mmprev").innerHTML = '<img src="' + r.url + '" alt="">'; mCheck(); })
-        .catch(function (er) { mPic = null; pn.textContent = "গ্যালারি থেকে ছবি বাছুন"; $("mmprev").innerHTML = ""; mCheck(); toast(er.message); });
-    });
-    sv.addEventListener("click", function () {
-      if (!mWho || !mPic) return;
-      var who = mWho; sv.disabled = true; sv.classList.add("ld");
-      fetch((typeof CR_API === "string" ? CR_API : "") + "/api/mem/submit", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ g: who.g, roll: String(who.roll).trim(), title: $("mmtit").value.trim(), msg: $("mmmsg").value.trim(), mime: "image/jpeg", data: mPic.data }) })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || ""); }); })
-        .then(function () { sv.classList.remove("ld"); mUp = false; mPic = null; mRender(); okPop(who); })
-        .catch(function (er) { sv.classList.remove("ld"); mCheck(); toast(er.message && !/fetch|JSON|Unexpected/i.test(er.message) ? er.message : "পাঠানো যায়নি, আবার চেষ্টা করুন"); });
-    });
+  var blobB64 = function (bl) { return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(",")[1] || ""); }; fr.onerror = rej; fr.readAsDataURL(bl); }); };
+  var up = { blob: null, busy: false };
+  function mForm() {
+    mView = "form"; up.blob = null;
+    var sv = ls.get("cr_mem_u", null) || {}, dg = ""; try { dg = localStorage.getItem("cr_defgrp") || ""; } catch (e) {}
+    var g0 = GRPS.indexOf(sv.g) >= 0 ? sv.g : GRPS.indexOf(dg) >= 0 ? dg : "A1";
+    $("mmmb").innerHTML = '<button type="button" class="gpb mmback" data-back>← গ্যালারিতে ফিরুন</button>' +
+      '<p class="nzmeta">ক্লাসের ভালো মুহূর্তের ছবি পাঠান। অ্যাডমিন দেখে অনুমোদন দিলে সবার জন্য গ্যালারিতে দেখা যাবে।</p>' +
+      '<label class="mmpick"><input type="file" id="mmf" accept="image/*" hidden><span id="mmpl">' + ico("cam") + ' ছবি বাছুন</span></label><div class="mmprev" id="mmprev" hidden></div>' +
+      '<div class="mmfld"><select id="mmg" aria-label="গ্রুপ">' + GRPS.map(function (g) { return '<option' + (g === g0 ? " selected" : "") + '>' + g + '</option>'; }).join("") + '</select><input id="mmr" type="text" inputmode="numeric" maxlength="12" placeholder="আপনার রোল নম্বর" value="' + esc(sv.r || "") + '"></div>' +
+      '<input class="mmin" id="mmt" type="text" maxlength="80" placeholder="টাইটেল (ঐচ্ছিক)"><textarea class="mmin" id="mmx" maxlength="300" rows="2" placeholder="ক্যাপশন (ঐচ্ছিক)"></textarea>' +
+      '<button type="button" class="gpb p mmsend" id="mmsend" disabled>পাঠান</button><div class="mmst" id="mmst" role="status"></div>';
+  }
+  function mSt(msg, bad) { var e = $("mmst"); if (e) { e.textContent = msg || ""; e.className = "mmst" + (bad ? " bad" : msg ? " ok" : ""); } }
+  async function mSend() {
+    if (up.busy || !up.blob) return;
+    var roll = ($("mmr").value || "").replace(/[০-৯]/g, function (c) { return BN.indexOf(c); }).trim();
+    if (!roll) return mSt("আপনার রোল নম্বর দিন", 1);
+    up.busy = true; $("mmsend").disabled = true; mSt("পাঠানো হচ্ছে…");
+    try {
+      var data = await blobB64(up.blob);
+      var r = await fetch((typeof CR_API === "string" ? CR_API : "") + "/api/mem/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: $("mmg").value, roll: roll, title: $("mmt").value.trim(), msg: $("mmx").value.trim(), mime: "image/jpeg", data: data }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.ok) throw new Error(j.error || "");
+      ls.set("cr_mem_u", { g: $("mmg").value, r: roll });
+      mForm(); mSt("ধন্যবাদ! ছবি পাঠানো হয়েছে। অ্যাডমিন অনুমোদন দিলে গ্যালারিতে দেখা যাবে।");
+    } catch (e) {
+      mSt(e && e.message && !/fetch|JSON|Unexpected|NetworkError|Failed/i.test(e.message) ? e.message : "পাঠানো যায়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন", 1);
+      var s = $("mmsend"); if (s) s.disabled = !up.blob;
+    }
+    up.busy = false;
   }
   function lbShow(i) {
     if (!mList.length) return;
     lbI = (i + mList.length) % mList.length;
     var x = mList[lbI];
-    lb.querySelector(".mximg").innerHTML = '<img src="' + esc(fileUrl(x.f)) + '" data-f="' + esc(x.f) + '" data-lb="1" alt="' + esc(x.t || "") + '">';
+    lb.querySelector(".mximg").innerHTML = '<img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{textContent:\'ছবি লোড হয়নি\'}))">';
     lb.querySelector(".mxc").textContent = bn(lbI + 1) + " / " + bn(mList.length);
-    lb.querySelector(".mxi").innerHTML = (x.t ? "<b>" + esc(x.t) + "</b>" : "") + (x.d ? "<small>" + esc(dLabel(x.d)) + "</small>" : "") + (x.r ? "<small>📷 রোল " + bn(esc(x.r)) + (x.gp ? " · " + esc(x.gp) : "") + "</small>" : "") + (x.x ? "<p>" + esc(x.x) + "</p>" : "");
+    lb.querySelector(".mxi").innerHTML = (x.t ? "<b>" + esc(x.t) + "</b>" : "") + (x.d ? "<small>" + esc(dLabel(x.d)) + "</small>" : "") + (x.x ? "<p>" + esc(x.x) + "</p>" : "");
     var dl = lb.querySelector(".mxdl"); dl.href = fileUrl(x.f, 1); dl.setAttribute("download", x.n || "memory.jpg");
     [lbI + 1, lbI - 1].forEach(function (k) { var y = mList[(k + mList.length) % mList.length]; if (y) { var im = new Image(); im.src = fileUrl(y.f); } });
   }
@@ -496,9 +462,6 @@
   function lbClose() { lb.classList.remove("show"); lb.querySelector(".mximg").innerHTML = ""; }
   function initMem() {
     mModal = makeModal("mmm", "ক্লাসের স্মৃতি", "mms", "mmov");
-    var fo = mModal.querySelector(".foot"), sb = document.createElement("button");
-    sb.type = "button"; sb.id = "mmsv"; sb.className = "sv"; sb.style.display = "none"; sb.disabled = true; sb.innerHTML = ico("share") + "পাঠান";
-    fo.insertBefore(sb, fo.firstChild);
     lb = document.createElement("div"); lb.className = "mxv"; lb.id = "mml";
     lb.innerHTML = '<div class="mxtop"><span class="mxc"></span><a class="mxdl" href="#" target="_blank" rel="noopener" aria-label="ডাউনলোড">' + ico("dl") + '</a><button type="button" class="mxx" aria-label="বন্ধ করুন">' + ico("x") + '</button></div>' +
       '<button type="button" class="mxn p" aria-label="আগের ছবি">' + ico("chl") + '</button><div class="mximg"></div><button type="button" class="mxn n" aria-label="পরের ছবি">' + ico("chr") + '</button><div class="mxi"></div>';
@@ -514,13 +477,24 @@
       var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) lbShow(lbI + (dx < 0 ? 1 : -1));
     }, { passive: true });
-    upBind();
+    mModal.addEventListener("change", async function (e) {
+      if (e.target.id !== "mmf" || !e.target.files || !e.target.files[0]) return;
+      mSt("ছবি ছোট করা হচ্ছে…"); $("mmsend").disabled = true;
+      try {
+        up.blob = await compress(e.target.files[0]);
+        var pv = $("mmprev"); pv.hidden = false; pv.innerHTML = '<img alt="" src="' + URL.createObjectURL(up.blob) + '">';
+        $("mmpl").innerHTML = ico("cam") + " অন্য ছবি বাছুন"; mSt("", 0); $("mmsend").disabled = false;
+      } catch (er) { up.blob = null; mSt(er.message, 1); }
+    });
     mModal.addEventListener("click", function (e) {
+      if (e.target.closest("[data-up]")) return mForm();
+      if (e.target.closest("[data-back]")) return mRender();
+      if (e.target.closest("#mmsend")) return mSend();
       var t = e.target.closest(".mmt");
       if (t && !t.classList.contains("bad")) return lbOpen(+t.dataset.i);
       if (e.target.closest("[data-more]")) { mShown += PAGE; var sc = $("mmmb").scrollTop; mRender(); $("mmmb").scrollTop = sc; }
     });
-    var o = $("mmo"); if (o) o.onclick = function () { mShown = PAGE; mUp = false; mRender(); openM(mModal); };
+    var o = $("mmo"); if (o) o.onclick = function () { mShown = PAGE; mRender(); openM(mModal); };
     mTile(); setInterval(mTile, 20000);
   }
 

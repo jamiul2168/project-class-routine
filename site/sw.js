@@ -1,6 +1,6 @@
 /* Class Routine service worker. Offline support.
    Deploy korle VERSION number baran (cr-v63, cr-v62 ...) jate purono cache muche jay. */
-const VERSION = "cr-v91";
+const VERSION = "cr-v89";
 const SHELL = VERSION + "-shell";   // app files
 const RUNTIME = VERSION + "-rt";    // api data, files, images, fonts
 
@@ -129,17 +129,6 @@ async function cacheFirst(req, cacheName) {
   return put(cacheName, req, res);
 }
 
-/* api files (photos/pdfs): read with CORS so the real status is visible, and keep ONLY good (200) answers.
-   An <img> request is "opaque": its status is hidden, so a failed answer used to be saved and shown forever. */
-async function fileFirst(req) {
-  const cache = await caches.open(RUNTIME);
-  const hit = await cache.match(req.url);
-  if (hit) return hit;
-  const res = await fetch(req.url, { mode: "cors", credentials: "omit" });
-  if (res.ok && res.status === 200) { try { await cache.put(req.url, res.clone()); } catch (e) {} }
-  return res;
-}
-
 async function staleWhileRevalidate(req, cacheName) {
   const cache = await caches.open(cacheName);
   const hit = await cache.match(req);
@@ -161,8 +150,7 @@ self.addEventListener("fetch", e => {
     if (url.pathname === "/api/public") {
       e.respondWith(networkFirst(req, RUNTIME, 4000, true));
     } else if (url.pathname.indexOf("/api/file/") === 0) {
-      if (url.searchParams.has("cb")) return;             // photo retry: always live
-      e.respondWith(fileFirst(req).catch(() => Response.error()));
+      e.respondWith(cacheFirst(req, RUNTIME).catch(() => Response.error()));
     }
     return;
   }
