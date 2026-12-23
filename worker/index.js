@@ -363,16 +363,15 @@ async function ask(request, env, ctx) {
   // Backend er domain lock / block check jate kaj kore, tai visitor er header pathano hocche
   const headers = new Headers(request.headers);
   ["cookie", "content-length", "content-type"].forEach(k => headers.delete(k));
-  const res = await env.API.fetch("https://api.class-routine.jhbd.dev.cv/api/public", { headers });
-  // routine data na paoa gele-o onno proshner uttor jabe
-  const content = res.ok ? await res.json() : null;
+  // duita request eksathe, jate AI-ke taratari daka jay
+  const api = path => env.API.fetch("https://api.class-routine.jhbd.dev.cv" + path, { headers });
+  const [content, phones] = await Promise.all([
+    // routine data na paoa gele-o onno proshner uttor jabe
+    api("/api/public").then(r => (r.ok ? r.json() : null)),
+    api("/api/phones").then(r => (r.ok ? r.json() : {})).catch(e => { console.error(e); return {}; }),
+  ]);
   const logged = addLog(env, content, body, q);
   if (ctx) ctx.waitUntil(logged); else await logged;
-  let phones = {};
-  try {
-    const p = await env.API.fetch("https://api.class-routine.jhbd.dev.cv/api/phones", { headers });
-    if (p.ok) phones = await p.json();
-  } catch (e) { console.error(e); }
   const data = content ? context(content, [...(Array.isArray(body.h) ? body.h : []).slice(-4).filter(x => x?.me).map(x => cut(x.t, 1000)), q].join(" "), phones) : "Class data is not available right now.";
   // ager koyek ta kotha, jate follow-up proshno bujhte pare
   const history = (Array.isArray(body.h) ? body.h : []).slice(-4)
