@@ -949,6 +949,7 @@ function showNt(i){const n=NT[i],k=kind(n),b=$("ntbody");b.dataset.cur=i;
 function openNt(){showList();$("ntov").classList.add("show");document.body.classList.add("lock")}
 $("ntbody").onclick=e=>{const x=e.target.closest(".ni");if(x)showNt(+x.dataset.i)};
 let closeNt=()=>{$("ntov").classList.remove("show");document.body.classList.remove("lock")};
+window.__openNt=i=>{openNt();showNt(i)};
 /* ক্লাস কার্ডের নোটিশ ব্যানারে চাপ দিলে পুরো নোটিশ খুলবে */
 /* হোমের সাবজেক্ট নোটিশ কার্ডে চাপ দিলে: ওই সাবজেক্টের যে দিনের ক্লাস আছে সেই দিনের ক্লাস রুটিন খোলে (নোটিশের তারিখসীমার ভেতরে, আজ/আগামী ক্লাস থেকে খোঁজে); রুটিনের লাল কার্ডে শুধু নোটিশের লেখা দেখায়, আর কিছু খোলে না। ক্লাসের দিন না পেলে ডিফল্ট দিনের রুটিন খোলে */
 const nsDay=i=>{try{const n=NT[i];if(!n||!n.code)return null;const c=String(n.code).trim();
@@ -1122,7 +1123,7 @@ __d(build)}
  $("hwb").addEventListener("click",e=>{const d=e.target.closest(".hwd");if(d){e.preventDefault();e.stopPropagation();dlHw(+d.dataset.i,d);return}const x=e.target.closest(".hwi");if(x)showHw(+x.dataset.i)});
  $("hwb").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("hwi")){e.preventDefault();showHw(+e.target.dataset.i)}});
  const openHw=()=>{drawHw();$("hwov").classList.add("show");document.body.classList.add("lock")},closeHw=()=>{$("hwov").classList.remove("show");document.body.classList.remove("lock")};
- $("hwo").onclick=openHw;$("hwx").onclick=closeHw;$("hwcl").onclick=closeHw;$("hwov").onclick=e=>{if(e.target.id==="hwov")closeHw()};
+ window.__openHw=i=>{openHw();showHw(i)};$("hwo").onclick=openHw;$("hwx").onclick=closeHw;$("hwcl").onclick=closeHw;$("hwov").onclick=e=>{if(e.target.id==="hwov")closeHw()};
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("hwov").classList.contains("show"))closeHw()});
  document.querySelectorAll(".g").forEach(b=>b.addEventListener("click",()=>{cnt();if($("hwov").classList.contains("show"))drawHw()}));
  cnt();(window.__crBlk=window.__crBlk||[]).push(()=>{cnt();if($("hwov").classList.contains("show")&&!$("hwb").dataset.cur)drawHw()})}

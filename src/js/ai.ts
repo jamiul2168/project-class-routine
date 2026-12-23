@@ -51,7 +51,7 @@
     '<div id="ail" aria-live="polite"></div>' +
     '<div id="ais"><button type="button">What are tomorrow’s classes?</button><button type="button">When is my next exam?</button><button type="button">Any new notices?</button><button type="button">Solve: 2x² − 5x + 3 = 0</button></div>' +
     '<form id="aif"><textarea id="aiq" rows="1" maxlength="1000" placeholder="Type your message…"></textarea><button aria-label="Send">' + svg("M12 19V5M6 11l6-6 6 6") + "</button></form>" +
-    '<div id="aid">AI can make mistakes. The admin can see your questions.</div>';
+    '<div id="aid">AI can make mistakes. The admin can see your questions. Outside questions may be searched on the web.</div>';
   document.body.append(b, p);
 
   var $ = function (i) { return document.getElementById(i); }, busy = false, hist = [], chat = 0;
@@ -77,7 +77,12 @@
       if (i % 2) return "<pre>" + s.replace(/^\w*\n/, "") + "</pre>";
       return s.replace(/^#{1,4} +(.*)$/gm, "<b>$1</b>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/^\s*[-*] +/gm, "• ");
     }).join("");
-    return html;
+    // notice/homework er link ke chapar button banano (code block er vitore noy)
+    return html.split(/(<pre>[\s\S]*?<\/pre>)/).map(function (s, i) {
+      return i % 2 ? s : s.replace(/\[([^\]\n]*)\]\((\/#(?:notice|hw)=[\w.%~-]+)\)|\/#(?:notice|hw)=[\w.%~-]*[\w%~-]/g, function (m, label, url) {
+        return '<a href="' + (url || m).slice(1) + '">🔗 ' + (label || "খুলে দেখুন") + "</a>";
+      });
+    }).join("");
   }
   function add(html, mine) {
     var r = document.createElement("div"); r.className = mine ? "r me" : "r";
@@ -113,6 +118,18 @@
       x.onclick = function () { navigator.clipboard.writeText(n).then(function () { x.textContent = "Copied"; }, function () {}); };
       m.appendChild(row);
     });
+  }
+  // net theke ana uttorer sutro
+  function links(m, list) {
+    if (!list.length) return;
+    var row = document.createElement("div"); row.className = "ph";
+    var h = document.createElement("b"); h.textContent = "🌐 নেট থেকে — সূত্র:"; row.appendChild(h);
+    list.forEach(function (s) {
+      if (!/^https?:\/\//i.test(s.u)) return;
+      var a = document.createElement("a"); a.href = s.u; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = String(s.t || s.u).slice(0, 40); row.appendChild(a);
+    });
+    m.appendChild(row); log.scrollTop = log.scrollHeight;
   }
   // full screen bhoy dekhano alert (shudhu dekhanor jonno, phone er kichu hoy na)
   function scare() {
@@ -153,7 +170,18 @@
     unpick(); log.querySelectorAll(".rt").forEach(function (x) { x.remove(); }); var h0 = hist.length; var id = chat; busy = true; send.disabled = true; q.value = ""; grow(); $("ais").hidden = true;
     if (!again) add(fmt(text), true);
     var w = add('<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span>');
-    var got = "", cut = false, done = false;
+    var got = "", cut = false, done = false, src = [];
+    // opekkha: ki hocche janano, thamano button, 40s por nije theme jabe
+    var ctl = new AbortController(), idle = 0;
+    function alive() { clearTimeout(idle); idle = setTimeout(function () { ctl.abort(); }, 40000); }
+    function status(t) {
+      if (got || id !== chat || !busy) return;
+      w.innerHTML = '<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span> <small></small> <button type="button" class="cp">✕ থামান</button>';
+      w.querySelector("small").textContent = t;
+      w.querySelector("button").onclick = function () { ctl.abort(); };
+    }
+    var s1 = setTimeout(function () { status("তথ্য খুঁজছি…"); }, 1500), s2 = setTimeout(function () { status("আর একটু, উত্তর সাজাচ্ছি…"); }, 6000);
+    alive();
     // [[GROUPS]] marker ta user ke dekhano hobe na (adha asha obosthay-o)
     function clean(s) { return s.replace(/\s*\[(\[(G(R(O(U(P(S(\]\]?)?)?)?)?)?)?)?)?$/, "").trim(); }
     // typing effect: lekha ekbare ashle-o ektu ektu kore dekhabe
@@ -188,11 +216,13 @@
       if (c.finish_reason) { done = true; cut = c.finish_reason === "length"; }
     }
     function read(r) {
+      try { src = JSON.parse(decodeURIComponent(r.headers.get("X-Sources") || "%5B%5D")); } catch (e) {}
       if (String(r.headers.get("Content-Type")).indexOf("event-stream") < 0)
         return r.json().then(function (j) { got = j.a || ""; done = !!j.a; if (!got) w.innerHTML = fmt(j.error || "Something went wrong."); else paint(); });
       var reader = r.body.getReader(), dec = new TextDecoder(), buf = "";
       return reader.read().then(function step(x) {
         if (id !== chat) return reader.cancel();
+        alive();
         buf += x.done ? dec.decode() + "\n" : dec.decode(x.value, { stream: true });
         var parts = buf.split("\n"); buf = parts.pop();
         var had = got.length;
@@ -202,14 +232,15 @@
         if (!got) w.textContent = "উত্তর পাওয়া যায়নি।";
       });
     }
-    fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, h: hist.slice(-4), s: 1, who: who(), d: dev() }) })
+    fetch("/api/ask", { signal: ctl.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, h: hist.slice(-4), s: 1, who: who(), d: dev() }) })
       .then(read)
       .catch(function () {
         if (id !== chat) return;
         if (got) { got += "\n\n(সংযোগ কেটে গেছে, উত্তরটা অসম্পূর্ণ।)"; paint(); done = false; }
-        else w.textContent = "Please check your internet connection and try again.";
+        else w.textContent = ctl.signal.aborted ? "থেমে গেছে। আবার চেষ্টা করুন।" : "Please check your internet connection and try again.";
       })
       .then(function () {
+        clearTimeout(idle); clearTimeout(s1); clearTimeout(s2);
         if (id !== chat) return;
         setTimeout(quota, 1200);
         if (!got) { busy = false; send.disabled = false; retry(actions(w), w, text, h0); return; }
@@ -225,12 +256,20 @@
         if (got.indexOf("[[ALERT]]") >= 0) { w.classList.add("alert"); scare(); }
         var box = actions(w); box.appendChild(c); retry(box, w, text, h0);
         phones(w, full);
+        links(w, src);
         };
         paint();
       });
   }
   b.onclick = function () { $("ags").textContent = "● Online"; quota(); p.hidden = false; b.hidden = true; b.style.display = "none"; };
   $("aix").onclick = function () { p.hidden = true; b.hidden = false; b.style.display = ""; };
+  // link e chap dile chat bondho hoye oi lekha khulbe
+  log.addEventListener("click", function (e) {
+    var a = e.target.closest('a[href^="#"]'); if (!a) return;
+    e.preventDefault(); $("aix").click();
+    if (location.hash === a.getAttribute("href")) history.replaceState(null, "", location.pathname);
+    location.hash = a.getAttribute("href");
+  });
   $("ain").onclick = reset;
   $("aif").onsubmit = function (e) { e.preventDefault(); ask(q.value); };
   $("ais").onclick = function (e) { var x = e.target.closest("button"); if (x) ask(x.textContent); };
