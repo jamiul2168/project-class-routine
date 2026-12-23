@@ -51,7 +51,7 @@
     '<div id="ail" aria-live="polite"></div>' +
     '<div id="ais"><button type="button">What are tomorrow’s classes?</button><button type="button">When is my next exam?</button><button type="button">Any new notices?</button><button type="button">Solve: 2x² − 5x + 3 = 0</button></div>' +
     '<form id="aif"><textarea id="aiq" rows="1" maxlength="1000" placeholder="Type your message…"></textarea><button aria-label="Send">' + svg("M12 19V5M6 11l6-6 6 6") + "</button></form>" +
-    '<div id="aid">AI can make mistakes. The admin can see your questions. Outside questions may be searched on the web.</div>';
+    '<div id="aid">AI can make mistakes. The admin can see your questions.</div>';
   document.body.append(b, p);
 
   var $ = function (i) { return document.getElementById(i); }, busy = false, hist = [], chat = 0;
@@ -119,18 +119,6 @@
       m.appendChild(row);
     });
   }
-  // net theke ana uttorer sutro
-  function links(m, list) {
-    if (!list.length) return;
-    var row = document.createElement("div"); row.className = "ph";
-    var h = document.createElement("b"); h.textContent = "🌐 নেট থেকে — সূত্র:"; row.appendChild(h);
-    list.forEach(function (s) {
-      if (!/^https?:\/\//i.test(s.u)) return;
-      var a = document.createElement("a"); a.href = s.u; a.target = "_blank"; a.rel = "noopener noreferrer";
-      a.textContent = String(s.t || s.u).slice(0, 40); row.appendChild(a);
-    });
-    m.appendChild(row); log.scrollTop = log.scrollHeight;
-  }
   // full screen bhoy dekhano alert (shudhu dekhanor jonno, phone er kichu hoy na)
   function scare() {
     if (document.getElementById("aiscare")) return;
@@ -170,7 +158,7 @@
     unpick(); log.querySelectorAll(".rt").forEach(function (x) { x.remove(); }); var h0 = hist.length; var id = chat; busy = true; send.disabled = true; q.value = ""; grow(); $("ais").hidden = true;
     if (!again) add(fmt(text), true);
     var w = add('<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span>');
-    var got = "", cut = false, done = false, src = [];
+    var got = "", cut = false, done = false;
     // opekkha: ki hocche janano, thamano button, 40s por nije theme jabe
     var ctl = new AbortController(), idle = 0;
     function alive() { clearTimeout(idle); idle = setTimeout(function () { ctl.abort(); }, 40000); }
@@ -216,7 +204,6 @@
       if (c.finish_reason) { done = true; cut = c.finish_reason === "length"; }
     }
     function read(r) {
-      try { src = JSON.parse(decodeURIComponent(r.headers.get("X-Sources") || "%5B%5D")); } catch (e) {}
       if (String(r.headers.get("Content-Type")).indexOf("event-stream") < 0)
         return r.json().then(function (j) { got = j.a || ""; done = !!j.a; if (!got) w.innerHTML = fmt(j.error || "Something went wrong."); else paint(); });
       var reader = r.body.getReader(), dec = new TextDecoder(), buf = "";
@@ -256,7 +243,6 @@
         if (got.indexOf("[[ALERT]]") >= 0) { w.classList.add("alert"); scare(); }
         var box = actions(w); box.appendChild(c); retry(box, w, text, h0);
         phones(w, full);
-        links(w, src);
         };
         paint();
       });
