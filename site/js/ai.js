@@ -118,17 +118,17 @@
       tm = 0; if (id !== chat) return;
       var left = got.length - shown;
       if (left > 0) {
-        shown += document.hidden ? left : Math.min(left, Math.max(2, Math.ceil(left / 30)));
+        shown += document.hidden ? left : Math.min(left, Math.max(4, Math.ceil(left / 5)));
         // emoji jeno majhkhane na bhange
         if (/[\uD800-\uDBFF]/.test(got.charAt(shown - 1))) shown++;
         var near = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
         w.innerHTML = fmt(clean(got.slice(0, shown)));
         if (near) log.scrollTop = log.scrollHeight;
       }
-      if (shown < got.length) tm = setTimeout(tick, 30);
+      if (shown < got.length) tm = setTimeout(tick, 16);
       else if (after) { var f = after; after = null; f(); }
     }
-    function paint() { if (!tm) tm = setTimeout(tick, 30); }
+    function paint() { if (!tm) tm = setTimeout(tick, 0); }
     // stream er ek ekta line: "data: {...}"
     function line(s) {
       if (s.indexOf("data:") !== 0) return;

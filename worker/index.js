@@ -146,10 +146,12 @@ export class AskCounter {
     if (new URL(request.url).pathname === "/key") {
       if (request.method === "POST") {
         const b = await request.json();
-        if (typeof b.key === "string") await this.store.put("gkey", b.key);
+        if (Array.isArray(b.keys)) { await this.store.put("gkeys", b.keys); await this.store.delete("gkey"); }
         for (const n of ["cfOff", "gmOff"]) if (typeof b[n] === "boolean") await this.store.put(n, b[n]);
       }
-      return Response.json({ key: (await this.store.get("gkey")) || "", cfOff: !!(await this.store.get("cfOff")), gmOff: !!(await this.store.get("gmOff")) });
+      // ager ekta key thakle seta-o list e ashbe
+      const old = await this.store.get("gkey");
+      return Response.json({ keys: (await this.store.get("gkeys")) || (old ? [old] : []), cfOff: !!(await this.store.get("cfOff")), gmOff: !!(await this.store.get("gmOff")) });
     }
     // proshner log: shesh 300 ta
     if (new URL(request.url).pathname === "/log") {
@@ -260,10 +262,11 @@ async function countGemini(env, u, input, output) {
   } catch (e) { console.error(e); }
 }
 // panel-er key age, na thakle secret
+const secretKeys = env => String(env.GEMINI_API_KEY || "").split(",").map(k => k.trim()).filter(Boolean);
 async function aiConfig(env) {
   let v = {};
   try { if (env.COUNTER) v = await keyStore(env); } catch (e) { console.error(e); }
-  return { cfOn: !v.cfOff, gmOn: !v.gmOff, key: v.key || env.GEMINI_API_KEY || "" };
+  return { cfOn: !v.cfOff, gmOn: !v.gmOff, keys: v.keys?.length ? v.keys : secretKeys(env) };
 }
 
 // backend-er super-only endpoint diye token jachai
@@ -283,17 +286,28 @@ async function aiKey(request, env) {
     const change = {};
     if (typeof body?.cf === "boolean") change.cfOff = !body.cf;
     if (typeof body?.gemini === "boolean") change.gmOff = !body.gemini;
-    if (typeof body?.key === "string") change.key = body.key.trim();
-    const key = change.key;
-    if (key) {
-      if (!/^[\w.-]{20,200}$/.test(key)) return json({ error: "This does not look like an API key." }, 400);
-      const test = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/models", { headers: { Authorization: `Bearer ${key}` } });
-      if (!test.ok) return json({ error: `Google rejected this key (${test.status}).` }, 400);
+    const add = typeof body?.addKey === "string" ? body.addKey.trim() : "";
+    const del = Number.isInteger(body?.delKey) ? body.delKey : -1;
+    if (add || del >= 0) {
+      const keys = (await keyStore(env)).keys;
+      if (add) {
+        if (!/^[\w.-]{20,200}$/.test(add)) return json({ error: "This does not look like an API key." }, 400);
+        if (keys.includes(add)) return json({ error: "This key is already added." }, 400);
+        if (keys.length >= 10) return json({ error: "You can add up to 10 keys." }, 400);
+        const test = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/models", { headers: { Authorization: `Bearer ${add}` } });
+        if (!test.ok) return json({ error: `Google rejected this key (${test.status}).` }, 400);
+        keys.push(add);
+      } else {
+        // list bodle gele vul key jeno muche na jay
+        if (!keys[del] || keys[del].slice(-4) !== body.hint) return json({ error: "The list changed. Try again." }, 409);
+        keys.splice(del, 1);
+      }
+      change.keys = keys;
     }
     await keyStore(env, { method: "POST", body: JSON.stringify(change) });
   }
   const v = await keyStore(env);
-  return json({ saved: !!v.key, hint: v.key.slice(-4), secret: !!env.GEMINI_API_KEY, cf: !v.cfOff, gemini: !v.gmOff, use: { cf: await usage(env), gm: await gemCounter(env) } });
+  return json({ keys: v.keys.map(k => k.slice(-4)), secret: secretKeys(env).length, cf: !v.cfOff, gemini: !v.gmOff, use: { cf: await usage(env), gm: await gemCounter(env) } });
 }
 
 // GET /api/ailog: shudhu main admin. Backend er super-only endpoint diye token jachai.
@@ -308,29 +322,52 @@ async function aiLog(request, env) {
 // lomba purono uttorer shuru ar shesh rakha ("bakita dao" jate kaj kore)
 const brief = t => (t.length <= 1200 ? t : t.slice(0, 300) + "\n...\n" + t.slice(-900));
 
-// Backup: Cloudflare-er limit shesh ba error hole Gemini (secret: GEMINI_API_KEY)
+// Gemini: kothin proshner jonno, ar Cloudflare fail korle backup
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 // free tier-er data Google use korte pare, tai phone number pathano hoy na
 const PHONE = /(?:\+?(?:88|৮৮))?[0০][1১](?:[-\s]?[\d০-৯]){9}/g;
-async function gemini(env, ctx, key, messages, stream, math) {
+// kon proshno kothin (Gemini), kon ta sadharon (Cloudflare)
+const HARD = /\b(code|coding|program|algorithm|explain|prove|derive|essay|analy[sz]e|compare|difference between)\b|কোড|প্রোগ্রাম|অ্যালগরিদম|ব্যাখ্যা|বুঝিয়ে|বিশ্লেষণ|রচনা|পার্থক্য/i;
+const CLASSQ = /\b(class(es)?|routine|exam|notice|homework|holiday|teacher|room)\b|ক্লাস|রুটিন|পরীক্ষা|নোটিশ|বাড়ির কাজ|ছুটি|শিক্ষক|স্যার/i;
+const SOLVE = /solve|integra|deriv|সমাধান|প্রমাণ|√|∫/i;
+function isHard(q, history) {
+  // "bakita dao" holey ager proshno ta dekha
+  if (q.length < 40 && /বাকি|আবার|continue|the rest/i.test(q)) q = [...history].reverse().find(x => x.role === "user")?.content || q;
+  // coding, bekkha, bishleshon, rochona, lomba proshno ar ongko: sobsomoy Gemini
+  if (q.length > 300 || HARD.test(q) || SOLVE.test(q)) return true;
+  // "math class kokhon?" er moto proshno ongko noy
+  return !CLASSQ.test(q) && MATH.test(q);
+}
+async function gemini(env, ctx, keys, messages, stream, hard) {
   // Gemini-te token bachate: shudhu shesh 1 jora history, non-math-e choto uttor
   const last = messages.length - 1;
   messages = [messages[0], ...messages.slice(1, last).slice(-2), messages[last]];
-  if (!math) messages[0] = { role: "system", content: messages[0].content.replace("\n\nDATA:\n", "\nKeep the answer short: only what was asked, with no introduction or repetition.\n\nDATA:\n") };
+  if (!hard) messages[0] = { role: "system", content: messages[0].content.replace("\n\nDATA:\n", "\nKeep the answer short: only what was asked, with no introduction or repetition.\n\nDATA:\n") };
   const input = messages.map(m => m.content).join("");
   const later = p => (ctx ? ctx.waitUntil(p) : p);
-  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: env.GEMINI_MODEL || GEMINI_MODEL,
-      messages: messages.map(m => ({ ...m, content: m.content.replace(PHONE, "(see the site)") })),
-      stream,
-      ...(stream ? { stream_options: { include_usage: true } } : {}),
-      max_tokens: math ? 3000 : 1000,
-    }),
+  const payload = JSON.stringify({
+    model: env.GEMINI_MODEL || GEMINI_MODEL,
+    messages: messages.map(m => ({ ...m, content: m.content.replace(PHONE, "(see the site)") })),
+    stream,
+    ...(stream ? { stream_options: { include_usage: true } } : {}),
+    max_tokens: hard ? 4000 : 1000,
   });
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${cut(await res.text())}`);
+  // ek ek bar ek ek key theke shuru; limit shesh ba error hole porer key
+  const first = Math.floor(Math.random() * keys.length);
+  let res, fail;
+  for (let n = 0; n < keys.length; n++) {
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${keys[(first + n) % keys.length]}`, "Content-Type": "application/json" },
+        body: payload,
+      });
+      if (r.ok) { res = r; break; }
+      fail = new Error(`Gemini ${r.status}: ${cut(await r.text())}`);
+    } catch (e) { fail = e; }
+    console.error(fail);
+  }
+  if (!res) throw fail || new Error("Gemini: no key");
   if (stream) {
     const [send, keep] = res.body.tee();
     await later(countStream(env, keep, input, countGemini));
@@ -359,8 +396,8 @@ async function ask(request, env, ctx) {
   const [cfg, under] = await Promise.all([aiConfig(env), underDailyLimit(env)]);
   if (!cfg.cfOn && !cfg.gmOn) return json({ error: "AI এখন বন্ধ রাখা হয়েছে।" }, 503);
   const cf = cfg.cfOn && under;
-  const key = cfg.gmOn ? cfg.key : "";
-  if (!cf && !key) return json({ error: cfg.cfOn ? "আজকের AI প্রশ্নের সীমা শেষ। কাল আবার চেষ্টা করুন।" : "AI এখন কাজ করছে না, পরে চেষ্টা করুন।" }, cfg.cfOn ? 429 : 503);
+  const keys = cfg.gmOn ? cfg.keys : [];
+  if (!cf && !keys.length) return json({ error: cfg.cfOn ? "আজকের AI প্রশ্নের সীমা শেষ। কাল আবার চেষ্টা করুন।" : "AI এখন কাজ করছে না, পরে চেষ্টা করুন।" }, cfg.cfOn ? 429 : 503);
 
   // Backend er domain lock / block check jate kaj kore, tai visitor er header pathano hocche
   const headers = new Headers(request.headers);
@@ -389,8 +426,8 @@ For this class's routine, exams, notices, homework, holidays and teachers, use o
 Groups (sections) are A1, B1, A2, B2. The user has not selected one in the site. If the answer differs by group (classes, exams, homework, group notices) and neither the question nor the earlier chat says which group or all groups, do not answer yet: ask in one short sentence, in the user's language, which section they want or all of them, then write [[GROUPS]] on the last line. When they have named a group, answer only for it. When they say all, answer for every group with a short heading for each. A short reply such as "B1" or "সব গ্রুপ" answers your question, so answer their earlier question. Do not ask this for anything else.
 You have no live internet, so say so when a question needs current news or prices.
 Users are students, so keep answers safe for them.
-Reply in Bangla (or in the language of the question), clear and not longer than needed.
-For math: solve step by step, one step per line, finish with the final answer and check it. Never use LaTeX or $ signs; write with plain symbols like ×, ÷, √, ², ³, π, and fractions as (a)/(b).
+Reply in Bangla (or in the language of the question), clear and short: start with the answer itself, with no introduction or repetition.
+For math: solve in short steps, one step per line, without long explanations, check the result as you go and finish with the final answer. Never use LaTeX or $ signs; write with plain symbols like ×, ÷, √, ², ³, π, and fractions as (a)/(b).
 You may use **bold** and "- " lists, but no tables.
 List classes or exams one after another: the subject in **bold** on its own line, then one line with the time, teacher and room, then a blank line.
 Teacher, guide and matched student phone numbers in DATA may be given when asked. Never list many students' phone numbers; say they are in the Student List on the site.
@@ -402,16 +439,17 @@ ${data}`;
 
   const stream = body.s === 1;
   const messages = [{ role: "system", content: system }, ...history, { role: "user", content: q }];
-  try {
+  const hard = isHard(q, history);
+  const viaCloudflare = async () => {
     const prep = Date.now() - t0; // model daka porjonto koto ms laglo
-    if (!cf) return await gemini(env, ctx, key, messages, stream, math);
     const out = await env.AI.run(MODEL, {
       stream,
       ...(stream ? { stream_options: { include_usage: true } } : {}),
       messages,
-      max_tokens: math ? 4000 : 1500,
+      max_tokens: hard ? 4000 : 1500,
       temperature: 0.2,
-      chat_template_kwargs: { enable_thinking: math },
+      // thinking bondho: uttor onek taratari shuru hoy
+      chat_template_kwargs: { enable_thinking: false },
     });
     const input = system + q + history.map(x => x.content).join("");
     const later = p => (ctx ? ctx.waitUntil(p) : p);
@@ -424,14 +462,15 @@ ${data}`;
     const a = out?.choices?.[0]?.message?.content || out?.response;
     const long = out?.choices?.[0]?.finish_reason === "length";
     return a ? json({ a: a.replace("[[GROUPS]]", "").trim() + (long ? "\n\n(উত্তরটা বড় হওয়ায় শেষ হয়নি। \"বাকিটা দাও\" লিখুন।)" : "") }) : json({ error: "উত্তর পাওয়া যায়নি।" }, 502);
-  } catch (e) {
-    console.error(e);
-    // Cloudflare fail korle Gemini diye abar cheshta
-    if (cf && key) {
-      try { return await gemini(env, ctx, key, messages, stream, math); } catch (g) { console.error(g); }
-    }
-    return json({ error: "AI এখন কাজ করছে না, পরে চেষ্টা করুন।" }, 503);
+  };
+  const viaGemini = () => gemini(env, ctx, keys, messages, stream, hard);
+  // kothin: age Gemini; sadharon: age Cloudflare. Ekta fail korle onno ta
+  const order = [cf && viaCloudflare, keys.length && viaGemini].filter(Boolean);
+  if (hard) order.reverse();
+  for (const run of order) {
+    try { return await run(); } catch (e) { console.error(e); }
   }
+  return json({ error: "AI এখন কাজ করছে না, পরে চেষ্টা করুন।" }, 503);
 }
 
 export default {
