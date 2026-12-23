@@ -56,3 +56,7 @@ index.html ekhon 3 file: `site/index.html`, `site/css/style.css`, `site/js/boot.
 - Removed unused files: `site/tile.png`, `site/IdSerif_700.woff2`, `WORKER_UPDATE.txt` (the exam changes are already in the Worker), `worker-with-phones.js`.
 - `worker.js` is the one full Worker file (includes /api/rolls, /api/rolllog, /api/phones, /api/phones/all, /api/phones/del). Paste it into the Cloudflare Worker.
 - Admin > Student list: admin can remove a number a student added (Remove button; needs `/api/phones/del`). The contact box on the site accepts digits only.
+
+## Build (TypeScript + minify)
+- Edit korben `src/js/*.ts` ar `src/html/*.html`. `site/js/` ar `site/*.html` build theke toiri, hate edit korben na.
+- Deploy er age: `npm install` (ekbar), tarpor `npm run build`, ar `site/sw.js` er VERSION baran.
