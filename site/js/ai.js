@@ -32,6 +32,7 @@
     "#aip button:hover:not(:disabled),#aib:hover{border-color:#a5a8f0;box-shadow:0 6px 16px rgba(79,70,229,.16)}#aip button:active:not(:disabled),#aib:active{transform:scale(.95)}",
     "#aid{padding:2px 12px 9px;font-size:10.5px;color:#94a3b8;text-align:center;background:#fff}",
     '#aip,#ail,#ais,#aif,#aid{background:#fff}#aif{margin:0}#ail{gap:12px}#ail .r .av{display:none}',
+    "#ail .ph{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:9px;white-space:normal}#ail .ph b{width:100%}#ail .ph a,#ail .ph button{border-radius:10px;padding:7px 13px;font-size:12.5px;text-decoration:none;" + btn + "}",
     '#ail .m{border:1px solid #e9edf6;border-radius:12px;box-shadow:0 7px 18px rgba(15,23,42,.07)}#ail .me .m{border:1.5px solid #c7caf8;border-radius:12px 12px 3px 12px}',
     '#aiq,#ais button,#aif button,#aip header button,#aip header .av,#ail .pk button{border-radius:10px}',
   ].join("");
@@ -98,6 +99,18 @@
     fetch("/api/ailimit", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
       if (typeof j.used === "number") $("ags").textContent = "● Online · Tokens used " + short(j.used) + " · left ~" + short(j.left);
     }).catch(function () {});
+  }
+  // uttore mobile number thakle: call, WhatsApp, copy button
+  function phones(m, t) {
+    var en = t.replace(/[০-৯]/g, function (d) { return d.charCodeAt(0) - 2534; });
+    var list = (en.match(/(?:\+?88)?01(?:[- ]?\d){9}/g) || []).map(function (n) { return n.replace(/[- ]/g, "").replace(/^\+?88/, ""); });
+    list.filter(function (n, i) { return list.indexOf(n) === i; }).slice(0, 5).forEach(function (n) {
+      var row = document.createElement("div"); row.className = "ph";
+      row.innerHTML = "<b>" + n + '</b><a href="tel:' + n + '">Call</a><a href="https://wa.me/88' + n + '" target="_blank" rel="noopener noreferrer">WhatsApp</a><button type="button">Copy</button>';
+      var x = row.querySelector("button");
+      x.onclick = function () { navigator.clipboard.writeText(n).then(function () { x.textContent = "Copied"; }, function () {}); };
+      m.appendChild(row);
+    });
   }
   function reset() {
     chat++; hist = []; busy = false; send.disabled = false; log.innerHTML = ""; $("ais").hidden = false;
@@ -179,6 +192,7 @@
         var full = got, c = document.createElement("button"); c.type = "button"; c.className = "cp"; c.textContent = "Copy";
         c.onclick = function () { navigator.clipboard.writeText(full).then(function () { c.textContent = "Copied"; }, function () {}); };
         w.appendChild(c);
+        phones(w, full);
         };
         paint();
       });

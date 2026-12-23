@@ -583,13 +583,17 @@ const shareBlob=async(blob,fn,title)=>{
   toast("এই ডিভাইসে সরাসরি শেয়ার হয় না, ছবি ডাউনলোড হয়েছে")};
 const b64ToBlob=(b,t)=>{const r=atob(b),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new Blob([u],{type:t})};
 let TEACH;__d(()=>{TEACH=(window.__C&&window.__C.TEACH)||[]});
+// number er pashe: call, WhatsApp, copy
+const cpSvg='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>';
+const phAct=(p,nm,label)=>`<div class="tcact"><a class="call" href="tel:${telN(p)}" aria-label="${eh(nm)} কে কল করুন">${ico("phone")}<span>${eh(label||p)}</span></a><a class="call wa" href="https://wa.me/${waN(p)}" target="_blank" rel="noopener noreferrer" aria-label="${eh(nm)} কে WhatsApp করুন">${ico("wa")}</a><button type="button" class="call cp" data-cp="${eh(p)}" aria-label="${eh(nm)} এর নম্বর কপি করুন">${cpSvg}</button></div>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b)return;e.preventDefault();const n=b.dataset.cp,no=()=>toast("কপি করা যায়নি");navigator.clipboard?navigator.clipboard.writeText(n).then(()=>toast("নম্বর কপি হয়েছে: "+n),no):no()});
 function openTc(){
   $("tcs").textContent="গ্রুপ "+GROUP+" এর শিক্ষক";
   let L;
   const CI=TEACH.filter(x=>x.ci),cin=new Set(CI.map(x=>x.n));
   if(SHIFT==="2nd"){const seen={};L=[];Object.values(R).forEach(rows=>rows.forEach(r=>{const dc=r[0]==="25811"?"28511":r[0],nm=TN[r[1]]||r[1],k=nm+dc;if(seen[k]||cin.has(nm))return;seen[k]=1;L.push({n:nm,s:NM[dc]||dc,c:dc,p:(TEACH.find(y=>y.n===nm&&y.p)||{}).p})}))}
   else{const g=GROUP[0];L=TEACH.filter(x=>!x.ci&&(x.g==="AB"||x.g===g))}
-  const row=(x,ci)=>`<div class="tcr${ci?" ci":""}"><div class="tca" style="--c:${ci?"var(--accent)":COL[x.c]||"#6366f1"};--ct:${ci?"#fff":ink(COL[x.c]||"#6366f1")}${!ci&&COL2[x.c]?`;--c2:${COL2[x.c]}`:""}">${eh(x.n[0]||"")}</div><div class="tci"><b>${eh(x.n)}${x.t?" ("+eh(x.t)+")":""}${ci?'<span class="cib">CI</span>':""}</b><small>${ci?(x.s?eh(x.s)+" · "+bn(eh(x.c)):"সিআই"):eh(x.s)+" · "+bn(eh(x.c))}</small></div>${x.p?`<div class="tcact"><a class="call" href="tel:${telN(x.p)}" aria-label="${eh(x.n)} কে কল করুন">${ico("phone")}<span>${eh(x.p)}</span></a><a class="call wa" href="https://wa.me/${waN(x.p)}" target="_blank" rel="noopener noreferrer" aria-label="${eh(x.n)} কে WhatsApp এ মেসেজ করুন">${ico("wa")}</a></div>`:`<span class="nonum">নম্বর শিগগিরই</span>`}</div>`;
+  const row=(x,ci)=>`<div class="tcr${ci?" ci":""}"><div class="tca" style="--c:${ci?"var(--accent)":COL[x.c]||"#6366f1"};--ct:${ci?"#fff":ink(COL[x.c]||"#6366f1")}${!ci&&COL2[x.c]?`;--c2:${COL2[x.c]}`:""}">${eh(x.n[0]||"")}</div><div class="tci"><b>${eh(x.n)}${x.t?" ("+eh(x.t)+")":""}${ci?'<span class="cib">CI</span>':""}</b><small>${ci?(x.s?eh(x.s)+" · "+bn(eh(x.c)):"সিআই"):eh(x.s)+" · "+bn(eh(x.c))}</small></div>${x.p?`${phAct(x.p,x.n)}`:`<span class="nonum">নম্বর শিগগিরই</span>`}</div>`;
   $("tcb").innerHTML=(CI.length?`<div class="tsh">সিআই</div>`+CI.map(x=>row(x,1)).join("")+(L.length?`<div class="tsh">বিষয় শিক্ষক</div>`:""):"")+L.map(x=>row(x,0)).join("");
   $("tc").classList.add("show");document.body.classList.add("lock");$("tcb").scrollTop=0;
 }
@@ -603,7 +607,7 @@ setTimeout(loadPh,2500);
 const dg=v=>String(v==null?"":v).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).trim();
 function openSt(){const L=STU.filter(x=>x.g===GROUP);$("sts").textContent="গ্রুপ "+GROUP+" · মোট "+bn(L.length)+" জন";
  const draw=q=>{q=q.trim().toLowerCase();const rows=L.map((x,i)=>({x,i})).filter(o=>!q||String(o.x.name).toLowerCase().includes(q)||String(o.x.roll).toLowerCase().includes(q)||phOf(o.x).includes(q));
-  $("stb").innerHTML=rows.length?rows.map(o=>`<div class="tcr"><span class="sn">${bn(o.i+1)}</span><div class="tci"><b>${eh(o.x.name)}</b>${phOf(o.x)?`<small>${eh(phOf(o.x))}</small>`:""}</div>${phOf(o.x)?`<a class="call" href="tel:${eh(String(phOf(o.x)).replace(/[^\d+]/g,""))}" aria-label="${eh(o.x.name)} কে কল করুন"><svg class="i"><use href="#i-phone"/></svg><span>Call</span></a>`:""}<span class="rl">${eh(o.x.roll)}</span></div>`).join(""):`<p class="note" style="text-align:center">${L.length?"কিছু পাওয়া যায়নি":"এই গ্রুপের তালিকা এখনো যোগ করা হয়নি"}</p>`};
+  $("stb").innerHTML=rows.length?rows.map(o=>`<div class="tcr"><span class="sn">${bn(o.i+1)}</span><div class="tci"><b>${eh(o.x.name)}</b>${phOf(o.x)?`<small>${eh(phOf(o.x))}</small>`:""}</div>${phOf(o.x)?phAct(phOf(o.x),o.x.name,"Call"):""}<span class="rl">${eh(o.x.roll)}</span></div>`).join(""):`<p class="note" style="text-align:center">${L.length?"কিছু পাওয়া যায়নি":"এই গ্রুপের তালিকা এখনো যোগ করা হয়নি"}</p>`};
  $("sq").value="";$("sq").oninput=e=>draw(e.target.value);stRedraw=()=>draw($("sq").value);draw("");loadPh();$("st").classList.add("show");document.body.classList.add("lock");$("stb").parentNode.scrollTop=0}
 document.querySelectorAll(".act.soon").forEach(b=>b.onclick=()=>toast("Coming soon"));
 const spFind=r=>{r=dg(r);if(!r)return null;return STU.find(x=>{const a=String(x.roll).trim();return a===r||(/^\d+$/.test(a)&&/^\d+$/.test(r)&&+a===+r)})||null};
@@ -664,7 +668,7 @@ $("sv").onclick=e=>crLoad(e.currentTarget,ETAB?exSave():saveImg());$("wkd").oncl
 $("iv").onclick=e=>{if(e.target.id==="iv")closeIv()};
 $("ivi").onclick=()=>$("ivb").classList.toggle("z");
 let GUIDES;__d(()=>{GUIDES=(window.__C&&window.__C.GUIDES)||{}});
-function setGuide(){const g=GUIDES[GROUP],gd=document.querySelector(".guide");if(gd)gd.style.display=g?"":"none";if(!g)return;$("gname").textContent=g.n+" ("+g.t+")";$("gnum").textContent=g.p;$("gcall").href="tel:"+telN(g.p)}
+function setGuide(){const g=GUIDES[GROUP],gd=document.querySelector(".guide");if(gd)gd.style.display=g?"":"none";if(!g)return;$("gname").textContent=g.n+" ("+g.t+")";$("gnum").textContent=g.p;$("gcall").href="tel:"+telN(g.p);const w=$("gwa"),c=$("gcp");if(w&&c){w.href="https://wa.me/"+waN(g.p);c.dataset.cp=g.p;c.innerHTML=cpSvg;w.style.display=c.style.display=g.p?"":"none"}}
 const pickGroup=(g,q)=>{GROUP=g;setShift();R=RT[GROUP];if(!userPicked)$("d").value=iso(autoDate());$("dpt").textContent=crDeptLbl(window.__C&&window.__C.S&&window.__C.S.deptLabel)+" "+deptTxt();setNt();document.querySelectorAll(".g").forEach(x=>x.classList.toggle("on",x.dataset.g===g));$("gch").textContent=GRL+" "+GROUP;setGuide();week();if($("ov").classList.contains("show"))show();if(!q)toast("গ্রুপ "+GROUP+" নির্বাচিত")};
 document.querySelectorAll(".g").forEach(b=>b.onclick=()=>pickGroup(b.dataset.g));
 setGuide();$("gch").textContent=GRL+" "+GROUP;
@@ -1226,7 +1230,7 @@ function gsearch(raw){
  const addT=x=>{const key=x.n+"|"+(x.p||"");if(!x.n||seen.has(key))return;seen.add(key);if(has(q,x.n,x.s,x.c,x.p,x.t))tl.push(x)};
  TEACH.forEach(addT);
  Object.values(R).forEach(rows=>rows.forEach(it=>{const nmx=TN[it[1]]||it[1];if(!TEACH.some(y=>y.n===nmx))addT({n:nmx,s:NM[dcode(it[0])]||"",c:dcode(it[0])})}));
- sec("শিক্ষক",tl.slice(0,12).map(x=>{const cc=COL[x.c]||"#6366f1";return `<div class="tcr"><div class="tca" style="--c:${cc};--ct:${ink(cc)}${COL2[x.c]?`;--c2:${COL2[x.c]}`:""}">${eh(x.n[0])}</div><div class="tci"><b>${eh(x.n)}${x.t?" ("+eh(x.t)+")":""}</b><small>${eh(x.s||"")}${x.c?" · "+bn(x.c):""}</small></div>${x.p?`<a class="call" href="tel:${eh(String(x.p).replace(/-/g,""))}">${ico("phone")}<span>${eh(x.p)}</span></a>`:""}</div>`}));
+ sec("শিক্ষক",tl.slice(0,12).map(x=>{const cc=COL[x.c]||"#6366f1";return `<div class="tcr"><div class="tca" style="--c:${cc};--ct:${ink(cc)}${COL2[x.c]?`;--c2:${COL2[x.c]}`:""}">${eh(x.n[0])}</div><div class="tci"><b>${eh(x.n)}${x.t?" ("+eh(x.t)+")":""}</b><small>${eh(x.s||"")}${x.c?" · "+bn(x.c):""}</small></div>${x.p?phAct(x.p,x.n):""}</div>`}));
  // ছাত্র
  const sl=STU.filter(x=>has(q,x.name,x.roll));
  sec("ছাত্র"+(sl.length>15?" ("+bn(sl.length)+" জন পাওয়া গেছে)":""),sl.slice(0,15).map(x=>`<div class="tcr"><div class="tci"><b>${eh(x.name)}</b><small>গ্রুপ ${eh(x.g)}</small></div><span class="rl">${eh(x.roll)}</span></div>`));

@@ -2049,3 +2049,11 @@ textarea.mmin{padding:10px 12px;resize:vertical;min-height:64px;line-height:1.5}
 /* v3f: overall letter grade chip */
 .gpl2{display:inline-block;font-style:normal;font-weight:800;font-size:13px;line-height:1;padding:5px 12px;border-radius:99px;margin:4px 0 6px;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 78%,#fff),var(--gc));box-shadow:0 6px 14px -8px var(--gc)}
 #gpmb #gpres .gpr .gpl2{margin:0 0 2px}
+
+/* number er call / WhatsApp / copy button */
+.tcr:has(.tcact){flex-wrap:wrap}
+.tcr:has(.tcact) .tci{min-width:130px}
+.tcr .tcact{margin-left:auto}
+.tcr .call.cp,.guide .call.cp,.guide .call.wa{display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;flex:none;cursor:pointer}
+.call.cp{border:1px solid var(--line);background:var(--soft)!important;color:var(--accent)!important;box-shadow:none}
+.guide .call.cp .i,.guide .call.wa .i,.tcr .call.cp .i{width:17px;height:17px}
