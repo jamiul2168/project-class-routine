@@ -14,6 +14,10 @@
   "ai": { "binding": "AI" },
   // backend Worker er nam
   "services": [{ "binding": "API", "service": "class-routine-backend" }],
+  // shob mile dine sorbocho koyta proshno
+  "vars": { "DAILY_LIMIT": "500" },
+  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "AskCounter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AskCounter"] }],
   // ek IP theke 1 minute e 10 ta proshno
   "ratelimits": [{ "name": "ASK_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }]
 }
