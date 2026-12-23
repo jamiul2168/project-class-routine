@@ -354,9 +354,11 @@ async function ask(request, env, ctx) {
   const q = cut(body?.q, 1000).trim();
   if (!q) return json({ error: "Bad request" }, 400);
 
-  const cfg = await aiConfig(env);
+  const t0 = Date.now();
+  // duita check eksathe, jate deri kom hoy
+  const [cfg, under] = await Promise.all([aiConfig(env), underDailyLimit(env)]);
   if (!cfg.cfOn && !cfg.gmOn) return json({ error: "AI এখন বন্ধ রাখা হয়েছে।" }, 503);
-  const cf = cfg.cfOn && (await underDailyLimit(env));
+  const cf = cfg.cfOn && under;
   const key = cfg.gmOn ? cfg.key : "";
   if (!cf && !key) return json({ error: cfg.cfOn ? "আজকের AI প্রশ্নের সীমা শেষ। কাল আবার চেষ্টা করুন।" : "AI এখন কাজ করছে না, পরে চেষ্টা করুন।" }, cfg.cfOn ? 429 : 503);
 
@@ -401,6 +403,7 @@ ${data}`;
   const stream = body.s === 1;
   const messages = [{ role: "system", content: system }, ...history, { role: "user", content: q }];
   try {
+    const prep = Date.now() - t0; // model daka porjonto koto ms laglo
     if (!cf) return await gemini(env, ctx, key, messages, stream, math);
     const out = await env.AI.run(MODEL, {
       stream,
@@ -415,7 +418,7 @@ ${data}`;
     if (stream) {
       const [send, keep] = out.tee();
       await later(countStream(env, keep, input));
-      return new Response(send, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" } });
+      return new Response(send, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", "Server-Timing": `prep;dur=${prep}, model;dur=${Date.now() - t0 - prep}` } });
     }
     await later(count(env, out?.usage, input, out?.choices?.[0]?.message?.content || out?.response || ""));
     const a = out?.choices?.[0]?.message?.content || out?.response;
