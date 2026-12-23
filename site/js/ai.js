@@ -22,7 +22,7 @@
     "#ail .m{min-width:0;max-width:85%;border-radius:6px 20px 20px 20px;padding:12px 15px;font-size:14.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;" + card + "}",
     "#ail .me{justify-content:flex-end}#ail .me .m{border:1.5px solid #c7caf8;border-radius:20px 6px 20px 20px;font-weight:600;box-shadow:0 4px 14px rgba(79,70,229,.1)}",
     "#ail pre{margin:8px 0;padding:11px;border-radius:12px;background:#fff;color:" + INK + ";border:1px solid " + L + ";overflow-x:auto;white-space:pre;font-size:12.5px}#ail pre,#ail pre *{font-family:ui-monospace,monospace}",
-    "#ail .cp{display:inline-block;margin-top:9px;border-radius:99px;padding:5px 14px;font-size:11.5px;white-space:normal;" + btn + "}",
+    "#ail .cp{display:table;margin-top:9px;border-radius:99px;padding:5px 14px;font-size:11.5px;white-space:normal;" + btn + "}",
     "#ail .pk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:11px;white-space:normal}#ail .pk button{min-height:42px;border-radius:14px;font-size:14px;" + btn + "}#ail .pk button:last-child{grid-column:1/-1}",
     ".aidot{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:" + A + ";animation:aid 1s infinite}.aidot:nth-child(2){animation-delay:.15s}.aidot:nth-child(3){animation-delay:.3s}@keyframes aid{50%{opacity:.25;transform:translateY(-3px)}}",
     "#ais{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 12px;flex:none;background:#fff}#ais button{flex:none;border-radius:99px;padding:9px 15px;font-size:12.5px;" + btn + "}",
@@ -32,13 +32,8 @@
     "#aip button:hover:not(:disabled),#aib:hover{border-color:#a5a8f0;box-shadow:0 6px 16px rgba(79,70,229,.16)}#aip button:active:not(:disabled),#aib:active{transform:scale(.95)}",
     "#aid{padding:2px 12px 9px;font-size:10.5px;color:#94a3b8;text-align:center;background:#fff}",
     '#aip,#ail,#ais,#aif,#aid{background:#fff}#aif{margin:0}#ail{gap:12px}#ail .r .av{display:none}',
-    '#ail .m,#ail .tx{border:1px solid #e9edf6;border-radius:12px;box-shadow:0 7px 18px rgba(15,23,42,.07)}#ail .me .m{border:1.5px solid #c7caf8;border-radius:12px 12px 3px 12px}',
+    '#ail .m{border:1px solid #e9edf6;border-radius:12px;box-shadow:0 7px 18px rgba(15,23,42,.07)}#ail .me .m{border:1.5px solid #c7caf8;border-radius:12px 12px 3px 12px}',
     '#aiq,#ais button,#aif button,#aip header button,#aip header .av,#ail .pk button{border-radius:10px}',
-    '#ail .m:has(.sc){max-width:100%;width:100%;padding:0;border:0;box-shadow:none;white-space:normal}#ail .tx{padding:12px 15px;margin-bottom:10px;white-space:pre-wrap}',
-    '#ail .sc{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:11px;align-items:start;padding:13px 13px 13px 16px;margin-bottom:10px;border-radius:12px;border:1px solid #e9edf6;background:linear-gradient(var(--c),var(--c)) left/5px 100% no-repeat border-box,#fff;box-shadow:0 7px 18px rgba(15,23,42,.09);line-height:1.45}',
-    '#ail .sc .ic{grid-row:1/4;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:#f4f6fb;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}',
-    '#ail .sc .tp{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}#ail .sc .tp b{font-size:15.5px;color:#0f172a}#ail .sc .tg{font-size:11px;padding:2px 9px;border-radius:6px;border:1px solid var(--c);color:var(--c);font-weight:700;white-space:nowrap}',
-    '#ail .sc .tm{font-size:13.5px;font-weight:700;color:var(--c);margin:4px 0 5px}#ail .sc .mt{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px}#ail .sc .mt span+span{color:var(--c);font-weight:700}'
   ].join("");
   document.head.appendChild(css);
 
@@ -70,39 +65,6 @@
     } catch (e) { return ""; }
   }
 
-  // [[C|...]] / [[E|...]] line theke routine-er moto subject card
-  var CARD = /^[ \t]*\[\[([CE])\|([^\]\n]*)\]\][ \t]*$/gm;
-  function color(name) {
-    var C = window.__C || {}, N = C.NM || {}, n = name.toLowerCase();
-    var k = Object.keys(N).filter(function (x) { return String(N[x]).toLowerCase() === n; })[0];
-    return (k && (C.COL || {})[k]) || "#4f46e5";
-  }
-  // subject-er nam dekhe icon
-  var ICONS = [
-    [/draw|অঙ্কন|ড্রইং/i, "M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"],
-    [/electr|ইলেক/i, "M13 2L4 14h7l-1 8 9-12h-7z"],
-    [/math|গণিত|ম্যাথ/i, "M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"],
-    [/physic|পদার্থ|ফিজিক্স/i, "M12 11v2M4 4c4-4 20 12 16 16S0 8 4 4zM20 4c4 4-12 20-16 16S16 0 20 4z"],
-    [/chem|রসায়ন/i, "M9 3h6M10 3v6l-6 11h16L14 9V3"],
-    [/comput|program|কম্পিউটার/i, "M3 4h18v12H3zM8 20h8M12 16v4"]
-  ];
-  var BOOK = "M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14";
-  function icon(name) {
-    var x = ICONS.filter(function (i) { return i[0].test(name); })[0];
-    return svg(x ? x[1] : BOOK);
-  }
-  function subCard(kind, body) {
-    var f = body.split("|").map(function (x) { return x.trim(); });
-    var name = f[0] || "", time = f[1] || "", teacher = f[2] || "", room = (f[3] || "").replace(/^(room|রুম)\s*[:.-]?\s*/i, "");
-    var raw = name.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-    var tag = kind === "E" ? "পরীক্ষা" : room && !/^[\d০-৯]+$/.test(room) ? "ব্যবহারিক" : "তত্ত্বীয়";
-    return '<div class="sc" style="--c:' + color(raw) + '"><span class="ic">' + icon(raw) + '</span><div class="tp"><b>' + name + '</b><span class="tg">' + tag + '</span></div><div class="tm">' + time + '</div><div class="mt">' +
-      (teacher ? "<span>" + teacher + "</span>" : "") + (room && room !== "-" ? "<span>রুম " + room + "</span>" : "") + "</div></div>";
-  }
-  function plain(t) {
-    return t.replace(CARD, function (m, k, b) { return b.split("|").filter(function (x) { return x.trim(); }).join(", "); });
-  }
-
   // AI er lekha ke nirapode shajano (age escape, tarpor format)
   function fmt(t) {
     t = t.replace(/\$\$?|\\[()\[\]]/g, "").replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)").replace(/\\sqrt\{([^{}]*)\}/g, "√($1)")
@@ -112,14 +74,7 @@
       if (i % 2) return "<pre>" + s.replace(/^\w*\n/, "") + "</pre>";
       return s.replace(/^#{1,4} +(.*)$/gm, "<b>$1</b>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/^\s*[-*] +/gm, "• ");
     }).join("");
-    if (!new RegExp(CARD.source, "m").test(html)) return html;
-    // card-er majher lekha alada bubble-e
-    var parts = html.split(new RegExp(CARD.source, "m")), out = "";
-    for (var i = 0; i < parts.length; i += 3) {
-      var x = parts[i].trim(); if (x) out += '<div class="tx">' + x + "</div>";
-      if (i + 1 < parts.length) out += subCard(parts[i + 1], parts[i + 2]);
-    }
-    return out;
+    return html;
   }
   function add(html, mine) {
     var r = document.createElement("div"); r.className = mine ? "r me" : "r";
@@ -156,7 +111,7 @@
     var w = add('<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span>');
     var got = "", cut = false, done = false;
     // [[GROUPS]] marker ta user ke dekhano hobe na (adha asha obosthay-o)
-    function clean(s) { return s.replace(/\[\[?([CE](\|[^\]\n]*\]?)?)?$/, "").replace(/\s*\[(\[(G(R(O(U(P(S(\]\]?)?)?)?)?)?)?)?)?$/, "").trim(); }
+    function clean(s) { return s.replace(/\s*\[(\[(G(R(O(U(P(S(\]\]?)?)?)?)?)?)?)?)?$/, "").trim(); }
     function paint() {
       var near = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
       w.innerHTML = fmt(clean(got));
@@ -202,7 +157,7 @@
         else if (!done) { got += "\n\n(উত্তরটা অসম্পূর্ণ থাকতে পারে।)"; paint(); }
         hist.push({ me: 1, t: text }, { t: got });
         if (got.indexOf("[[GROUPS]]") >= 0) { pick(w); return; }
-        var full = plain(got), c = document.createElement("button"); c.type = "button"; c.className = "cp"; c.textContent = "Copy";
+        var full = got, c = document.createElement("button"); c.type = "button"; c.className = "cp"; c.textContent = "Copy";
         c.onclick = function () { navigator.clipboard.writeText(full).then(function () { c.textContent = "Copied"; }, function () {}); };
         w.appendChild(c);
       });
