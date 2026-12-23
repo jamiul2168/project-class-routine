@@ -159,6 +159,18 @@ export class AskCounter {
       await this.store.put("log", log.slice(0, 300));
       return new Response("ok");
     }
+    // Gemini-r hisab: Google-er din Pacific time-e reset hoy
+    if (new URL(request.url).pathname === "/gem") {
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
+      let g = await this.store.get("gtok");
+      if (g?.day !== today) g = { day: today, i: 0, o: 0, n: 0 };
+      if (request.method === "POST") {
+        const add = await request.json();
+        g.i += add.i; g.o += add.o; g.n += 1;
+        await this.store.put("gtok", g);
+      }
+      return Response.json(g);
+    }
     // aj koto token holo (Cloudflare er moto UTC 00:00 = Bangladesh sokal 6 tay reset)
     const day = new Date().toISOString().slice(0, 10);
     let v = await this.store.get("tok");
@@ -202,7 +214,7 @@ async function count(env, u, input, output) {
     await counter(env, { method: "POST", body: JSON.stringify({ i: u?.prompt_tokens || guess(input), o: u?.completion_tokens || guess(output) }) });
   } catch (e) { console.error(e); }
 }
-async function countStream(env, stream, input) {
+async function countStream(env, stream, input, save = count) {
   let text = "", u = null, buf = "";
   try {
     const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
@@ -222,7 +234,7 @@ async function countStream(env, stream, input) {
       if (done) break;
     }
   } catch (e) { console.error(e); }
-  await count(env, u, input, text);
+  await save(env, u, input, text);
 }
 
 async function addLog(env, c, body, q) {
@@ -237,6 +249,16 @@ async function addLog(env, c, body, q) {
 }
 
 const keyStore = (env, init) => env.COUNTER.get(env.COUNTER.idFromName("all")).fetch("https://counter/key", init).then(r => r.json());
+const gemCounter = (env, init) => env.COUNTER.get(env.COUNTER.idFromName("all")).fetch("https://counter/gem", init).then(r => r.json());
+async function countGemini(env, u, input, output) {
+  if (!env.COUNTER) return;
+  try {
+    const i = u?.prompt_tokens || guess(input);
+    // total dile thinking token-o dhora pore
+    const o = u?.total_tokens ? u.total_tokens - i : u?.completion_tokens || guess(output);
+    await gemCounter(env, { method: "POST", body: JSON.stringify({ i, o }) });
+  } catch (e) { console.error(e); }
+}
 // panel-er key age, na thakle secret
 async function aiConfig(env) {
   let v = {};
@@ -271,7 +293,7 @@ async function aiKey(request, env) {
     await keyStore(env, { method: "POST", body: JSON.stringify(change) });
   }
   const v = await keyStore(env);
-  return json({ saved: !!v.key, hint: v.key.slice(-4), secret: !!env.GEMINI_API_KEY, cf: !v.cfOff, gemini: !v.gmOff });
+  return json({ saved: !!v.key, hint: v.key.slice(-4), secret: !!env.GEMINI_API_KEY, cf: !v.cfOff, gemini: !v.gmOff, use: { cf: await usage(env), gm: await gemCounter(env) } });
 }
 
 // GET /api/ailog: shudhu main admin. Backend er super-only endpoint diye token jachai.
@@ -290,7 +312,13 @@ const brief = t => (t.length <= 1200 ? t : t.slice(0, 300) + "\n...\n" + t.slice
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 // free tier-er data Google use korte pare, tai phone number pathano hoy na
 const PHONE = /(?:\+?(?:88|৮৮))?[0০][1১](?:[-\s]?[\d০-৯]){9}/g;
-async function gemini(env, key, messages, stream, math) {
+async function gemini(env, ctx, key, messages, stream, math) {
+  // Gemini-te token bachate: shudhu shesh 1 jora history, non-math-e choto uttor
+  const last = messages.length - 1;
+  messages = [messages[0], ...messages.slice(1, last).slice(-2), messages[last]];
+  if (!math) messages[0] = { role: "system", content: messages[0].content.replace("\n\nDATA:\n", "\nKeep the answer short: only what was asked, with no introduction or repetition.\n\nDATA:\n") };
+  const input = messages.map(m => m.content).join("");
+  const later = p => (ctx ? ctx.waitUntil(p) : p);
   const res = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -298,12 +326,19 @@ async function gemini(env, key, messages, stream, math) {
       model: env.GEMINI_MODEL || GEMINI_MODEL,
       messages: messages.map(m => ({ ...m, content: m.content.replace(PHONE, "(see the site)") })),
       stream,
-      max_tokens: math ? 4000 : 1500,
+      ...(stream ? { stream_options: { include_usage: true } } : {}),
+      max_tokens: math ? 3000 : 1000,
     }),
   });
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${cut(await res.text())}`);
-  if (stream) return new Response(res.body, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" } });
-  const a = (await res.json()).choices?.[0]?.message?.content;
+  if (stream) {
+    const [send, keep] = res.body.tee();
+    await later(countStream(env, keep, input, countGemini));
+    return new Response(send, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" } });
+  }
+  const j = await res.json();
+  const a = j.choices?.[0]?.message?.content;
+  await later(countGemini(env, j.usage, input, a || ""));
   if (!a) throw new Error("Gemini: empty answer");
   return json({ a: a.replace("[[GROUPS]]", "").trim() });
 }
@@ -366,7 +401,7 @@ ${data}`;
   const stream = body.s === 1;
   const messages = [{ role: "system", content: system }, ...history, { role: "user", content: q }];
   try {
-    if (!cf) return await gemini(env, key, messages, stream, math);
+    if (!cf) return await gemini(env, ctx, key, messages, stream, math);
     const out = await env.AI.run(MODEL, {
       stream,
       ...(stream ? { stream_options: { include_usage: true } } : {}),
@@ -390,7 +425,7 @@ ${data}`;
     console.error(e);
     // Cloudflare fail korle Gemini diye abar cheshta
     if (cf && key) {
-      try { return await gemini(env, key, messages, stream, math); } catch (g) { console.error(g); }
+      try { return await gemini(env, ctx, key, messages, stream, math); } catch (g) { console.error(g); }
     }
     return json({ error: "AI এখন কাজ করছে না, পরে চেষ্টা করুন।" }, 503);
   }
