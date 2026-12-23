@@ -334,7 +334,7 @@ async function gemini(env, ctx, key, messages, stream, math) {
   if (stream) {
     const [send, keep] = res.body.tee();
     await later(countStream(env, keep, input, countGemini));
-    return new Response(send, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" } });
+    return new Response(send, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store, no-transform", "Content-Encoding": "identity" } });
   }
   const j = await res.json();
   const a = j.choices?.[0]?.message?.content;
@@ -418,7 +418,7 @@ ${data}`;
     if (stream) {
       const [send, keep] = out.tee();
       await later(countStream(env, keep, input));
-      return new Response(send, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", "Server-Timing": `prep;dur=${prep}, model;dur=${Date.now() - t0 - prep}` } });
+      return new Response(send, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store, no-transform", "Content-Encoding": "identity", "Server-Timing": `prep;dur=${prep}, model;dur=${Date.now() - t0 - prep}` } });
     }
     await later(count(env, out?.usage, input, out?.choices?.[0]?.message?.content || out?.response || ""));
     const a = out?.choices?.[0]?.message?.content || out?.response;

@@ -112,11 +112,23 @@
     var got = "", cut = false, done = false;
     // [[GROUPS]] marker ta user ke dekhano hobe na (adha asha obosthay-o)
     function clean(s) { return s.replace(/\s*\[(\[(G(R(O(U(P(S(\]\]?)?)?)?)?)?)?)?)?$/, "").trim(); }
-    function paint() {
-      var near = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
-      w.innerHTML = fmt(clean(got));
-      if (near) log.scrollTop = log.scrollHeight;
+    // typing effect: lekha ekbare ashle-o ektu ektu kore dekhabe
+    var shown = 0, tm = 0, after = null;
+    function tick() {
+      tm = 0; if (id !== chat) return;
+      var left = got.length - shown;
+      if (left > 0) {
+        shown += document.hidden ? left : Math.min(left, Math.max(2, Math.ceil(left / 30)));
+        // emoji jeno majhkhane na bhange
+        if (/[\uD800-\uDBFF]/.test(got.charAt(shown - 1))) shown++;
+        var near = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+        w.innerHTML = fmt(clean(got.slice(0, shown)));
+        if (near) log.scrollTop = log.scrollHeight;
+      }
+      if (shown < got.length) tm = setTimeout(tick, 30);
+      else if (after) { var f = after; after = null; f(); }
     }
+    function paint() { if (!tm) tm = setTimeout(tick, 30); }
     // stream er ek ekta line: "data: {...}"
     function line(s) {
       if (s.indexOf("data:") !== 0) return;
@@ -124,7 +136,11 @@
       if (s === "[DONE]") { done = true; return; }
       var j; try { j = JSON.parse(s); } catch (e) { return; }
       var c = (j.choices || [])[0] || {};
-      got += (c.delta && c.delta.content) || j.response || "";
+      var d = c.delta || {};
+      got += d.content || j.response || "";
+      // onker somoy model age "vabe": tokhon dot er sathe seta janano
+      if (!got && (d.reasoning_content || d.reasoning) && w.textContent === "")
+        w.insertAdjacentHTML("beforeend", " <small>ভেবে সমাধান করছি…</small>");
       if (c.finish_reason) { done = true; cut = c.finish_reason === "length"; }
     }
     function read(r) {
@@ -151,15 +167,20 @@
       })
       .then(function () {
         if (id !== chat) return;
-        busy = false; send.disabled = false; setTimeout(quota, 1200);
-        if (!got) return;
+        setTimeout(quota, 1200);
+        if (!got) { busy = false; send.disabled = false; return; }
         if (cut) { got += "\n\n(উত্তরটা বড় হওয়ায় শেষ হয়নি। \"বাকিটা দাও\" লিখুন।)"; paint(); }
         else if (!done) { got += "\n\n(উত্তরটা অসম্পূর্ণ থাকতে পারে।)"; paint(); }
+        // lekha shesh howar por button gulo ashbe
+        after = function () {
+        busy = false; send.disabled = false;
         hist.push({ me: 1, t: text }, { t: got });
         if (got.indexOf("[[GROUPS]]") >= 0) { pick(w); return; }
         var full = got, c = document.createElement("button"); c.type = "button"; c.className = "cp"; c.textContent = "Copy";
         c.onclick = function () { navigator.clipboard.writeText(full).then(function () { c.textContent = "Copied"; }, function () {}); };
         w.appendChild(c);
+        };
+        paint();
       });
   }
   b.onclick = function () { $("ags").textContent = "● Online"; quota(); p.hidden = false; b.hidden = true; b.style.display = "none"; };
