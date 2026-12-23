@@ -886,7 +886,7 @@ const exWk=x=>DAYS[exDt(x.d).getDay()];
  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));if(!blob){toast("Could not save",1);return null}
  return{blob,fn:"exam-routine-"+(SELK||"all")+".png"}}
 
-const VIEWS={progress:o=>progress(o),feedback:o=>feedback(o),memsub:o=>memsub(o),rolls:o=>rolls(o),idcards:o=>idcards(o),share:o=>shiftShare(o),overview:o=>overview(o),review:o=>review(o),admins:o=>admins(o),log:o=>log(o),ailog:o=>ailog(o)};
+const VIEWS={progress:o=>progress(o),feedback:o=>feedback(o),memsub:o=>memsub(o),rolls:o=>rolls(o),idcards:o=>idcards(o),share:o=>shiftShare(o),overview:o=>overview(o),review:o=>review(o),admins:o=>admins(o),log:o=>log(o),ailog:async o=>{await ailog(o);aiKey()}};
 function nav(v){if(v==="notices:subject"){F.ns="subject";v="notices"}else if(v==="notices")F.ns="";if(String(v).startsWith("files:")){F.fc=FK[v.slice(6)]||"Cover Page";v="files"}V=v;try{const hk=NK().replace(":","-");history.replaceState(null,"","#"+hk);ss.set("cr_v",hk)}catch(e){}const tok=++NAVT;badges();syncDirty();scrollTo(0,0);const m=$("#main");
  if(VIEWS[v]){m.innerHTML=skel();Promise.resolve(VIEWS[v](()=>tok!==NAVT)).catch(e=>{if(tok===NAVT)toast(e.message,1)})}else editor(v)}
 const render=()=>{if(VIEWS[V])return nav(V);editor(V);badges();syncDirty()};
@@ -1235,6 +1235,21 @@ async function adminOp(t){const d=t.dataset,b={op:d.op,id:+d.id};
  if(d.op==="active")b.active=+d.on;
  if(d.op==="del"&&!await confirmBox("Delete this sub admin?","They will be signed out and can no longer log in.","Delete",1))return;
  await spin(t,async()=>{try{await api("/api/admin",b);toast("Done");nav("admins")}catch(x){toast(x.message,1)}})}
+async function aiKey(){
+ const call=async b=>{const r=await fetch("/api/aikey",{method:b?"POST":"GET",headers:{Authorization:"Bearer "+TK,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined,cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Request failed");return j};
+ const ph=document.querySelector("#main .ph");if(!ph||document.getElementById("gk"))return;
+ const d=document.createElement("div");d.id="gk";d.style.cssText="margin:0 0 16px;padding:14px;border:1px solid #8885;border-radius:14px";
+ d.innerHTML='<b>AI models</b><div style="display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 14px"><label style="cursor:pointer"><input type="checkbox" id="gkc" disabled> Cloudflare</label><label style="cursor:pointer"><input type="checkbox" id="gkg" disabled> Gemini</label></div><b>Gemini API key</b><p id="gks" style="margin:6px 0">Loading…</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="gki" type="password" autocomplete="off" placeholder="Paste API key" style="flex:1;min-width:200px;padding:10px;border-radius:10px;border:1px solid #8885;font-size:16px"><button type="button" id="gkv" style="padding:10px 16px;border-radius:10px;cursor:pointer">Save</button><button type="button" id="gkr" style="padding:10px 16px;border-radius:10px;cursor:pointer">Remove</button></div>';
+ ph.after(d);
+ const st=d.querySelector("#gks"),inp=d.querySelector("#gki");
+ const c=d.querySelector("#gkc"),g=d.querySelector("#gkg");
+ const show=j=>{c.checked=j.cf;g.checked=j.gemini;c.disabled=g.disabled=false;st.textContent=j.saved?"Saved key ends with …"+j.hint:j.secret?"Using the key from the Cloudflare secret.":"No Gemini key saved."};
+ const run=async b=>{st.textContent="Please wait…";try{show(await call(b));inp.value=""}catch(e){const m=e.message;try{show(await call())}catch(_){}st.textContent=m}};
+ c.onchange=()=>run({cf:c.checked});g.onchange=()=>run({gemini:g.checked});
+ d.querySelector("#gkv").onclick=()=>{const key=inp.value.trim();if(key)run({key})};
+ d.querySelector("#gkr").onclick=()=>run({key:""});
+ run();
+}
 async function ailog(stale){const r=await fetch("/api/ailog",{headers:{Authorization:"Bearer "+TK},cache:"no-store"}),L=await r.json().catch(()=>null),Q=await fetch("/api/ailimit",{cache:"no-store"}).then(x=>x.json()).catch(()=>({}));if(!r.ok||!Array.isArray(L))throw Error((L&&L.error)||"Could not load AI questions");if(stale())return;
  $("#main").innerHTML=`<div class=ph><div><p class=crumb>Administration</p><h1>AI questions</h1><p>The latest 300 questions asked to the AI. A name shows only when the phone has a saved roll; it is not verified.</p></div></div>${typeof Q.used==="number"?`<div class=stats><div class=stat><span>Tokens used today</span><b>${(+Q.used).toLocaleString()}</b></div><div class=stat><span>Tokens left (approx.)</span><b>${(+Q.left).toLocaleString()}</b></div><div class=stat><span>Input / output</span><b>${(+Q.input).toLocaleString()} / ${(+Q.output).toLocaleString()}</b></div><div class=stat><span>Daily quota used</span><b>${+Q.percent}%</b></div></div>`:""}<section class=sec><div class="list mt">${L.length?L.map(x=>`<div class=it><div class=bd><b class=wrap>${esc(x.q)}</b><span>${x.name?esc(x.name)+" · "+esc(x.g)+" · Roll "+esc(x.roll):"Device "+esc(x.d||"?")} · ${ago(x.at)}</span></div></div>`).join(""):`<div class=empty><b>No questions yet</b></div>`}</div></section>`}
 async function log(stale){const L=await api("/api/log");if(stale())return;
