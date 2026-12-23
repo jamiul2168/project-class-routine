@@ -117,10 +117,17 @@
     add("<b>Hi, I’m your AI Assistant.</b>\nAsk me about classes, exams, notices, students or your studies. You can write in English or Bangla.");
   }
   function grow() { q.style.height = "auto"; q.style.height = q.scrollHeight + 2 + "px"; }
-  function ask(text) {
+  // Retry: ager uttor muche eki proshno abar pathano
+  function actions(w) { var d = document.createElement("div"); d.style.cssText = "display:flex;gap:8px;white-space:normal"; w.appendChild(d); return d; }
+  function retry(box, w, text, h0) {
+    var x = document.createElement("button"); x.type = "button"; x.className = "cp rt"; x.textContent = "↻ Retry";
+    x.onclick = function () { if (busy) return; hist.length = h0; w.parentNode.remove(); ask(text, true); };
+    box.appendChild(x);
+  }
+  function ask(text, again) {
     text = text.trim(); if (!text || busy) return;
-    unpick(); var id = chat; busy = true; send.disabled = true; q.value = ""; grow(); $("ais").hidden = true;
-    add(fmt(text), true);
+    unpick(); log.querySelectorAll(".rt").forEach(function (x) { x.remove(); }); var h0 = hist.length; var id = chat; busy = true; send.disabled = true; q.value = ""; grow(); $("ais").hidden = true;
+    if (!again) add(fmt(text), true);
     var w = add('<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span>');
     var got = "", cut = false, done = false;
     // [[GROUPS]] marker ta user ke dekhano hobe na (adha asha obosthay-o)
@@ -181,7 +188,7 @@
       .then(function () {
         if (id !== chat) return;
         setTimeout(quota, 1200);
-        if (!got) { busy = false; send.disabled = false; return; }
+        if (!got) { busy = false; send.disabled = false; retry(actions(w), w, text, h0); return; }
         if (cut) { got += "\n\n(উত্তরটা বড় হওয়ায় শেষ হয়নি। \"বাকিটা দাও\" লিখুন।)"; paint(); }
         else if (!done) { got += "\n\n(উত্তরটা অসম্পূর্ণ থাকতে পারে।)"; paint(); }
         // lekha shesh howar por button gulo ashbe
@@ -191,7 +198,7 @@
         if (got.indexOf("[[GROUPS]]") >= 0) { pick(w); return; }
         var full = got, c = document.createElement("button"); c.type = "button"; c.className = "cp"; c.textContent = "Copy";
         c.onclick = function () { navigator.clipboard.writeText(full).then(function () { c.textContent = "Copied"; }, function () {}); };
-        w.appendChild(c);
+        var box = actions(w); box.appendChild(c); retry(box, w, text, h0);
         phones(w, full);
         };
         paint();
