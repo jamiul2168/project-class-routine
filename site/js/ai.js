@@ -32,6 +32,7 @@
     "#aip button:hover:not(:disabled),#aib:hover{border-color:#a5a8f0;box-shadow:0 6px 16px rgba(79,70,229,.16)}#aip button:active:not(:disabled),#aib:active{transform:scale(.95)}",
     "#aid{padding:2px 12px 9px;font-size:10.5px;color:#94a3b8;text-align:center;background:#fff}",
     '#aip,#ail,#ais,#aif,#aid{background:#fff}#aif{margin:0}#ail{gap:12px}#ail .r .av{display:none}',
+    "@keyframes aish{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}#ail .m.alert{background:#2b0006;color:#ffd7d7;border:2px solid #ff2d2d;box-shadow:0 0 22px rgba(255,45,45,.65);animation:aish .25s 6}@media(prefers-reduced-motion:reduce){#ail .m.alert{animation:none}}",
     "#ail .ph{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:9px;white-space:normal}#ail .ph b{width:100%}#ail .ph a,#ail .ph button{border-radius:10px;padding:7px 13px;font-size:12.5px;text-decoration:none;" + btn + "}",
     '#ail .m{border:1px solid #e9edf6;border-radius:12px;box-shadow:0 7px 18px rgba(15,23,42,.07)}#ail .me .m{border:1.5px solid #c7caf8;border-radius:12px 12px 3px 12px}',
     '#aiq,#ais button,#aif button,#aip header button,#aip header .av,#ail .pk button{border-radius:10px}',
@@ -112,6 +113,28 @@
       m.appendChild(row);
     });
   }
+  // full screen bhoy dekhano alert (shudhu dekhanor jonno, phone er kichu hoy na)
+  function scare() {
+    if (document.getElementById("aiscare")) return;
+    var o = document.createElement("div"); o.id = "aiscare"; o.setAttribute("role", "alertdialog");
+    o.innerHTML = "<style>#aiscare{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:#120000;animation:scbg 1s infinite}@keyframes scbg{50%{background:#8b0000}}#aiscare i{font-size:96px;font-style:normal;animation:scz 1s infinite}@keyframes scz{50%{transform:scale(1.25)}}#aiscare h2{margin:0;font-size:28px}#aiscare p{margin:0;font-size:17px}#aiscare button{margin-top:10px;padding:12px 26px;border:2px solid #fff;border-radius:12px;background:none;color:#fff;font-size:16px;cursor:pointer}@media(prefers-reduced-motion:reduce){#aiscare,#aiscare i{animation:none}}</style>" +
+      "<i>☠️</i><h2>🚨 হ্যাকিং অ্যালার্ট! 🚨</h2><p>অনুমতি ছাড়া হ্যাকিং সাইবার অপরাধ!</p><p class='n'></p><button type='button'>বন্ধ করুন</button>";
+    document.body.appendChild(o);
+    var ac, t, left = 5, n = o.querySelector(".n");
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      var os = ac.createOscillator(), g = ac.createGain(); os.type = "sawtooth"; g.gain.value = 0.25;
+      for (var k = 0; k < 10; k++) os.frequency.setValueAtTime(k % 2 ? 620 : 940, ac.currentTime + k * 0.5);
+      os.connect(g); g.connect(ac.destination); os.start(); os.stop(ac.currentTime + 5);
+    } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400, 150, 800]);
+    function count() {
+      if (left > 0) { n.textContent = "⚠️ " + left--; t = setTimeout(count, 1000); }
+      else n.textContent = "এটি একটি সতর্কবার্তা। আপনার ফোনের কোনো ক্ষতি হয়নি। তবে হ্যাকিং থেকে দূরে থাকুন।";
+    }
+    count();
+    o.querySelector("button").onclick = function () { clearTimeout(t); if (ac) ac.close(); if (navigator.vibrate) navigator.vibrate(0); o.remove(); };
+  }
   function reset() {
     chat++; hist = []; busy = false; send.disabled = false; log.innerHTML = ""; $("ais").hidden = false;
     add("<b>Hi, I’m your AI Assistant.</b>\nAsk me about classes, exams, notices, students or your studies. You can write in English or Bangla.");
@@ -142,7 +165,7 @@
         // emoji jeno majhkhane na bhange
         if (/[\uD800-\uDBFF]/.test(got.charAt(shown - 1))) shown++;
         var near = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
-        w.innerHTML = fmt(clean(got.slice(0, shown)));
+        w.innerHTML = fmt(clean(got.slice(0, shown)).replace(/\s*\[\[A[A-Z\]]*/, ""));
         if (near) log.scrollTop = log.scrollHeight;
       }
       if (shown < got.length) tm = setTimeout(tick, 16);
@@ -198,6 +221,7 @@
         if (got.indexOf("[[GROUPS]]") >= 0) { pick(w); return; }
         var full = got, c = document.createElement("button"); c.type = "button"; c.className = "cp"; c.textContent = "Copy";
         c.onclick = function () { navigator.clipboard.writeText(full).then(function () { c.textContent = "Copied"; }, function () {}); };
+        if (got.indexOf("[[ALERT]]") >= 0) { w.classList.add("alert"); scare(); }
         var box = actions(w); box.appendChild(c); retry(box, w, text, h0);
         phones(w, full);
         };

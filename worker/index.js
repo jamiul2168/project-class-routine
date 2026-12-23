@@ -428,6 +428,14 @@ async function ask(request, env, ctx) {
 
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", dateStyle: "short" }).format(new Date());
   const now = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", weekday: "long", hour: "2-digit", minute: "2-digit" }).format(new Date());
+  // hacking niye proshno: lal sotorkobarta, model daka hoy na
+  if (/hack(?!athon)|হ্যাক|হেক করা/i.test(q)) {
+    const bn = /[\u0980-\u09FF]/.test(q);
+    const logged = env.COUNTER ? (bn ? "\n\n📌 আপনার এই প্রশ্নটি **অ্যাডমিনের লগে রেকর্ড** হয়েছে।" : "\n\n📌 Your question has been **recorded in the admin log**.") : "";
+    return json({ a: (bn
+      ? "🚨 **সাবধান! হ্যাকিং নিয়ে প্রশ্ন ধরা পড়েছে!** 🚨\n\n☠️ অনুমতি ছাড়া কারো ফোন, অ্যাকাউন্ট বা ওয়েবসাইটে ঢোকা **সাইবার অপরাধ**। এতে জেল ও জরিমানা হতে পারে।" + logged + "\n\n✋ এখানেই থামুন। পড়াশোনার প্রশ্ন করুন।"
+      : "🚨 **WARNING! Hacking question detected!** 🚨\n\n☠️ Getting into someone's phone, account or website without permission is a **cyber crime**. It can mean jail and fines." + logged + "\n\n✋ Stop here. Ask about your studies.") + "\n[[ALERT]]" });
+  }
   const which = askGroup(q, history);
   if (which) return json({ a: which });
   // onker proshno kina
