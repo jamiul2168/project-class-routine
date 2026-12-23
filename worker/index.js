@@ -27,7 +27,7 @@ function students(c, q, phones = {}) {
   if (hit.length && hit.length <= 5)
     out.push("MATCHED STUDENTS (group | roll | name | phone):", ...hit.map(x => `${x.g || ""} | ${x.roll} | ${x.name} | ${x.phone || phones[digits(x.roll).trim()] || "no number saved"}`));
   else if (hit.length) out.push(`${hit.length} students match that name; ask for the full name or roll.`);
-  if (wantsList) out.push(`STUDENTS (group | roll | name), total: ${all.length}:`, ...all.map(x => `${x.g || ""} | ${x.roll} | ${x.name}`));
+  if (wantsList && /list|all|total|how many|koto ?jon|sob|shob|সব|তালিকা|কতজন|কয়জন|লিস্ট/i.test(text)) out.push(`STUDENTS (group | roll | name), total: ${all.length}:`, ...all.map(x => `${x.g || ""} | ${x.roll} | ${x.name}`));
   return out;
 }
 
@@ -70,6 +70,21 @@ const ABOUT = [
   "Why he built it: routine, notice and homework updates were scattered across platforms, so he put everything in one place. The app is free and works offline.",
 ];
 
+// Token bachate: proshne ja lage shudhu shei data. Kichu na mille sob jay (jate uttor vul na hoy).
+const TOPICS = {
+  routine: /class|klas|routine|rutin|today|tomorrow|week|room|period|time|ajk|\b(aj|kal|sun|mon|tue|wed|thu|fri|sat)(day)?\b|ক্লাস|রুটিন|আজ|কাল|সপ্তাহ|রুম|কখন|কবে|বার/i,
+  exam: /exam|test|mid|final|porikkha|পরীক্ষা/i,
+  teacher: /teacher|sir|madam|mam|guide|phone|number|contact|shikkhok|স্যার|ম্যাম|ম্যাডাম|শিক্ষক|টিচার|গাইড|ফোন|নম্বর|যোগাযোগ/i,
+  notice: /notice|notish|update|news|নোটিশ|খবর/i,
+  homework: /home ?work|assignment|\bhw\b|bari ?r kaj|হোমওয়ার্ক|বাড়ির কাজ|অ্যাসাইনমেন্ট/i,
+  holiday: /holiday|chuti|chhuti|off ?day|ছুটি|বন্ধ/i,
+  file: /file|pdf|book|sheet|syllabus|download|boi|ফাইল|বই|সিলেবাস|শিট/i,
+  link: /link|whats ?app|messenger|group chat|লিংক|হোয়াটস/i,
+  student: /student|roll|ছাত্র|ছাত্রী|রোল|শিক্ষার্থী|স্টুডেন্ট/i,
+  about: /developer|who (made|built)|ke (banai|baniy)|ডেভেলপার|কে বানি|তৈরি কর/i,
+};
+const MATH = /solve|math|integra|deriv|equation|অংক|অঙ্ক|গণিত|সমাধান|প্রমাণ|[√∫²³]|\d\s*[+*^×÷=]|[a-z]\s*=\s*\d/i;
+
 export function context(c, q = "", phones = {}) {
   const S = (c.settings || [])[0] || {};
   const subject = Object.fromEntries((c.subjects || []).map(s => [s.code, s.name]));
@@ -87,25 +102,39 @@ export function context(c, q = "", phones = {}) {
     .map(x => `${x.date} ${x.start || ""} | group ${x.g || "all"} | ${x.title || subject[x.code] || x.code} | room ${x.room || "-"} | ${cut(x.note, 120)}`);
   const list = (rows, n) => (rows || []).slice(-n)
     .map(({ file, fname, mime, id, ...x }) => cut(JSON.stringify(x)));
+  if (/^\s*(hi+|hello|hey|salam|thanks|thank you|ok|হাই|হ্যালো|ধন্যবাদ)[\s!.।?]*$/i.test(q)) return "(not needed for this question)";
+  const has = k => TOPICS[k].test(q);
+  const named = (c.subjects || []).some(x => x.name && q.toLowerCase().includes(String(x.name).toLowerCase()));
+  const found = students(c, q, phones);
+  const any = named || found.length > 0 || Object.keys(TOPICS).some(has);
+  if (!any && MATH.test(q)) return "(not needed for this question)";
+  const want = k => !any || has(k) || (named && ["routine", "exam", "teacher"].includes(k));
+  // proshne group bola thakle shudhu oi group er routine (shesh je group bola hoyeche)
+  const tokens = q.match(/\b[AB][12]\b|সব গ্রুপ|all groups?/gi) || [];
+  const last = String(tokens.at(-1) || "").toUpperCase();
+  const only = GROUPS.includes(last) ? last : "";
+  const mine = line => !only || !GROUPS.some(g => g !== only && line.startsWith(g));
+  const add = (k, ...lines) => (want(k) ? lines : []);
   return [
-    ...ABOUT,
-    ...(S.devPhone ? [`Developer phone: ${cut(S.devPhone, 20)}`] : []),
+    ...add("about", ...ABOUT, ...(S.devPhone ? [`Developer phone: ${cut(S.devPhone, 20)}`] : [])),
     `GROUPS: ${GROUPS.join(", ")}`,
-    "TODAY (already calculated, use as is):", ...dayPlan(c, dhakaDate()),
-    "TOMORROW (already calculated, use as is):", ...dayPlan(c, dhakaDate(1)),
-    "WEEKLY ROUTINE:", ...routine,
-    "EXAMS:", ...exams,
-    "TEACHERS (name | title | subject | groups | phone):", ...(c.teachers || []).map(t => `${t.name} | ${t.title || ""} | ${subject[t.code] || t.code || ""} | ${t.groups || ""} | ${t.phone || "-"}`),
-    "GROUP GUIDES (group | teacher | phone):", ...(c.groups || []).map(x => `${x.id} | ${x.guide || ""} | ${x.phone || "-"}`),
     "CLASS INFO:", [S.institute, S.dept, S.semester].filter(Boolean).join(" | "),
+    ...add("routine",
+      "TODAY (already calculated, use as is):", ...dayPlan(c, dhakaDate()).filter(mine),
+      "TOMORROW (already calculated, use as is):", ...dayPlan(c, dhakaDate(1)).filter(mine),
+      "WEEKLY ROUTINE:", ...routine.filter(mine),
+      "SPECIAL CLASS TIMINGS (override the normal times on these dates):", ...(c.timings || []).map(x => cut(JSON.stringify(x)))),
+    ...add("exam", "EXAMS:", ...exams),
+    ...add("teacher",
+      "TEACHERS (name | title | subject | groups | phone):", ...(c.teachers || []).map(t => `${t.name} | ${t.title || ""} | ${subject[t.code] || t.code || ""} | ${t.groups || ""} | ${t.phone || "-"}`),
+      "GROUP GUIDES (group | teacher | phone):", ...(c.groups || []).map(x => `${x.id} | ${x.guide || ""} | ${x.phone || "-"}`)),
     "SUBJECTS:", ...(c.subjects || []).map(x => cut(JSON.stringify(x), 200)),
-    "GROUP LINKS (WhatsApp / Messenger):", ...(c.links || []).map(x => cut(JSON.stringify(x), 700)),
-    "FILES ON THE SITE:", ...(c.files || []).slice(-30).map(x => [cut(x.title, 80), x.cat, x.url].filter(Boolean).join(" | ")),
-    ...students(c, q, phones),
-    "HOLIDAYS:", ...(c.holidays || []).map(x => `${x.from} to ${x.to || x.from} | ${x.reason || ""}`),
-    "SPECIAL CLASS TIMINGS (override the normal times on these dates):", ...(c.timings || []).map(x => cut(JSON.stringify(x))),
-    "NOTICES:", ...list(c.notices, 30),
-    "HOMEWORK:", ...list(c.homework, 30),
+    ...add("link", "GROUP LINKS (WhatsApp / Messenger):", ...(c.links || []).map(x => cut(JSON.stringify(x), 700))),
+    ...add("file", "FILES ON THE SITE:", ...(c.files || []).slice(-30).map(x => [cut(x.title, 80), x.cat, x.url].filter(Boolean).join(" | "))),
+    ...found,
+    ...add("holiday", "HOLIDAYS:", ...(c.holidays || []).map(x => `${x.from} to ${x.to || x.from} | ${x.reason || ""}`)),
+    ...add("notice", "NOTICES:", ...list(c.notices, 30)),
+    ...add("homework", "HOMEWORK:", ...list(c.homework, 30)),
   ].join("\n").slice(0, 60000);
 }
 
@@ -208,6 +237,9 @@ async function aiLog(request, env) {
   return json(await r.json());
 }
 
+// lomba purono uttorer shuru ar shesh rakha ("bakita dao" jate kaj kore)
+const brief = t => (t.length <= 1200 ? t : t.slice(0, 300) + "\n...\n" + t.slice(-900));
+
 async function ask(request, env, ctx) {
   if (request.method !== "POST") return json({ error: "POST only" }, 405);
   if (request.headers.get("Origin") !== new URL(request.url).origin) return json({ error: "Not allowed" }, 403);
@@ -237,12 +269,12 @@ async function ask(request, env, ctx) {
   const data = content ? context(content, [...(Array.isArray(body.h) ? body.h : []).slice(-4).filter(x => x?.me).map(x => cut(x.t, 1000)), q].join(" "), phones) : "Class data is not available right now.";
   // ager koyek ta kotha, jate follow-up proshno bujhte pare
   const history = (Array.isArray(body.h) ? body.h : []).slice(-4)
-    .map(x => ({ role: x?.me ? "user" : "assistant", content: cut(x?.t, 3000) }));
+    .map(x => ({ role: x?.me ? "user" : "assistant", content: brief(String(x?.t ?? "")) }));
 
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", dateStyle: "short" }).format(new Date());
   const now = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", weekday: "long", hour: "2-digit", minute: "2-digit" }).format(new Date());
   // onker jonno model ke age vebe nite dei, jate vul kom hoy
-  const math = /\d\s*[-+*/^=×÷]|[=√∫²³]|solve|math|integra|deriv|equation|অংক|অঙ্ক|গণিত|সমাধান|নির্ণয়|প্রমাণ/i.test(q);
+  const math = MATH.test(q);
   const system = `You are a class routine helper for students. Today is ${today}, ${now} (Bangladesh).
 Answer any kind of question: study, general knowledge, math, coding, writing and more.
 For this class's routine, exams, notices, homework, holidays and teachers, use only DATA; if it is not there, say you don't know and never guess.
@@ -265,7 +297,7 @@ ${data}`;
       stream,
       ...(stream ? { stream_options: { include_usage: true } } : {}),
       messages: [{ role: "system", content: system }, ...history, { role: "user", content: q }],
-      max_tokens: math ? 5000 : 2500,
+      max_tokens: math ? 4000 : 1500,
       temperature: 0.2,
       chat_template_kwargs: { enable_thinking: math },
     });
