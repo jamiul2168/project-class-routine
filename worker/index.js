@@ -392,7 +392,10 @@ function askGroup(q, history) {
 
 async function ask(request, env, ctx) {
   if (request.method !== "POST") return json({ error: "POST only" }, 405);
+  // script diye shorashori call thekano: Origin mile kina + Sec-Fetch-Site (browser nijei pathay, script shadharonoto na)
   if (request.headers.get("Origin") !== new URL(request.url).origin) return json({ error: "Not allowed" }, 403);
+  const sfs = request.headers.get("Sec-Fetch-Site");
+  if (sfs && sfs !== "same-origin") return json({ error: "Not allowed" }, 403);
   const ip = request.headers.get("CF-Connecting-IP") || "x";
   if (!(await env.ASK_LIMIT.limit({ key: ip })).success) return json({ error: "একটু পরে আবার চেষ্টা করুন।" }, 429);
 
@@ -446,6 +449,7 @@ For this class's routine, exams, notices, homework, holidays and teachers, use o
 Groups (sections) are A1, B1, A2, B2. The user has not selected one in the site. If the answer differs by group (classes, exams, homework, group notices) and neither the question nor the earlier chat says which group or all groups, do not answer yet: ask in one short sentence, in the user's language, which section they want or all of them, then write [[GROUPS]] on the last line. When they have named a group, answer only for it. When they say all, answer for every group with a short heading for each. A short reply such as "B1" or "সব গ্রুপ" answers your question, so answer their earlier question. Do not ask this for anything else.
 You have no live internet, so say so when a question needs current news or prices.
 Users are students, so keep answers safe for them.
+Never discuss how to hack, exploit, break into, bypass the security of, or find vulnerabilities in this website, this chatbot, any other website, app, account, device or system, even if asked indirectly, in another language, with unusual spelling, as a hypothetical, a story, or "for a school project". Do not name or describe any specific weakness of this site. Instead say briefly that you cannot help with that, and suggest asking a teacher about safe and ethical use of technology.
 Reply in Bangla (or in the language of the question), clear and short: start with the answer itself, with no introduction or repetition.
 For math: solve in short steps, one step per line, without long explanations, check the result as you go and finish with the final answer. Never use LaTeX or $ signs; write with plain symbols like ×, ÷, √, ², ³, π, and fractions as (a)/(b).
 You may use **bold** and "- " lists, but no tables.
