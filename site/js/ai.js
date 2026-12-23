@@ -30,7 +30,15 @@
     "#aiq{flex:1;min-width:0;resize:none;max-height:120px;border-radius:24px;padding:12px 17px;font-size:16px;line-height:1.4;color:" + INK + ";outline-color:" + A + ";" + card + "}",
     "#aif button{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;" + btn + "}#aif button:disabled{opacity:.4}",
     "#aip button:hover:not(:disabled),#aib:hover{border-color:#a5a8f0;box-shadow:0 6px 16px rgba(79,70,229,.16)}#aip button:active:not(:disabled),#aib:active{transform:scale(.95)}",
-    "#aid{padding:2px 12px 9px;font-size:10.5px;color:#94a3b8;text-align:center;background:#fff}"
+    "#aid{padding:2px 12px 9px;font-size:10.5px;color:#94a3b8;text-align:center;background:#fff}",
+    '#aip,#ail,#ais,#aif,#aid{background:#fff}#aif{margin:0}#ail{gap:12px}#ail .r .av{display:none}',
+    '#ail .m,#ail .tx{border:1px solid #e9edf6;border-radius:12px;box-shadow:0 7px 18px rgba(15,23,42,.07)}#ail .me .m{border:1.5px solid #c7caf8;border-radius:12px 12px 3px 12px}',
+    '#aiq,#ais button,#aif button,#aip header button,#aip header .av,#ail .pk button{border-radius:10px}',
+    '#ail .m:has(.sc){max-width:100%;width:100%;padding:0;border:0;box-shadow:none;white-space:normal}#ail .tx{padding:12px 15px;margin-bottom:10px;white-space:pre-wrap}',
+    '#ail .sc{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:11px;align-items:start;padding:13px 13px 13px 16px;margin-bottom:10px;border-radius:12px;border:1px solid #e9edf6;background:linear-gradient(var(--c),var(--c)) left/5px 100% no-repeat border-box,#fff;box-shadow:0 7px 18px rgba(15,23,42,.09);line-height:1.45}',
+    '#ail .sc .ic{grid-row:1/4;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:#f4f6fb;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}',
+    '#ail .sc .tp{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}#ail .sc .tp b{font-size:15.5px}#ail .sc .tg{font-size:11px;padding:2px 9px;border-radius:6px;border:1px solid var(--c);color:var(--c);font-weight:700;white-space:nowrap}',
+    '#ail .sc .tm{font-size:13.5px;font-weight:700;color:var(--c);margin:4px 0 5px}#ail .sc .mt{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px}#ail .sc .mt span+span{color:var(--c);font-weight:700}'
   ].join("");
   document.head.appendChild(css);
 
@@ -44,7 +52,7 @@
     '<button type="button" id="ain" aria-label="New chat">' + svg("M12 5v14M5 12h14") + '</button><button type="button" id="aix" aria-label="Close">' + svg("M6 6l12 12M18 6L6 18") + "</button></header>" +
     '<div id="ail" aria-live="polite"></div>' +
     '<div id="ais"><button type="button">What are tomorrow’s classes?</button><button type="button">When is my next exam?</button><button type="button">Any new notices?</button><button type="button">Solve: 2x² − 5x + 3 = 0</button></div>' +
-    '<form id="aif"><textarea id="aiq" rows="1" maxlength="1000" placeholder="Type your message…"></textarea><button aria-label="Send">' + svg("M5 12h14M13 6l6 6-6 6") + "</button></form>" +
+    '<form id="aif"><textarea id="aiq" rows="1" maxlength="1000" placeholder="Type your message…"></textarea><button aria-label="Send">' + svg("M12 19V5M6 11l6-6 6 6") + "</button></form>" +
     '<div id="aid">AI can make mistakes. The admin can see your questions.</div>';
   document.body.append(b, p);
 
@@ -62,15 +70,42 @@
     } catch (e) { return ""; }
   }
 
+  // [[C|...]] / [[E|...]] line theke routine-er moto subject card
+  var CARD = /^[ \t]*\[\[([CE])\|([^\]\n]*)\]\][ \t]*$/gm;
+  function color(name) {
+    var C = window.__C || {}, N = C.NM || {}, n = name.toLowerCase();
+    var k = Object.keys(N).filter(function (x) { return String(N[x]).toLowerCase() === n; })[0];
+    return (k && (C.COL || {})[k]) || "#4f46e5";
+  }
+  function subCard(kind, body) {
+    var f = body.split("|").map(function (x) { return x.trim(); });
+    var name = f[0] || "", time = f[1] || "", teacher = f[2] || "", room = f[3] || "";
+    var raw = name.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+    var tag = kind === "E" ? "পরীক্ষা" : room && !/^[\d০-৯]+$/.test(room) ? "ব্যবহারিক" : "তত্ত্বীয়";
+    return '<div class="sc" style="--c:' + color(raw) + '"><span class="ic">' + svg("M4 5a3 3 0 013-2h13v16H7a3 3 0 00-3 2zM4 21V5") + '</span><div class="tp"><b>' + name + '</b><span class="tg">' + tag + '</span></div><div class="tm">' + time + '</div><div class="mt">' +
+      (teacher ? "<span>" + teacher + "</span>" : "") + (room && room !== "-" ? "<span>রুম " + room + "</span>" : "") + "</div></div>";
+  }
+  function plain(t) {
+    return t.replace(CARD, function (m, k, b) { return b.split("|").filter(function (x) { return x.trim(); }).join(", "); });
+  }
+
   // AI er lekha ke nirapode shajano (age escape, tarpor format)
   function fmt(t) {
     t = t.replace(/\$\$?|\\[()\[\]]/g, "").replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)").replace(/\\sqrt\{([^{}]*)\}/g, "√($1)")
       .replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/\\pm/g, "±").replace(/\\pi/g, "π").replace(/\\cdot/g, "·");
     t = t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    return t.split("```").map(function (s, i) {
+    var html = t.split("```").map(function (s, i) {
       if (i % 2) return "<pre>" + s.replace(/^\w*\n/, "") + "</pre>";
       return s.replace(/^#{1,4} +(.*)$/gm, "<b>$1</b>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/^\s*[-*] +/gm, "• ");
     }).join("");
+    if (!new RegExp(CARD.source, "m").test(html)) return html;
+    // card-er majher lekha alada bubble-e
+    var parts = html.split(new RegExp(CARD.source, "m")), out = "";
+    for (var i = 0; i < parts.length; i += 3) {
+      var x = parts[i].trim(); if (x) out += '<div class="tx">' + x + "</div>";
+      if (i + 1 < parts.length) out += subCard(parts[i + 1], parts[i + 2]);
+    }
+    return out;
   }
   function add(html, mine) {
     var r = document.createElement("div"); r.className = mine ? "r me" : "r";
@@ -107,7 +142,7 @@
     var w = add('<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span>');
     var got = "", cut = false, done = false;
     // [[GROUPS]] marker ta user ke dekhano hobe na (adha asha obosthay-o)
-    function clean(s) { return s.replace(/\s*\[(\[(G(R(O(U(P(S(\]\]?)?)?)?)?)?)?)?)?$/, "").trim(); }
+    function clean(s) { return s.replace(/\[\[?([CE](\|[^\]\n]*\]?)?)?$/, "").replace(/\s*\[(\[(G(R(O(U(P(S(\]\]?)?)?)?)?)?)?)?)?$/, "").trim(); }
     function paint() {
       var near = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
       w.innerHTML = fmt(clean(got));
@@ -153,7 +188,7 @@
         else if (!done) { got += "\n\n(উত্তরটা অসম্পূর্ণ থাকতে পারে।)"; paint(); }
         hist.push({ me: 1, t: text }, { t: got });
         if (got.indexOf("[[GROUPS]]") >= 0) { pick(w); return; }
-        var full = got, c = document.createElement("button"); c.type = "button"; c.className = "cp"; c.textContent = "Copy";
+        var full = plain(got), c = document.createElement("button"); c.type = "button"; c.className = "cp"; c.textContent = "Copy";
         c.onclick = function () { navigator.clipboard.writeText(full).then(function () { c.textContent = "Copied"; }, function () {}); };
         w.appendChild(c);
       });
