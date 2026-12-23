@@ -380,6 +380,16 @@ async function gemini(env, ctx, keys, messages, stream, hard) {
   return json({ a: a.replace("[[GROUPS]]", "").trim() });
 }
 
+// routine / class / exam chaile age section jene nite hobe (model er upor chhara hoy na)
+const NEEDS_GROUP = /routine|schedule|\bclass(es)?\b|\bexams?\b|homework|রুটিন|ক্লাস|পরীক্ষা|বাড়ির কাজ/i;
+const NOT_ROUTINE = /teacher|sir\b|madam|phone|number|roll|java|python|স্যার|ম্যাডাম|শিক্ষক|নম্বর|রোল/i;
+const HAS_GROUP = /(^|[^a-z0-9])[ab]\s*-?\s*[12]($|[^0-9])|(এ|বি)\s*-?\s*[১২12]|(all|sob|shob)\s*(group|section)|(সব|সকল)\s*(গ্রুপ|সেকশন|শাখা)/i;
+function askGroup(q, history) {
+  if (!NEEDS_GROUP.test(q) || NOT_ROUTINE.test(q) || isHard(q, history)) return "";
+  if ([q, ...history.filter(x => x.role === "user").map(x => x.content)].some(t => HAS_GROUP.test(t))) return "";
+  return (/[ঀ-৿]/.test(q) ? "কোন সেকশনের তথ্য চান?" : "Which section do you want?") + "\n[[GROUPS]]";
+}
+
 async function ask(request, env, ctx) {
   if (request.method !== "POST") return json({ error: "POST only" }, 405);
   if (request.headers.get("Origin") !== new URL(request.url).origin) return json({ error: "Not allowed" }, 403);
@@ -418,7 +428,9 @@ async function ask(request, env, ctx) {
 
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", dateStyle: "short" }).format(new Date());
   const now = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", weekday: "long", hour: "2-digit", minute: "2-digit" }).format(new Date());
-  // onker jonno model ke age vebe nite dei, jate vul kom hoy
+  const which = askGroup(q, history);
+  if (which) return json({ a: which });
+  // onker proshno kina
   const math = MATH.test(q);
   const system = `You are a class routine helper for students. Today is ${today}, ${now} (Bangladesh).
 Answer any kind of question: study, general knowledge, math, coding, writing and more.
