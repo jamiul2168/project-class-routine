@@ -37,7 +37,7 @@
     '#ail .m:has(.sc){max-width:100%;width:100%;padding:0;border:0;box-shadow:none;white-space:normal}#ail .tx{padding:12px 15px;margin-bottom:10px;white-space:pre-wrap}',
     '#ail .sc{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:11px;align-items:start;padding:13px 13px 13px 16px;margin-bottom:10px;border-radius:12px;border:1px solid #e9edf6;background:linear-gradient(var(--c),var(--c)) left/5px 100% no-repeat border-box,#fff;box-shadow:0 7px 18px rgba(15,23,42,.09);line-height:1.45}',
     '#ail .sc .ic{grid-row:1/4;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:#f4f6fb;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}',
-    '#ail .sc .tp{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}#ail .sc .tp b{font-size:15.5px}#ail .sc .tg{font-size:11px;padding:2px 9px;border-radius:6px;border:1px solid var(--c);color:var(--c);font-weight:700;white-space:nowrap}',
+    '#ail .sc .tp{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}#ail .sc .tp b{font-size:15.5px;color:#0f172a}#ail .sc .tg{font-size:11px;padding:2px 9px;border-radius:6px;border:1px solid var(--c);color:var(--c);font-weight:700;white-space:nowrap}',
     '#ail .sc .tm{font-size:13.5px;font-weight:700;color:var(--c);margin:4px 0 5px}#ail .sc .mt{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px}#ail .sc .mt span+span{color:var(--c);font-weight:700}'
   ].join("");
   document.head.appendChild(css);
@@ -77,12 +77,26 @@
     var k = Object.keys(N).filter(function (x) { return String(N[x]).toLowerCase() === n; })[0];
     return (k && (C.COL || {})[k]) || "#4f46e5";
   }
+  // subject-er nam dekhe icon
+  var ICONS = [
+    [/draw|অঙ্কন|ড্রইং/i, "M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"],
+    [/electr|ইলেক/i, "M13 2L4 14h7l-1 8 9-12h-7z"],
+    [/math|গণিত|ম্যাথ/i, "M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"],
+    [/physic|পদার্থ|ফিজিক্স/i, "M12 11v2M4 4c4-4 20 12 16 16S0 8 4 4zM20 4c4 4-12 20-16 16S16 0 20 4z"],
+    [/chem|রসায়ন/i, "M9 3h6M10 3v6l-6 11h16L14 9V3"],
+    [/comput|program|কম্পিউটার/i, "M3 4h18v12H3zM8 20h8M12 16v4"]
+  ];
+  var BOOK = "M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14";
+  function icon(name) {
+    var x = ICONS.filter(function (i) { return i[0].test(name); })[0];
+    return svg(x ? x[1] : BOOK);
+  }
   function subCard(kind, body) {
     var f = body.split("|").map(function (x) { return x.trim(); });
-    var name = f[0] || "", time = f[1] || "", teacher = f[2] || "", room = f[3] || "";
+    var name = f[0] || "", time = f[1] || "", teacher = f[2] || "", room = (f[3] || "").replace(/^(room|রুম)\s*[:.-]?\s*/i, "");
     var raw = name.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
     var tag = kind === "E" ? "পরীক্ষা" : room && !/^[\d০-৯]+$/.test(room) ? "ব্যবহারিক" : "তত্ত্বীয়";
-    return '<div class="sc" style="--c:' + color(raw) + '"><span class="ic">' + svg("M4 5a3 3 0 013-2h13v16H7a3 3 0 00-3 2zM4 21V5") + '</span><div class="tp"><b>' + name + '</b><span class="tg">' + tag + '</span></div><div class="tm">' + time + '</div><div class="mt">' +
+    return '<div class="sc" style="--c:' + color(raw) + '"><span class="ic">' + icon(raw) + '</span><div class="tp"><b>' + name + '</b><span class="tg">' + tag + '</span></div><div class="tm">' + time + '</div><div class="mt">' +
       (teacher ? "<span>" + teacher + "</span>" : "") + (room && room !== "-" ? "<span>রুম " + room + "</span>" : "") + "</div></div>";
   }
   function plain(t) {
