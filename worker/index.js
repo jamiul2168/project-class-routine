@@ -63,6 +63,13 @@ export function dayPlan(c, date) { // date = "YYYY-MM-DD"
 }
 const dhakaDate = (plus = 0) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date(Date.now() + plus * 864e5));
 
+// Developer porichiti site er index.html e lekha, database e nei, tai ekhane
+const ABOUT = [
+  "DEVELOPER OF THIS SITE/APP AND AI: Jamiul Hasan (জামিউল হাসান), from Barishal; CST student at Barishal Government Polytechnic Institute; web developer, blogger, content creator, interested in AI and cybersecurity.",
+  "Developer contact: https://facebook.com/jamiul2168",
+  "Why he built it: routine, notice and homework updates were scattered across platforms, so he put everything in one place. The app is free and works offline.",
+];
+
 export function context(c, q = "", phones = {}) {
   const S = (c.settings || [])[0] || {};
   const subject = Object.fromEntries((c.subjects || []).map(s => [s.code, s.name]));
@@ -81,6 +88,8 @@ export function context(c, q = "", phones = {}) {
   const list = (rows, n) => (rows || []).slice(-n)
     .map(({ file, fname, mime, id, ...x }) => cut(JSON.stringify(x)));
   return [
+    ...ABOUT,
+    ...(S.devPhone ? [`Developer phone: ${cut(S.devPhone, 20)}`] : []),
     `GROUPS: ${GROUPS.join(", ")}`,
     "TODAY (already calculated, use as is):", ...dayPlan(c, dhakaDate()),
     "TOMORROW (already calculated, use as is):", ...dayPlan(c, dhakaDate(1)),
@@ -112,22 +121,70 @@ export class AskCounter {
       await this.store.put("log", log.slice(0, 300));
       return new Response("ok");
     }
-    const max = +new URL(request.url).searchParams.get("max");
-    const day = dhakaDate();
-    let v = await this.store.get("v");
-    if (v?.day !== day) v = { day, n: 0 };
-    if (v.n >= max) return new Response("full", { status: 429 });
-    v.n++;
-    await this.store.put("v", v);
-    return new Response("ok");
+    // aj koto token holo (Cloudflare er moto UTC 00:00 = Bangladesh sokal 6 tay reset)
+    const day = new Date().toISOString().slice(0, 10);
+    let v = await this.store.get("tok");
+    if (v?.day !== day) v = { day, i: 0, o: 0 };
+    if (request.method === "POST") {
+      const add = await request.json();
+      v.i += add.i; v.o += add.o;
+      await this.store.put("tok", v);
+    }
+    return Response.json(v);
   }
+}
+// Cloudflare er free limit neuron e: dine 10,000. gemma-4-26b: 10 lakh input token = 9091, output = 27273 neuron.
+const IN = 9091 / 1e6, OUT = 27273 / 1e6;
+const dailyMax = env => +env.DAILY_NEURONS || 10000;
+const counter = (env, init) => env.COUNTER.get(env.COUNTER.idFromName("all")).fetch("https://counter/tokens", init).then(r => r.json());
+
+async function usage(env) {
+  const v = await counter(env), max = dailyMax(env);
+  const used = v.i + v.o, neurons = v.i * IN + v.o * OUT;
+  // baki token ta andaj: aj porjonto input/output er je onupat, sei hisabe
+  const rate = used ? neurons / used : (IN * 9 + OUT) / 10;
+  return { used, input: v.i, output: v.o, left: Math.floor(Math.max(max - neurons, 0) / rate), percent: Math.min(100, Math.round(neurons / max * 100)), full: neurons >= max };
+}
+
+// GET /api/ailimit: aj shobar mile koto token holo, koto baki
+async function aiLimit(env) {
+  if (!env.COUNTER) return json({ error: "No counter" }, 503);
+  return json(await usage(env));
 }
 async function underDailyLimit(env) {
   if (!env.COUNTER) return true;
+  try { return !(await usage(env)).full; } catch (e) { console.error(e); return true; }
+}
+
+// model usage na dile lekhar doirgho theke andaj
+const guess = text => Math.ceil(String(text).length / 3);
+async function count(env, u, input, output) {
+  if (!env.COUNTER) return;
   try {
-    const stub = env.COUNTER.get(env.COUNTER.idFromName("all"));
-    return (await stub.fetch("https://counter/?max=" + (+env.DAILY_LIMIT || 500))).status !== 429;
-  } catch (e) { console.error(e); return true; }
+    await counter(env, { method: "POST", body: JSON.stringify({ i: u?.prompt_tokens || guess(input), o: u?.completion_tokens || guess(output) }) });
+  } catch (e) { console.error(e); }
+}
+async function countStream(env, stream, input) {
+  let text = "", u = null, buf = "";
+  try {
+    const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
+    for (;;) {
+      const { value, done } = await reader.read();
+      buf += done ? "\n" : value;
+      const lines = buf.split("\n"); buf = lines.pop();
+      for (const l of lines) {
+        if (!l.startsWith("data:")) continue;
+        try {
+          const j = JSON.parse(l.slice(5));
+          const d = j.choices?.[0]?.delta || {};
+          text += (d.content || "") + (d.reasoning_content || d.reasoning || "") + (j.response || "");
+          if (j.usage) u = j.usage;
+        } catch {}
+      }
+      if (done) break;
+    }
+  } catch (e) { console.error(e); }
+  await count(env, u, input, text);
 }
 
 async function addLog(env, c, body, q) {
@@ -206,12 +263,20 @@ ${data}`;
     const stream = body.s === 1;
     const out = await env.AI.run(MODEL, {
       stream,
+      ...(stream ? { stream_options: { include_usage: true } } : {}),
       messages: [{ role: "system", content: system }, ...history, { role: "user", content: q }],
       max_tokens: math ? 5000 : 2500,
       temperature: 0.2,
       chat_template_kwargs: { enable_thinking: math },
     });
-    if (stream) return new Response(out, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" } });
+    const input = system + q + history.map(x => x.content).join("");
+    const later = p => (ctx ? ctx.waitUntil(p) : p);
+    if (stream) {
+      const [send, keep] = out.tee();
+      await later(countStream(env, keep, input));
+      return new Response(send, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+    await later(count(env, out?.usage, input, out?.choices?.[0]?.message?.content || out?.response || ""));
     const a = out?.choices?.[0]?.message?.content || out?.response;
     const long = out?.choices?.[0]?.finish_reason === "length";
     return a ? json({ a: a.replace("[[GROUPS]]", "").trim() + (long ? "\n\n(উত্তরটা বড় হওয়ায় শেষ হয়নি। \"বাকিটা দাও\" লিখুন।)" : "") }) : json({ error: "উত্তর পাওয়া যায়নি।" }, 502);
@@ -224,6 +289,7 @@ ${data}`;
 export default {
   fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
+    if (path === "/api/ailimit") return aiLimit(env);
     if (path === "/api/ailog") return aiLog(request, env);
     return path === "/api/ask" ? ask(request, env, ctx) : env.ASSETS.fetch(request);
   },

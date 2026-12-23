@@ -88,6 +88,13 @@
     });
     m.appendChild(d); log.scrollTop = log.scrollHeight;
   }
+  function short(n) { return n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1000 ? (n / 1000).toFixed(1) + "K" : String(n); }
+  // aj shobar mile koto use holo ar koto baki
+  function quota() {
+    fetch("/api/ailimit", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (typeof j.used === "number") $("ags").textContent = "● Online · Tokens used " + short(j.used) + " · left ~" + short(j.left);
+    }).catch(function () {});
+  }
   function reset() {
     chat++; hist = []; busy = false; send.disabled = false; log.innerHTML = ""; $("ais").hidden = false;
     add("<b>Hi, I’m your AI Assistant.</b>\nAsk me about classes, exams, notices, students or your studies. You can write in English or Bangla.");
@@ -140,7 +147,7 @@
       })
       .then(function () {
         if (id !== chat) return;
-        busy = false; send.disabled = false;
+        busy = false; send.disabled = false; setTimeout(quota, 1200);
         if (!got) return;
         if (cut) { got += "\n\n(উত্তরটা বড় হওয়ায় শেষ হয়নি। \"বাকিটা দাও\" লিখুন।)"; paint(); }
         else if (!done) { got += "\n\n(উত্তরটা অসম্পূর্ণ থাকতে পারে।)"; paint(); }
@@ -151,7 +158,7 @@
         w.appendChild(c);
       });
   }
-  b.onclick = function () { $("ags").textContent = "● Online"; p.hidden = false; b.hidden = true; b.style.display = "none"; };
+  b.onclick = function () { $("ags").textContent = "● Online"; quota(); p.hidden = false; b.hidden = true; b.style.display = "none"; };
   $("aix").onclick = function () { p.hidden = true; b.hidden = false; b.style.display = ""; };
   $("ain").onclick = reset;
   $("aif").onsubmit = function (e) { e.preventDefault(); ask(q.value); };

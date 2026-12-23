@@ -1,0 +1,23 @@
+name = "tg-key"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+# Run the Worker close to its database, so each query has a shorter round trip
+[placement]
+mode = "smart"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tgkeys"
+database_id = "eb432e60-8ded-4d97-9053-0cf2cb987958"
+
+# APK storage for in-app updates (private repo friendly). The bucket is created by the workflows.
+[[r2_buckets]]
+binding = "APK"
+bucket_name = "tgdl-apk"
+
+# No-login mode (set in Cloudflare dashboard -> Worker -> Settings -> Variables and Secrets):
+#   DL_BOT_TOKENS   (secret)  download bot token(s) from BotFather, comma separated
+#   RESOLVE_SECRET  (secret)  same value as APP_RESOLVE_SECRET on the stream Worker (16+ characters)
+[vars]
+STREAM_URL = "https://movieden.stream.jhbd.site"

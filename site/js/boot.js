@@ -32,7 +32,9 @@ const __goApp=c=>{
 const crDeptLbl=l=>{l=String(l||"").trim();return !l||/^department:?$/i.test(l)?"Dept.":l};
 const iso0=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const crNum=v=>{const n=parseInt(String(v==null?"":v).replace(/[\u09e6-\u09ef]/g,c=>c.charCodeAt(0)-2534).replace(/\D/g,""),10);return n>=10&&n<=120?n:0};
-window.__buildCfg=c=>{
+// developer phone ashe Admin > Settings theke; na thakle number ar Call button lukano
+const crDevPhone=v=>{const n=String(v||"").replace(/[\u09e6-\u09ef]/g,c=>c.charCodeAt(0)-2534).replace(/[^\d+]/g,"");const set=()=>{const box=document.querySelector(".dvcr");if(!box)return;const t=box.querySelector(".dvph2"),a=box.querySelector("a.call");if(t){t.textContent=n;t.style.display=n?"":"none"}if(a){if(n)a.href="tel:"+n;a.style.display=n?"":"none"}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",set);else set()};
+window.__buildCfg=c=>{  crDevPhone(c&&c.settings&&c.settings[0]&&c.settings[0].devPhone);
  if(!c||!c.routine||!c.routine.length)return false;
  const S=(c.settings&&c.settings[0])||{},sb=c.subjects||[],tc=c.teachers||[],by=Object.fromEntries(sb.map(x=>[x.code,x]));
  const rt=g=>{const o={};c.routine.filter(r=>r.g===g).forEach(r=>(o[r.day]=o[r.day]||[]).push([r.code,r.t,r.room,+r.a,+r.z,String(r.bl||"").trim()]));for(const d in o)o[d].sort((x,y)=>x[3]-y[3]);return o};
