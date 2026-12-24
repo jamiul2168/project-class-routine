@@ -2177,3 +2177,5 @@ html body .overlay .item{background-color:rgba(255,255,255,.62) !important}
 
 /* AI uttorer button: lekha bhangbe na, jayga na hole porer line e jabe */
 html body #ail .m button.cp{flex:0 0 auto;white-space:nowrap !important;overflow-wrap:normal !important;word-break:normal !important}
+
+html body .wd-e{-webkit-text-fill-color:initial !important;color:#000 !important;background:none !important}
