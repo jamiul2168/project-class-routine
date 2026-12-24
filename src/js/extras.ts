@@ -619,6 +619,7 @@
   }
   var blobB64 = function (bl) { return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(",")[1] || ""); }; fr.onerror = rej; fr.readAsDataURL(bl); }); };
   var up = { list: [], busy: false, packing: false, total: 0, done: 0 };
+  var MAXN = 150; /* photos in one batch */
   var digits = function (v) { return String(v || "").replace(/[০-৯]/g, function (c) { return BN.indexOf(c); }).trim(); };
   function stuList() { return (window.__C && window.__C.STU) || []; }
   /* রোল থেকে ছাত্রের নাম: আগে বাছা গ্রুপে, না পেলে অন্য গ্রুপে */
@@ -637,19 +638,24 @@
     el.textContent = x ? "✓ " + x.name : r && stuList().length ? "Roll not found in the list" : "";
     mBtn();
   }
+  function mLoad() {
+    var o = $("mmpg"); if (!o) return;
+    var on = up.busy || up.packing; o.hidden = !on; if (!on) return;
+    var done = up.busy ? up.done : up.pk.done, total = (up.busy ? up.total : up.pk.total) || 1, pc = Math.round(done / total * 100);
+    var url = up.busy ? (up.list[0] || {}).url : (up.list[up.list.length - 1] || {}).url, im = o.querySelector(".mmu-now img"), card = o.querySelector(".mmu-now");
+    if (url && im.getAttribute("src") !== url) { im.src = url; card.classList.remove("dev"); void card.offsetWidth; card.classList.add("dev"); }
+    if (!url) im.removeAttribute("src");
+    o.querySelector("h3").textContent = up.busy ? "Saving your memories" : "Getting photos ready";
+    o.querySelector(".mmu-n").textContent = done + " of " + total + (up.busy ? " sent" : " ready");
+    o.querySelector(".mmu-p").textContent = pc + "%";
+    var bar = o.querySelector(".mmu-bar"); bar.setAttribute("aria-valuenow", String(pc)); (bar.firstChild as HTMLElement).style.width = pc + "%";
+  }
   function mBtn() {
+    mLoad();
     var b = $("mmsend"); if (!b) return;
     var n = up.list.length;
     b.disabled = up.busy || up.packing || !n || !digits($("mmr").value) || (stuList().length > 0 && !findStu());
     b.innerHTML = SEND + '<span>' + (up.busy ? "Sending…" : n > 1 ? "Send " + n + " photos" : "Send") + "</span>";
-    var pg = $("mmpg");
-    if (pg) {
-      var pc = Math.round((up.done / (up.total || 1)) * 100);
-      pg.hidden = !up.busy;
-      pg.querySelector("span").textContent = up.done + " of " + up.total + " photos sent";
-      pg.querySelector("b").textContent = String(pc) + "%";
-      pg.querySelector("i").style.width = Math.max(pc, 8) + "%";
-    }
   }
   function mPrev() {
     var pv = $("mmprev"); if (!pv) return;
@@ -664,9 +670,10 @@
     files = files.filter(function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name); });
     if (!files.length) return;
     if (up.packing) return mSt("Still preparing the last photos. Try again in a moment.", 1);
-    var bad = 0, list = up.list;
-    up.packing = true; mBtn();
-    for (var i = 0; i < files.length; i++) {
+    var bad = 0, list = up.list, over = Math.max(0, list.length + files.length - MAXN);
+    if (over) files = files.slice(0, files.length - over);
+    up.packing = true; up.stopPack = false; up.pk = { done: 0, total: files.length }; mBtn();
+    for (var i = 0; i < files.length && !up.stopPack; i++) {
       mSt("Preparing photos… " + String(i + 1) + "/" + String(files.length));
       try {
         var bl = await compress(files[i]);
@@ -674,14 +681,47 @@
         if (up.busy) up.total++;
         mPrev();
       } catch (e) { bad++; }
+      up.pk.done = i + 1; mLoad();
     }
     up.packing = false;
-    mSt(bad ? bad + " photo(s) could not be read" : "", 1);
+    var note = [];
+    if (bad) note.push(bad + " photo(s) could not be read");
+    if (over) note.push("Only " + MAXN + " photos at a time, so " + over + " were left out");
+    mSt(note.join(". "), 1);
     mBtn();
   }
   function mPick(input) {
     var files = Array.prototype.slice.call(input.files || []); input.value = "";
     return mAdd(files);
+  }
+  function isImg(f) { return f.name.charAt(0) !== "." && (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)); }
+  function mFolderName(name) { var t = $("mmt"); if (t && !t.value.trim() && name) t.value = name.slice(0, 80); }
+  function mPickDir(input) {
+    var files = Array.prototype.slice.call(input.files || []); input.value = "";
+    var imgs = files.filter(isImg).sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+    if (!imgs.length) return mSt("No photos found in that folder", 1);
+    mFolderName(String(imgs[0].webkitRelativePath || "").split("/")[0]);
+    return mAdd(imgs);
+  }
+  /* dragged folders (computer): walk the folder tree */
+  async function mDrop(dt) {
+    var entries = Array.prototype.map.call(dt.items || [], function (it) { return it.webkitGetAsEntry && it.webkitGetAsEntry(); }).filter(Boolean);
+    var plain = Array.prototype.slice.call(dt.files || []);
+    if (!entries.some(function (e) { return e.isDirectory; })) return mAdd(plain);
+    var out = [];
+    async function walk(e) {
+      if (out.length > MAXN) return;
+      if (e.isFile) { try { var f = await new Promise<File>(function (res, rej) { e.file(res, rej); }); if (isImg(f)) out.push(f); } catch (x) {} return; }
+      var rd = e.createReader(), part;
+      do {
+        part = await new Promise<any[]>(function (res) { rd.readEntries(res, function () { res([]); }); });
+        for (var i = 0; i < part.length; i++) await walk(part[i]);
+      } while (part.length);
+    }
+    for (var i = 0; i < entries.length; i++) await walk(entries[i]);
+    if (!out.length) return mSt("No photos found in that folder", 1);
+    mFolderName(entries.filter(function (e) { return e.isDirectory; })[0].name);
+    return mAdd(out);
   }
   async function mPost(body) {
     for (var t = 1; ; t++) {
@@ -704,7 +744,9 @@
     var g0 = GRPS.indexOf(sv.g) >= 0 ? sv.g : GRPS.indexOf(dg) >= 0 ? dg : "A1";
     $("mmmb").innerHTML = '<button type="button" class="gpb mmback" data-back>← Back to gallery</button>' +
       '<p class="nzmeta">Send photos of good class moments. They appear in the gallery after the admin approves them.</p>' +
-      '<label class="mmpick"><input type="file" id="mmf" accept="image/*" multiple hidden><span id="mmpl"></span></label><div class="mmprev" id="mmprev" hidden></div>' +
+      '<label class="mmpick"><input type="file" id="mmf" accept="image/*" multiple hidden><span id="mmpl"></span></label>' +
+      ('webkitdirectory' in document.createElement("input") ? '<label class="mmpick"><input type="file" id="mmd" webkitdirectory multiple hidden><span>📁 Upload a whole folder</span></label>' : "") +
+      '<div class="mmprev" id="mmprev" hidden></div>' +
       '<div class="mmfld"><select id="mmg" aria-label="Group">' + GRPS.map(function (g) { return '<option' + (g === g0 ? " selected" : "") + '>' + g + '</option>'; }).join("") + '</select><input id="mmr" type="text" inputmode="numeric" maxlength="12" placeholder="Your roll number" value="' + esc(sv.r || "") + '"></div><div class="mmnm" id="mmnm" role="status"></div>' +
       '<input class="mmin" id="mmt" type="text" maxlength="80" placeholder="Title (optional)"><textarea class="mmin" id="mmx" maxlength="300" rows="2" placeholder="Caption (optional)"></textarea>' +
       '<button type="button" class="gpb p mmsend" id="mmsend" disabled>' + SEND + '<span>Send</span></button><div class="mmst" id="mmst" role="status"></div>';
@@ -778,6 +820,7 @@
     }, { passive: true });
     mModal.addEventListener("change", function (e) {
       if (e.target.id === "mmf") return mPick(e.target);
+      if (e.target.id === "mmd") return mPickDir(e.target);
       if (e.target.id === "mmg") mName();
     });
     mModal.addEventListener("input", function (e) { if (e.target.id === "mmr") mName(); });
@@ -797,12 +840,12 @@
       mModal.addEventListener(n, function (e) {
         if (mView !== "form" || !e.dataTransfer) return;
         e.preventDefault();
-        if (n === "drop") mAdd(Array.prototype.slice.call(e.dataTransfer.files));
+        if (n === "drop") mDrop(e.dataTransfer);
       });
     });
     var ov = document.createElement("div"); ov.id = "mmpg"; ov.className = "mmload"; ov.hidden = true; ov.setAttribute("role", "status");
-    ov.innerHTML = '<div class="mmpg"><svg class="mmvan" viewBox="0 0 300 120" aria-hidden="true"><path class="road" d="M0 108H300" stroke="#94a3b8" stroke-width="4" stroke-dasharray="14 10"/><g class="car"><path d="M10 62h28M2 76h36M16 90h22" stroke="#a5b4fc" stroke-width="4" stroke-linecap="round"/><rect x="50" y="38" width="120" height="60" rx="8" fill="#6366f1"/><path d="M170 52h36l26 24v22h-62z" fill="#db2777"/><path d="M178 60h25l17 17h-42z" fill="#e0f2fe"/><rect x="62" y="48" width="30" height="36" rx="3" fill="#fff"/><rect x="65" y="51" width="24" height="24" fill="#fb923c"/><rect x="95" y="48" width="30" height="36" rx="3" fill="#fff"/><rect x="98" y="51" width="24" height="24" fill="#34d399"/><rect x="128" y="48" width="30" height="36" rx="3" fill="#fff"/><rect x="131" y="51" width="24" height="24" fill="#38bdf8"/><g fill="#1e293b" stroke="#fff" stroke-width="5"><circle cx="84" cy="100" r="13"/><circle cx="199" cy="100" r="13"/></g></g><text x="270" y="72" font-size="36" text-anchor="middle">☁️</text></svg><div class="mmpgt"><span></span><b></b></div><div class="mmpgb"><i></i></div><button type="button">Cancel</button></div>';
-    ov.querySelector("button").onclick = function () { up.stop = true; if (up.ac) up.ac.abort(); };
+    ov.innerHTML = '<div class="mmu"><div class="mmu-stage" aria-hidden="true"><span class="mmu-back a"></span><span class="mmu-back b"></span><figure class="mmu-now"><img alt=""><figcaption>memories ♥</figcaption></figure><i style="--x:8%;--d:0s">✦</i><i style="--x:88%;--d:.7s">♥</i><i style="--x:18%;--d:1.4s">♥</i><i style="--x:78%;--d:2.1s">✦</i></div><h3></h3><div class="mmu-meta"><span class="mmu-n"></span><b class="mmu-p"></b></div><div class="mmu-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span></span></div><p>Keep this page open</p><button type="button">Cancel</button></div>';
+    ov.querySelector("button").onclick = function () { if (up.packing) up.stopPack = true; else { up.stop = true; if (up.ac) up.ac.abort(); } };
     document.body.appendChild(ov);
     var o = $("mmo"); if (o) o.onclick = function () { mShown = PAGE; mRender(); openM(mModal); };
     mTile(); setInterval(mTile, 20000);

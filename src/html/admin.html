@@ -1303,11 +1303,19 @@ async function feedback(stale){const L=await api("/api/feedbacks");if(stale())re
  list()}
 
 async function memsub(stale){let L=await api("/api/memsub");if(stale())return;
- const draw=()=>{$("#main").innerHTML=`<div class=ph><div><p class=crumb>Daily work</p><h1>Student photos</h1><p>${L.length?L.length+" photo"+(L.length==1?"":"s")+" waiting for your approval. Approved photos appear in Memories for everyone.":"Photos that students upload for Memories wait here until you approve them."}</p></div></div>${L.length?`<div class=list>${L.map((x,i)=>`<div class=it style="align-items:flex-start;gap:12px"><img src="${esc(fileUrl(x.file))}" alt="" loading=lazy style="width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none;background:#eef"><div class=bd><b>${esc(x.name||"")} · ${esc(x.g)} · Roll ${esc(x.roll)}</b><span>${esc(x.title||"No title")}${x.msg?" · "+esc(x.msg):""}</span><span>${ago(x.at)}</span><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn s" data-ok=${i}>${ic("check",18)}Approve</button><button class="btn d" data-no=${i}>${ic("trash",18)}Reject</button></div></div></div>`).join("")}</div>`:`<div class=empty><b>No photos waiting</b></div>`}`;
-  $("#main").querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>act(+b.dataset.ok,1));
-  $("#main").querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>act(+b.dataset.no,0))};
- const act=async(i,ap)=>{const x=L[i];if(!x)return;if(!ap&&!await confirmBox("Reject this photo?","The photo is deleted permanently.","Reject",1))return;
-  try{await api("/api/memsub/act",{id:x.id,approve:ap?1:0});L.splice(i,1);toast(ap?"Approved. It is now in Memories.":"Photo rejected");draw();refresh().catch(()=>{})}catch(e){toast(e.message,1)}};
+ let G=[],busy=0;
+ const btn=(cls,a,icon,t)=>`<button class="btn ${cls}" ${a}>${ic(icon,18)}${t}</button>`;
+ const draw=()=>{const M=new Map();L.forEach(x=>{const k=x.album?x.album+"|"+x.g+"|"+x.roll:"id"+x.id;(M.get(k)||M.set(k,[]).get(k)).push(x)});G=[...M.values()];G.forEach(g=>g.sort((a,b)=>a.id-b.id));
+  $("#main").innerHTML=`<div class=ph><div><p class=crumb>Daily work</p><h1>Student photos</h1><p>${L.length?L.length+" photo"+(L.length==1?"":"s")+" in "+G.length+" request"+(G.length==1?"":"s")+" waiting for your approval. Approved photos appear in Memories for everyone.":"Photos that students upload for Memories wait here until you approve them."}</p></div></div>${L.length?`<div class=list>${G.map((g,i)=>{const x=g[0],n=g.length;return`<div class=it style="align-items:flex-start"><div class=bd><b>${esc(x.name||"")} · ${esc(x.g)} · Roll ${esc(x.roll)}</b><span>${esc(x.title||"No title")}${x.msg?" · "+esc(x.msg):""}</span><span>${n} photo${n>1?"s":""} · ${ago(x.at)}</span><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px">${g.map(p=>`<div style="position:relative"><a href="${esc(fileUrl(p.file))}" target=_blank rel=noopener aria-label="Open photo"><img src="${esc(fileUrl(p.file))}" alt="" loading=lazy style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block;background:#eef"></a>${n>1?`<button data-one=${p.id} aria-label="Reject this photo" style="position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(15,23,42,.75);color:#fff;font-size:18px;line-height:1;cursor:pointer">×</button>`:""}</div>`).join("")}</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${btn("s",`data-ok=${i}`,"check",n>1?"Approve all "+n:"Approve")}${btn("d",`data-no=${i}`,"trash",n>1?"Reject all":"Reject")}</div></div></div>`}).join("")}</div>`:`<div class=empty><b>No photos waiting</b></div>`}`;
+  $("#main").querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>act(G[+b.dataset.ok],1));
+  $("#main").querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>act(G[+b.dataset.no],0));
+  $("#main").querySelectorAll("[data-one]").forEach(b=>b.onclick=()=>act(L.filter(x=>x.id==b.dataset.one),0))};
+ const act=async(rows,ap)=>{if(busy||!rows||!rows.length)return;const n=rows.length;
+  if(!ap&&!await confirmBox(n>1?"Reject these "+n+" photos?":"Reject this photo?",n>1?"The photos are deleted permanently.":"The photo is deleted permanently.","Reject",1))return;
+  busy=1;const ids=rows.map(x=>x.id),size=ap?90:15;
+  try{for(let i=0;i<ids.length;i+=size){const part=ids.slice(i,i+size);await api("/api/memsub/act",{ids:part,approve:ap?1:0});L=L.filter(x=>!part.includes(x.id))}
+   toast((n>1?n+" photos ":"Photo ")+(ap?"approved":"rejected"))}catch(e){toast(e.message,1);try{L=await api("/api/memsub")}catch(x){}}
+  busy=0;if(stale())return;draw();refresh().catch(()=>{})};
  draw()}
 
 setInterval(()=>{if(!document.hidden&&TK&&ME)refresh().then(badges).catch(()=>{})},6e4);
