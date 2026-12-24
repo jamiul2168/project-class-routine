@@ -548,51 +548,67 @@
   var PAGE = 12, mShown = PAGE, mList = [], mModal, lb, lbI = 0;
   var fileUrl = function (id, dl) { return (typeof CR_API === "string" ? CR_API : "") + "/api/file/" + encodeURIComponent(id) + (dl ? "?dl=1" : ""); };
   function memories() {
-    var L = ((window.__C && window.__C.MEM) || []).map(function (x, i) { return { t: x.t, d: x.d, x: x.x, f: x.f, n: x.n, o: i }; });
+    var L = ((window.__C && window.__C.MEM) || []).map(function (x, i) { return { t: x.t, d: x.d, x: x.x, f: x.f, n: x.n, al: x.al, by: x.by, o: i }; });
     L.sort(function (a, b) { if (a.d && b.d) return a.d < b.d ? 1 : a.d > b.d ? -1 : a.o - b.o; if (a.d) return -1; if (b.d) return 1; return a.o - b.o; });
     return L;
   }
   function dLabel(d) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return "";
-    return bn(+m[3]) + " " + MO[+m[2] - 1] + " " + bn(m[1]);
+    return String(+m[3]) + " " + EMO[+m[2] - 1] + " " + String(m[1]);
   }
   function mTile() {
     var el = $("mmc"); if (!el) return;
     var n = ((window.__C && window.__C.MEM) || []).length;
-    el.textContent = n ? bn(n) + "টি ছবি" : "ছবি দিন";
+    el.textContent = n ? n + (n > 1 ? " photos" : " photo") : "Add photos";
   }
+  var EMO = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var SEND = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>';
   var mView = "grid";
-  var upBtn = '<button type="button" class="gpb p mmupb" data-up>' + ico("plus") + 'ছবি আপলোড করুন</button>';
+  var upBtn = '<button type="button" class="gpb p mmupb" data-up>' + ico("plus") + 'Upload photos</button>';
+  function byTag(x) { return x.by ? '<span class="mmdt mmby">👤 ' + esc(x.by) + "</span>" : ""; }
   function mRender() {
     mView = "grid";
     mList = memories();
-    $("mms").textContent = mList.length ? bn(mList.length) + "টি ছবি" : "";
+    var albums = {}, seen = {};
+    mList.forEach(function (x) { if (x.al) (albums[x.al] = albums[x.al] || []).push(x); });
+    $("mms").textContent = mList.length ? mList.length + " photos" : "";
     var b = $("mmmb");
-    if (!mList.length) { b.innerHTML = upBtn + '<div class="mmem"><div class="mmei">' + ico("cam") + '</div><b>এখনো কোনো স্মৃতি যোগ হয়নি</b><span>ক্লাসের সুন্দর মুহূর্তের ছবি যোগ হলে এখানে দেখা যাবে।</span></div>'; return; }
+    if (!mList.length) { b.innerHTML = upBtn + '<div class="mmem"><div class="mmei">' + ico("cam") + '</div><b>No memories yet</b><span>Photos of good class moments will appear here.</span></div>'; return; }
     var h = upBtn, last = "";
-    mList.slice(0, mShown).forEach(function (x, i) {
-      var g = x.d ? MO[+x.d.slice(5, 7) - 1] + " " + bn(x.d.slice(0, 4)) : "অন্যান্য";
+    var tiles = mList.filter(function (x) { if (!x.al || albums[x.al].length < 2) return true; if (seen[x.al]) return false; return (seen[x.al] = true); });
+    tiles.slice(0, mShown).forEach(function (x) {
+      var i = mList.indexOf(x), al = x.al && albums[x.al].length > 1 ? albums[x.al] : null;
+      var g = x.d ? EMO[+x.d.slice(5, 7) - 1] + " " + String(x.d.slice(0, 4)) : "Others";
       if (g !== last) { if (last) h += "</div>"; h += '<div class="mmh">' + g + '</div><div class="mmg">'; last = g; }
-      h += '<button type="button" class="mmt" data-i="' + i + '" aria-label="' + esc(x.t || "ছবি") + '"><img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'bad\');this.remove()">' +
-        '<span class="mmcap">' + esc(x.t || dLabel(x.d) || "স্মৃতি") + '</span>' + (x.t && x.d ? '<span class="mmdt">' + esc(dLabel(x.d)) + '</span>' : "") + "</button>";
+      h += '<button type="button" class="mmt' + (al ? " mmfolder" : "") + '" ' + (al ? 'data-al="' + esc(x.al) : 'data-i="' + i) + '" aria-label="' + esc(x.t || "Photo") + '"><img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'bad\');this.remove()">' + (al ? '<span class="mmcount">📁 ' + al.length + "</span>" : "") +
+        '<span class="mmcap">' + esc(x.t || dLabel(x.d) || "Memory") + '</span>' + (x.t && x.d ? '<span class="mmdt">' + esc(dLabel(x.d)) + '</span>' : "") + byTag(x) + "</button>";
     });
     h += "</div>";
-    if (mList.length > mShown) h += '<button type="button" class="gpb mmmore" data-more>আরও দেখুন (' + bn(mList.length - mShown) + 'টি বাকি)</button>';
+    if (tiles.length > mShown) h += '<button type="button" class="gpb mmmore" data-more>See more (' + (tiles.length - mShown) + ' left)</button>';
     b.innerHTML = h;
+  }
+  function mFolder(id) {
+    mView = "album";
+    mList = memories().filter(function (x) { return x.al === id; });
+    var name = (mList[0] && mList[0].t) || "Album";
+    $("mms").textContent = mList.length + " photos";
+    $("mmmb").innerHTML = '<button type="button" class="gpb mmback" data-back>← Back to gallery</button><div class="mmh">📁 ' + esc(name) + '</div><div class="mmg">' +
+      mList.map(function (x, i) { return '<button type="button" class="mmt" data-i="' + i + '" aria-label="' + esc(x.t || "Photo") + '"><img src="' + esc(fileUrl(x.f)) + '" alt="" loading="lazy" decoding="async"><span class="mmcap">' + esc(x.t || dLabel(x.d) || "Memory") + "</span>" + byTag(x) + "</button>"; }).join("") + "</div>";
+    $("mmmb").scrollTop = 0;
   }
   var GRPS = ["A1", "B1", "A2", "B2"];
   function compress(file) {
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(file), im = new Image();
-      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error("ছবিটি পড়া যায়নি, অন্য ছবি বেছে নিন")); };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error("Could not read this photo. Choose another.")); };
       im.onload = function () {
         URL.revokeObjectURL(url);
         var sc = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), cw = Math.round(im.naturalWidth * sc), ch = Math.round(im.naturalHeight * sc), q = 0.8, cv = document.createElement("canvas"), cx = cv.getContext("2d");
         function draw() { cv.width = cw; cv.height = ch; cx.fillStyle = "#fff"; cx.fillRect(0, 0, cw, ch); cx.drawImage(im, 0, 0, cw, ch); }
         function go() {
           cv.toBlob(function (bl) {
-            if (!bl) return rej(new Error("ছবিটি ছোট করা যায়নি"));
-            if (bl.size > 520000) { if (q > 0.45) { q -= 0.1; return go(); } if (cw > 640) { cw = Math.round(cw * 0.8); ch = Math.round(ch * 0.8); q = 0.7; draw(); return go(); } return rej(new Error("ছবিটি অনেক বড়, অন্য ছবি বেছে নিন")); }
+            if (!bl) return rej(new Error("Could not resize the photo"));
+            if (bl.size > 520000) { if (q > 0.45) { q -= 0.1; return go(); } if (cw > 640) { cw = Math.round(cw * 0.8); ch = Math.round(ch * 0.8); q = 0.7; draw(); return go(); } return rej(new Error("This photo is too large. Choose another.")); }
             res(bl);
           }, "image/jpeg", q);
         }
@@ -618,41 +634,49 @@
     var r = digits($("mmr").value), x = findStu();
     if (x && x.g && GRPS.indexOf(x.g) >= 0) $("mmg").value = x.g;
     el.className = "mmnm" + (x ? " ok" : r && stuList().length ? " no" : "");
-    el.textContent = x ? "✓ " + x.name : r && stuList().length ? "এই রোল তালিকায় পাওয়া যায়নি" : "";
+    el.textContent = x ? "✓ " + x.name : r && stuList().length ? "Roll not found in the list" : "";
     mBtn();
   }
   function mBtn() {
     var b = $("mmsend"); if (!b) return;
     var n = up.list.length;
     b.disabled = up.busy || up.packing || !n || !digits($("mmr").value) || (stuList().length > 0 && !findStu());
-    b.textContent = up.busy ? "পাঠানো হচ্ছে…" : n > 1 ? bn(n) + "টি ছবি পাঠান" : "পাঠান";
-    var pg = $("mmpg"); if (pg) { pg.hidden = !up.busy; pg.max = up.total || 1; pg.value = up.done; }
+    b.innerHTML = SEND + '<span>' + (up.busy ? "Sending…" : n > 1 ? "Send " + n + " photos" : "Send") + "</span>";
+    var pg = $("mmpg");
+    if (pg) {
+      var pc = Math.round((up.done / (up.total || 1)) * 100);
+      pg.hidden = !up.busy;
+      pg.querySelector("span").textContent = up.done + " of " + up.total + " photos sent";
+      pg.querySelector("b").textContent = String(pc) + "%";
+      pg.querySelector("i").style.width = Math.max(pc, 8) + "%";
+    }
   }
   function mPrev() {
     var pv = $("mmprev"); if (!pv) return;
-    pv.hidden = !up.list.length;
-    pv.innerHTML = up.list.map(function (p, i) { return '<figure class="mmpv"><img alt="" src="' + p.url + '"><button type="button" data-rm="' + i + '"' + (up.busy ? " hidden" : "") + ' aria-label="ছবিটি বাদ দিন">' + ico("x") + '</button></figure>'; }).join("");
-    $("mmpl").innerHTML = ico("cam") + (up.list.length ? " আরও ছবি যোগ করুন" : " ছবি বাছুন (যত খুশি)");
+    var sentList = up.sent || [], items = sentList.concat(up.list);
+    pv.hidden = !items.length;
+    pv.innerHTML = items.map(function (p, k) { var i = k - sentList.length, st = !up.busy ? "" : i < 0 ? "ok" : i === 0 ? "now" : "wait"; return '<figure class="mmpv ' + st + '"><img alt="" src="' + p.url + '"><button type="button" data-rm="' + i + '"' + (up.busy ? " hidden" : "") + ' aria-label="Remove photo">' + ico("x") + '</button>' + (st === "ok" ? '<span class="mmtk">✓</span>' : st === "now" ? '<span class="mmtk">⏳</span>' : "") + "</figure>"; }).join("");
+    $("mmpl").innerHTML = ico("cam") + (up.list.length ? " Add more photos" : " Choose photos (as many as you like)");
     mBtn();
   }
+  function mId() { return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (n) { return (n < 16 ? "0" : "") + n.toString(16); }).join(""); }
   async function mAdd(files) {
     files = files.filter(function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name); });
     if (!files.length) return;
-    if (up.packing) return mSt("আগের ছবিগুলো তৈরি হচ্ছে, একটু পরে আবার বাছুন", 1);
+    if (up.packing) return mSt("Still preparing the last photos. Try again in a moment.", 1);
     var bad = 0, list = up.list;
     up.packing = true; mBtn();
     for (var i = 0; i < files.length; i++) {
-      mSt("ছবি তৈরি হচ্ছে… " + bn(i + 1) + "/" + bn(files.length));
+      mSt("Preparing photos… " + String(i + 1) + "/" + String(files.length));
       try {
         var bl = await compress(files[i]);
-        var cid = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (n) { return (n < 16 ? "0" : "") + n.toString(16); }).join("");
-        list.push({ blob: bl, url: URL.createObjectURL(bl), cid: cid });
+        list.push({ blob: bl, url: URL.createObjectURL(bl), cid: mId() });
         if (up.busy) up.total++;
         mPrev();
       } catch (e) { bad++; }
     }
     up.packing = false;
-    mSt(bad ? bn(bad) + "টি ছবি পড়া যায়নি" : "", 1);
+    mSt(bad ? bad + " photo(s) could not be read" : "", 1);
     mBtn();
   }
   function mPick(input) {
@@ -668,54 +692,66 @@
       } catch (e) { r = null; }
       clearTimeout(tm);
       if (r && r.ok && j.ok) return;
-      if (r && r.status < 500) throw new Error(j.error || "পাঠানো যায়নি");
-      if (t >= 3) throw new Error(j.error || "পাঠানো যায়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন");
+      if (r && r.status < 500) throw new Error(j.error || "Could not send");
+      if (t >= 3) throw new Error(j.error || "Could not send. Check your internet and try again.");
       await new Promise(function (res) { setTimeout(res, 1000 * t); });
     }
   }
   function mForm() {
-    mView = "form"; if (!up.busy) up.list = [];
+    mView = "form"; if (!up.busy) { up.list = []; up.album = ""; }
     var sv = ls.get("cr_mem_u", null) || {}, dg = ""; try { dg = localStorage.getItem("cr_defgrp") || ""; } catch (e) {}
     var g0 = GRPS.indexOf(sv.g) >= 0 ? sv.g : GRPS.indexOf(dg) >= 0 ? dg : "A1";
-    $("mmmb").innerHTML = '<button type="button" class="gpb mmback" data-back>← গ্যালারিতে ফিরুন</button>' +
-      '<p class="nzmeta">ক্লাসের ভালো মুহূর্তের ছবি পাঠান। অ্যাডমিন দেখে অনুমোদন দিলে সবার জন্য গ্যালারিতে দেখা যাবে।</p>' +
+    $("mmmb").innerHTML = '<button type="button" class="gpb mmback" data-back>← Back to gallery</button>' +
+      '<p class="nzmeta">Send photos of good class moments. They appear in the gallery after the admin approves them.</p>' +
       '<label class="mmpick"><input type="file" id="mmf" accept="image/*" multiple hidden><span id="mmpl"></span></label><div class="mmprev" id="mmprev" hidden></div>' +
-      '<div class="mmfld"><select id="mmg" aria-label="গ্রুপ">' + GRPS.map(function (g) { return '<option' + (g === g0 ? " selected" : "") + '>' + g + '</option>'; }).join("") + '</select><input id="mmr" type="text" inputmode="numeric" maxlength="12" placeholder="আপনার রোল নম্বর" value="' + esc(sv.r || "") + '"></div><div class="mmnm" id="mmnm" role="status"></div>' +
-      '<input class="mmin" id="mmt" type="text" maxlength="80" placeholder="টাইটেল (ঐচ্ছিক)"><textarea class="mmin" id="mmx" maxlength="300" rows="2" placeholder="ক্যাপশন (ঐচ্ছিক)"></textarea>' +
-      '<button type="button" class="gpb p mmsend" id="mmsend" disabled>পাঠান</button><progress id="mmpg" hidden style="width:100%;height:10px;margin-top:10px;accent-color:#4f46e5"></progress><div class="mmst" id="mmst" role="status"></div>';
+      '<div class="mmfld"><select id="mmg" aria-label="Group">' + GRPS.map(function (g) { return '<option' + (g === g0 ? " selected" : "") + '>' + g + '</option>'; }).join("") + '</select><input id="mmr" type="text" inputmode="numeric" maxlength="12" placeholder="Your roll number" value="' + esc(sv.r || "") + '"></div><div class="mmnm" id="mmnm" role="status"></div>' +
+      '<input class="mmin" id="mmt" type="text" maxlength="80" placeholder="Title (optional)"><textarea class="mmin" id="mmx" maxlength="300" rows="2" placeholder="Caption (optional)"></textarea>' +
+      '<button type="button" class="gpb p mmsend" id="mmsend" disabled>' + SEND + '<span>Send</span></button><div class="mmpg" id="mmpg" role="status" hidden><svg class="mmvan" viewBox="0 0 300 120" aria-hidden="true"><path class="road" d="M0 108H300" stroke="#94a3b8" stroke-width="4" stroke-dasharray="14 10"/><g class="car"><path d="M10 62h28M2 76h36M16 90h22" stroke="#a5b4fc" stroke-width="4" stroke-linecap="round"/><rect x="50" y="38" width="120" height="60" rx="8" fill="#6366f1"/><path d="M170 52h36l26 24v22h-62z" fill="#db2777"/><path d="M178 60h25l17 17h-42z" fill="#e0f2fe"/><rect x="62" y="48" width="30" height="36" rx="3" fill="#fff"/><rect x="65" y="51" width="24" height="24" fill="#fb923c"/><rect x="95" y="48" width="30" height="36" rx="3" fill="#fff"/><rect x="98" y="51" width="24" height="24" fill="#34d399"/><rect x="128" y="48" width="30" height="36" rx="3" fill="#fff"/><rect x="131" y="51" width="24" height="24" fill="#38bdf8"/><g fill="#1e293b" stroke="#fff" stroke-width="5"><circle cx="84" cy="100" r="13"/><circle cx="199" cy="100" r="13"/></g></g><text x="270" y="72" font-size="36" text-anchor="middle">☁️</text></svg><div class="mmpgt"><span></span><b></b></div><div class="mmpgb"><i></i></div></div><div class="mmst" id="mmst" role="status"></div>';
     mPrev(); mName();
   }
   function mSt(msg, bad) { var e = $("mmst"); if (e) { e.textContent = msg || ""; e.className = "mmst" + (bad ? " bad" : msg ? " ok" : ""); } }
   async function mSend() {
     if (up.busy || up.packing || !up.list.length) return;
     var roll = digits($("mmr").value);
-    if (!roll) return mSt("আপনার রোল নম্বর দিন", 1);
+    if (!roll) return mSt("Enter your roll number", 1);
     var body = { g: $("mmg").value, roll: roll, title: $("mmt").value.trim(), msg: $("mmx").value.trim(), mime: "image/jpeg" };
     var list = up.list, sent = 0, err = "";
+    if (!up.album) up.album = mId();
+    up.sent = [];
     up.busy = true; up.total = list.length; up.done = 0; mPrev();
     while (list.length) {
-      mSt("পাঠানো হচ্ছে… " + bn(sent + 1) + "/" + bn(up.total));
+      mSt("");
       try {
         body.data = await blobB64(list[0].blob);
         body.cid = list[0].cid;
+        body.album = up.album;
         await mPost(body);
-        URL.revokeObjectURL(list[0].url); list.shift(); up.done = ++sent; mPrev();
-      } catch (e) { err = (e && e.message) || "পাঠানো যায়নি"; break; }
+        up.sent.push(list.shift()); up.done = ++sent; mPrev();
+      } catch (e) { err = (e && e.message) || "Could not send"; break; }
     }
     up.busy = false;
+    up.sent.forEach(function (p) { URL.revokeObjectURL(p.url); }); up.sent = [];
     if (sent) ls.set("cr_mem_u", { g: body.g, r: roll });
     if (!list.length && $("mmt")) { $("mmt").value = ""; $("mmx").value = ""; }
     mPrev();
-    var ok = sent ? "✓ " + bn(sent) + "টি ছবি পাঠানো হয়েছে, অ্যাডমিন অনুমোদন দিলে দেখা যাবে। " : "";
-    mSt(err ? ok + bn(list.length) + "টি বাকি: " + err + " (আবার “পাঠান” চাপুন)" : ok + "চাইলে এখনই আরও ছবি যোগ করুন।", !!err);
+    if (!list.length) up.album = "";
+    mSt(err ? list.length + " not sent: " + err + " (press Send again)" : "", !!err);
+    if (sent) mDone(sent, list.length);
+  }
+  function mDone(n, left) {
+    var d = document.createElement("div"); d.className = "mmok"; d.setAttribute("role", "alertdialog");
+    d.innerHTML = '<div class="mmokc"><div class="mmoke">🎉</div><b>Thank you!</b><p>' + n + ' photo(s) sent. They will appear after admin approval.</p>' +
+      (left ? '<p class="bad">' + left + ' photo(s) failed. Send them again.</p>' : "") + '<button type="button">' + (left ? "OK" : "Send more photos") + "</button></div>";
+    d.onclick = function (e) { if (e.target === d || e.target.closest("button")) d.remove(); };
+    document.body.appendChild(d);
   }
   function lbShow(i) {
     if (!mList.length) return;
     lbI = (i + mList.length) % mList.length;
     var x = mList[lbI];
-    lb.querySelector(".mximg").innerHTML = '<img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{textContent:\'ছবি লোড হয়নি\'}))">';
-    lb.querySelector(".mxc").textContent = bn(lbI + 1) + " / " + bn(mList.length);
-    lb.querySelector(".mxi").innerHTML = (x.t ? "<b>" + esc(x.t) + "</b>" : "") + (x.d ? "<small>" + esc(dLabel(x.d)) + "</small>" : "") + (x.x ? "<p>" + esc(x.x) + "</p>" : "");
+    lb.querySelector(".mximg").innerHTML = '<img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{textContent:\'Photo did not load\'}))">';
+    lb.querySelector(".mxc").textContent = String(lbI + 1) + " / " + String(mList.length);
+    lb.querySelector(".mxi").innerHTML = (x.t ? "<b>" + esc(x.t) + "</b>" : "") + (x.d ? "<small>" + esc(dLabel(x.d)) + "</small>" : "") + (x.by ? "<small>Uploaded by " + esc(x.by) + "</small>" : "") + (x.x ? "<p>" + esc(x.x) + "</p>" : "");
     var dl = lb.querySelector(".mxdl"); dl.href = fileUrl(x.f, 1); dl.setAttribute("download", x.n || "memory.jpg");
     [lbI + 1, lbI - 1].forEach(function (k) { var y = mList[(k + mList.length) % mList.length]; if (y) { var im = new Image(); im.src = fileUrl(y.f); } });
   }
@@ -724,8 +760,8 @@
   function initMem() {
     mModal = makeModal("mmm", "Friends Memories", "mms", "mmov");
     lb = document.createElement("div"); lb.className = "mxv"; lb.id = "mml";
-    lb.innerHTML = '<div class="mxtop"><span class="mxc"></span><a class="mxdl" href="#" target="_blank" rel="noopener" aria-label="ডাউনলোড">' + ico("dl") + '</a><button type="button" class="mxx" aria-label="বন্ধ করুন">' + ico("x") + '</button></div>' +
-      '<button type="button" class="mxn p" aria-label="আগের ছবি">' + ico("chl") + '</button><div class="mximg"></div><button type="button" class="mxn n" aria-label="পরের ছবি">' + ico("chr") + '</button><div class="mxi"></div>';
+    lb.innerHTML = '<div class="mxtop"><span class="mxc"></span><a class="mxdl" href="#" target="_blank" rel="noopener" aria-label="Download">' + ico("dl") + '</a><button type="button" class="mxx" aria-label="Close">' + ico("x") + '</button></div>' +
+      '<button type="button" class="mxn p" aria-label="Previous photo">' + ico("chl") + '</button><div class="mximg"></div><button type="button" class="mxn n" aria-label="Next photo">' + ico("chr") + '</button><div class="mxi"></div>';
     document.body.appendChild(lb);
     lb.addEventListener("click", function (e) {
       if (e.target.closest(".mxx") || e.target === lb || e.target.classList.contains("mximg")) return lbClose();
@@ -749,6 +785,8 @@
       if (e.target.closest("[data-up]")) return mForm();
       if (e.target.closest("[data-back]")) return mRender();
       if (e.target.closest("#mmsend")) return mSend();
+      var f = e.target.closest("[data-al]");
+      if (f) return mFolder(f.getAttribute("data-al"));
       var t = e.target.closest(".mmt");
       if (t && !t.classList.contains("bad")) return lbOpen(+t.dataset.i);
       if (e.target.closest("[data-more]")) { mShown += PAGE; var sc = $("mmmb").scrollTop; mRender(); $("mmmb").scrollTop = sc; }

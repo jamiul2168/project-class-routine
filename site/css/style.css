@@ -2227,3 +2227,27 @@ html body #mml .mximg img{box-sizing:border-box;max-width:min(88%,560px);max-hei
 
 /* Memories khola thakle logo watermark chobir upor porbe na */
 body:has(#mmm.show)::before{display:none !important}
+
+/* memories: folder + upload progress */
+#mmm .mmfolder{isolation:isolate}
+#mmm .mmcount{position:absolute;top:14px;right:14px;z-index:2;padding:3px 9px;border-radius:99px;background:rgba(15,23,42,.75);color:#fff;font-size:12px;font-weight:700}
+html body #mmm .mmfolder{box-shadow:5px 5px 0 -1px #fff,5px 5px 0 0 #c7d2fe,10px 10px 0 -1px #fff,10px 10px 0 0 #c7d2fe}
+.mmpg{margin-top:12px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--soft)}
+.mmpg[hidden]{display:none}
+.mmpgt{display:flex;justify-content:space-between;gap:8px;margin-bottom:9px;font-size:13px;font-weight:700}
+.mmpgt b{color:#4f46e5}
+.mmpgb{height:12px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,#4f46e5 14%,transparent)}
+.mmpgb i{display:block;height:100%;border-radius:99px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 8px,transparent 8px 16px),linear-gradient(90deg,#6366f1,#db2777);background-size:23px 23px,100% 100%;transition:width .4s;animation:mmpgs .8s linear infinite}
+@keyframes mmpgs{to{background-position:23px 0,0 0}}
+
+/* memories: upload van + tick per photo */
+.mmvan{display:block;width:100%;max-width:300px;margin:0 auto 6px}
+.mmvan .car{animation:mmbump .45s ease-in-out infinite alternate}
+.mmvan .road{animation:mmroad .5s linear infinite}
+@keyframes mmbump{to{transform:translate(5px,-3px)}}
+@keyframes mmroad{to{stroke-dashoffset:24}}
+#mmm .mmtk{position:absolute;inset:5px 5px 16px;display:grid;place-items:center;border-radius:2px;background:rgba(22,163,74,.55);color:#fff;font-size:30px;font-weight:800}
+#mmm .mmpv.now .mmtk{background:rgba(79,70,229,.45)}
+#mmm .mmpv.wait{opacity:.45}
+@media(prefers-reduced-motion:reduce){.mmvan .car,.mmvan .road,.mmpgb i{animation:none}}
+html body #mmm .mmpv button[hidden]{display:none}
