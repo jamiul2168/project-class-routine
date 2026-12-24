@@ -37,6 +37,11 @@
     "#ail .ph{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:9px;white-space:normal}#ail .ph b{width:100%}#ail .ph a,#ail .ph button{border-radius:10px;padding:7px 13px;font-size:12.5px;text-decoration:none;" + btn + "}",
     '#ail .m{border:1px solid #e9edf6;border-radius:12px;box-shadow:0 7px 18px rgba(15,23,42,.07)}#ail .me .m{border:1.5px solid #c7caf8;border-radius:12px 12px 3px 12px}',
     '#aiq,#ais button,#aif button,#aip header button,#aip header .av,#ail .pk button{border-radius:10px}',
+    // ---- water glass ----
+    "#aip{background:radial-gradient(ellipse 80% 16% at 10% 18%,rgba(56,189,248,.30),transparent 70%),radial-gradient(ellipse 85% 18% at 95% 42%,rgba(129,140,248,.28),transparent 70%),radial-gradient(ellipse 80% 15% at 15% 68%,rgba(45,212,191,.24),transparent 70%),radial-gradient(ellipse 90% 18% at 85% 92%,rgba(96,165,250,.30),transparent 70%),rgba(255,255,255,.86);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}",
+    "#aip #ail,#aip #ais,#aip #aif,#aip #aid{background:transparent}#aip #aif{border-top:0}",
+    "#aip header,#aip header button,#aip header .av,#aip #ail .m:not(.alert),#aip #ais button,#aip #aiq,#aip #aif button,#aip #ail .cp,#aip #ail .pk button{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.85) 40%,transparent 48%,transparent 66%,rgba(186,230,253,.40) 73%,transparent 80%) fixed,rgba(255,255,255,.48);-webkit-backdrop-filter:blur(9px) saturate(190%);backdrop-filter:blur(9px) saturate(190%);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 1px #fff,inset 0 -8px 14px -9px rgba(56,189,248,.45),0 0 0 1px rgba(148,163,184,.2),0 8px 20px rgba(15,23,42,.08)}",
+    "#aip #ail .me .m{box-shadow:inset 0 1px 1px #fff,0 0 0 1.5px #c7caf8,0 8px 20px rgba(79,70,229,.12)}",
   ].join("");
   document.head.appendChild(css);
 
@@ -141,8 +146,72 @@
     count();
     o.querySelector("button").onclick = function () { clearTimeout(t); if (ac) ac.close(); if (navigator.vibrate) navigator.vibrate(0); o.remove(); };
   }
+  // ---- chat save: phone e shesh 40 ta kotha thake; + chaple muche jay ----
+  var CK = "cr_chat";
+  function saved() { try { var a = JSON.parse(localStorage.getItem(CK)); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function keep(me, t) { try { localStorage.setItem(CK, JSON.stringify(saved().concat({ me: 1, t: me }, { t: t }).slice(-40))); } catch (e) {} }
+  function plain(t) { return t.replace(/\[\[[A-Z]+\]\]/g, "").replace(/\*\*|```|^#{1,4} +/gm, "").replace(/\[([^\]]*)\]\(\/#[^)]*\)/g, "$1").trim(); }
+  // ---- pore shonano ----
+  var speaking = null;
+  function hush() { if (window.speechSynthesis) speechSynthesis.cancel(); if (speaking) speaking.textContent = "🔊 শুনুন"; speaking = null; }
+  function speak(x, t) {
+    if (speaking === x) return hush();
+    hush(); speaking = x; x.textContent = "⏹ থামান";
+    var bn = /[\u0980-\u09ff]/.test(t), parts = plain(t).match(/[^।.!?\n]+[।.!?]?/g) || [];
+    parts.forEach(function (part, i) {
+      var u = new SpeechSynthesisUtterance(part); u.lang = bn ? "bn-BD" : "en-US";
+      if (i === parts.length - 1) u.onend = function () { if (speaking === x) hush(); };
+      u.onerror = function (e) { if (speaking === x && e.error !== "interrupted" && e.error !== "canceled") { hush(); x.textContent = "ভয়েস পাওয়া যায়নি"; } };
+      speechSynthesis.speak(u);
+    });
+  }
+  function tools(box, t) {
+    function mk(label, fn) { var x = document.createElement("button"); x.type = "button"; x.className = "cp"; x.textContent = label; x.onclick = function () { fn(x); }; box.appendChild(x); }
+    mk("Copy", function (x) { navigator.clipboard.writeText(t).then(function () { x.textContent = "Copied"; }, function () {}); });
+    if (window.speechSynthesis) mk("🔊 শুনুন", function (x) { speak(x, t); });
+    mk("WhatsApp", function () { window.open("https://wa.me/?text=" + encodeURIComponent(plain(t).slice(0, 3000)), "_blank", "noopener"); });
+  }
+  // ---- ajker/kalker class: phone er save kora routine theke, net chara-o ----
+  function instant(text) {
+    var s = text.toLowerCase().replace(/[?？!.।’']/g, " ");
+    if (s.length > 60 || !/class|routine|ক্লাস|রুটিন/.test(s)) return null;
+    if (/teacher|sir|madam|room|why|exam|cancel|স্যার|ম্যাডাম|শিক্ষক|রুম|কেন|পরীক্ষা|বাতিল|গতকাল/.test(s)) return null;
+    var tomorrow = /tomorrow|\bkal(ke)?\b|agamikal|আগামীকাল|(^|\s)কাল(কে|কের)?(\s|$)/.test(s);
+    if (!tomorrow && !/today|\baj(ke|ker)?\b|(^|\s)আজ(কে|কের)?(\s|$)/.test(s)) return null;
+    var c; try { c = JSON.parse(localStorage.getItem("cr_cfg")); } catch (e) {}
+    if (!c || !c.routine || !c.routine.length) return null;
+    var date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date(Date.now() + (tomorrow ? 864e5 : 0)));
+    var bn = /[\u0980-\u09ff]/.test(text), day = new Date(date + "T00:00:00Z").getUTCDay(), S = (c.settings || [])[0] || {};
+    var head = "**" + (tomorrow ? (bn ? "আগামীকাল" : "Tomorrow") : (bn ? "আজ" : "Today")) + " (" + date + ")**\n";
+    var note = bn ? "\n\n(ফোনে সেভ করা রুটিন থেকে)" : "\n\n(From the routine saved on this phone)";
+    if (S.start && date < S.start) return head + (bn ? "ক্লাস এখনো শুরু হয়নি।" : "Classes have not started yet.") + note;
+    var off = (c.holidays || []).filter(function (h) { return h.from && date >= h.from && date <= (h.to || h.from); })[0];
+    if (off) return head + (bn ? "ছুটি, কোনো ক্লাস নেই। " : "Holiday, no classes. ") + (off.reason || "") + note;
+    var named = (s.match(/(^|[^a-z0-9])([ab] ?-?[12])($|[^0-9])/) || [])[2], mine = null;
+    try { mine = localStorage.getItem("cr_defgrp"); } catch (e) {}
+    var all = ["A1", "B1", "A2", "B2"], g1 = named ? named.replace(/[ -]/g, "").toUpperCase() : mine;
+    var groups = all.indexOf(g1) >= 0 ? [g1] : all;
+    var subj = {}, tch = {}; (c.subjects || []).forEach(function (x) { subj[x.code] = x.name; }); (c.teachers || []).forEach(function (x) { tch[x.key] = x.name; });
+    function has(sc, g) { return sc === g || (sc === "A1B1" && /1$/.test(g)) || (sc === "A2B2" && /2$/.test(g)) || String(sc).split(",").map(function (v) { return v.trim(); }).indexOf(g) >= 0; }
+    function clock(n) { var h = Math.floor(n / 60) % 24; return (h % 12 || 12) + ":" + ("0" + (n % 60)).slice(-2) + (h < 12 ? " AM" : " PM"); }
+    var exams = (c.exams || []).filter(function (x) { return x.date === date && (!x.g || groups.some(function (g) { return has(x.g, g); })); });
+    if (exams.length) return head + (bn ? "পরীক্ষা আছে: " : "Exam: ") + exams.map(function (x) { return (x.title || subj[x.code] || x.code || "") + (x.start ? " " + x.start : ""); }).join(", ") + note;
+    return head + groups.map(function (g) {
+      var r = null;
+      (c.timings || []).forEach(function (x) {
+        if (!x.sc || !x.from || !(x.start || x.len) || x.from > date || (x.to && date > x.to) || (x.sc !== "ALL" && !has(x.sc, g))) return;
+        if (!r || x.from > r.from || (x.from === r.from && (r.sc === "ALL" || x.sc !== "ALL"))) r = x;
+      });
+      var hm = String((r && r.sc !== "ALL" && r.start) || (/2$/.test(g) ? S.shift2Start : S.shiftStart) || "").split(":"), start = +hm[0] * 60 + +hm[1], len = +((r && r.len) || S.periodLen);
+      var rows = c.routine.filter(function (x) { return x.g === g && +x.day === day; }).sort(function (a, b) { return a.a - b.a; });
+      return "\n**" + g + "**\n" + (rows.length ? rows.map(function (x) {
+        var time = hm.length > 1 && len ? clock(start + len * (x.a - 1)) + " – " + clock(start + len * x.z) : "period " + x.a + "-" + x.z;
+        return "• " + time + " · " + (subj[x.code] || x.code) + (tch[x.t] ? " · " + tch[x.t] : "") + (x.room ? " · room " + x.room : "");
+      }).join("\n") : (bn ? "কোনো ক্লাস নেই।" : "No classes."));
+    }).join("\n") + note;
+  }
   function reset() {
-    chat++; hist = []; busy = false; send.disabled = false; log.innerHTML = ""; $("ais").hidden = false;
+    hush(); chat++; hist = []; busy = false; send.disabled = false; log.innerHTML = ""; $("ais").hidden = false;
     add("<b>Hi, I’m your AI Assistant.</b>\nAsk me about classes, exams, notices, students or your studies. You can write in English or Bangla.");
   }
   function grow() { q.style.height = "auto"; q.style.height = q.scrollHeight + 2 + "px"; }
@@ -155,7 +224,13 @@
   }
   function ask(text, again) {
     text = text.trim(); if (!text || busy) return;
-    unpick(); log.querySelectorAll(".rt").forEach(function (x) { x.remove(); }); var h0 = hist.length; var id = chat; busy = true; send.disabled = true; q.value = ""; grow(); $("ais").hidden = true;
+    unpick(); log.querySelectorAll(".rt").forEach(function (x) { x.remove(); }); var h0 = hist.length; var id = chat; hush();
+    var quick = instant(text);
+    if (quick) {
+      q.value = ""; grow(); $("ais").hidden = true; if (!again) add(fmt(text), true);
+      var m = add(fmt(quick)); tools(actions(m), quick); hist.push({ me: 1, t: text }, { t: quick }); keep(text, quick); return;
+    }
+    busy = true; send.disabled = true; q.value = ""; grow(); $("ais").hidden = true;
     if (!again) add(fmt(text), true);
     var w = add('<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span>');
     var got = "", cut = false, done = false;
@@ -238,17 +313,16 @@
         busy = false; send.disabled = false;
         hist.push({ me: 1, t: text }, { t: got });
         if (got.indexOf("[[GROUPS]]") >= 0) { pick(w); return; }
-        var full = got, c = document.createElement("button"); c.type = "button"; c.className = "cp"; c.textContent = "Copy";
-        c.onclick = function () { navigator.clipboard.writeText(full).then(function () { c.textContent = "Copied"; }, function () {}); };
+        var full = got; keep(text, full);
         if (got.indexOf("[[ALERT]]") >= 0) { w.classList.add("alert"); scare(); }
-        var box = actions(w); box.appendChild(c); retry(box, w, text, h0);
+        var box = actions(w); tools(box, full); retry(box, w, text, h0);
         phones(w, full);
         };
         paint();
       });
   }
   b.onclick = function () { $("ags").textContent = "● Online"; quota(); p.hidden = false; b.hidden = true; b.style.display = "none"; };
-  $("aix").onclick = function () { p.hidden = true; b.hidden = false; b.style.display = ""; };
+  $("aix").onclick = function () { hush(); p.hidden = true; b.hidden = false; b.style.display = ""; };
   // link e chap dile chat bondho hoye oi lekha khulbe
   log.addEventListener("click", function (e) {
     var a = e.target.closest('a[href^="#"]'); if (!a) return;
@@ -256,10 +330,31 @@
     if (location.hash === a.getAttribute("href")) history.replaceState(null, "", location.pathname);
     location.hash = a.getAttribute("href");
   });
-  $("ain").onclick = reset;
+  $("ain").onclick = function () { try { localStorage.removeItem(CK); } catch (e) {} reset(); };
   $("aif").onsubmit = function (e) { e.preventDefault(); ask(q.value); };
   $("ais").onclick = function (e) { var x = e.target.closest("button"); if (x) ask(x.textContent); };
   q.oninput = grow;
   q.onkeydown = function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(q.value); } };
   reset();
+  saved().forEach(function (x) {
+    if (x.me) add(fmt(x.t), true);
+    else { var m = add(fmt(x.t.replace(/\[\[[A-Z]+\]\]/g, ""))); tools(actions(m), x.t); phones(m, x.t); }
+    hist.push(x);
+  });
+  if (hist.length) $("ais").hidden = true;
+  // ---- voice e proshno ----
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    var mic = document.createElement("button"), rec = null;
+    mic.type = "button"; mic.setAttribute("aria-label", "Voice"); mic.innerHTML = svg("M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3");
+    $("aif").insertBefore(mic, send);
+    mic.onclick = function () {
+      if (rec) return rec.stop();
+      hush(); rec = new SR(); rec.lang = "bn-BD";
+      rec.onresult = function (e) { q.value = e.results[0][0].transcript; grow(); };
+      rec.onerror = function () { q.placeholder = "ভয়েস ধরা যায়নি, লিখুন…"; };
+      rec.onend = function () { rec = null; mic.style.background = ""; };
+      mic.style.background = "#fee2e2"; rec.start();
+    };
+  }
 })();
