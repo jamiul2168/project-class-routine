@@ -257,7 +257,7 @@
   }
   function grow() { q.style.height = "auto"; q.style.height = q.scrollHeight + 2 + "px"; }
   // Retry: ager uttor muche eki proshno abar pathano
-  function actions(w) { var d = document.createElement("div"); d.style.cssText = "display:flex;gap:8px;white-space:normal"; w.appendChild(d); return d; }
+  function actions(w) { var d = document.createElement("div"); d.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;white-space:normal"; w.appendChild(d); return d; }
   function retry(box, w, text, h0) {
     var x = document.createElement("button"); x.type = "button"; x.className = "cp rt"; x.innerHTML = REDO + "Retry";
     x.onclick = function () { if (busy) return; hist.length = h0; w.parentNode.remove(); ask(text, true); };

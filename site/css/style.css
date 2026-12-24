@@ -2066,7 +2066,7 @@ html body button#aib#aib{-webkit-backdrop-filter:blur(6px) !important;backdrop-f
 
 /* ===== Glass: bhitorer shob page/popup (blur nai, tai hang korbe na) ===== */
 .overlay{background:rgba(15,23,42,.20) !important}
-html body .overlay .modal{background:radial-gradient(ellipse 80% 16% at 10% 16%,rgba(56,189,248,.28),transparent 70%),radial-gradient(ellipse 85% 18% at 95% 42%,rgba(129,140,248,.26),transparent 70%),radial-gradient(ellipse 80% 15% at 15% 68%,rgba(45,212,191,.22),transparent 70%),radial-gradient(ellipse 90% 18% at 85% 92%,rgba(96,165,250,.28),transparent 70%),rgba(255,255,255,.80) !important}
+html body .overlay .modal{background:radial-gradient(ellipse 80% 16% at 10% 16%,rgba(56,189,248,.28),transparent 70%),radial-gradient(ellipse 85% 18% at 95% 42%,rgba(129,140,248,.26),transparent 70%),radial-gradient(ellipse 80% 15% at 15% 68%,rgba(45,212,191,.22),transparent 70%),radial-gradient(ellipse 90% 18% at 85% 92%,rgba(96,165,250,.28),transparent 70%),rgba(255,255,255,.91) !important}
 .overlay .head,.overlay .foot,.overlay .body{background:transparent !important}
 html body .stat,
 html body .panel,
@@ -2169,3 +2169,11 @@ html body #go#go.vr.ld>*{opacity:.15}
 html body #go#go.vr.ld::after{display:block !important;border-color:rgba(79,70,229,.3) !important;border-top-color:#4f46e5 !important}
 @media (max-width:350px){html body #go#go.vr{gap:9px !important}html body #go#go.vr .vr-d{width:56px}html body #go#go.vr .vr-a{width:36px;height:36px}}
 @media (prefers-reduced-motion:reduce){html body #go#go.vr{transition:none}}
+
+/* ===== Popup o home er moto glass ===== */
+html body .overlay .modal::before,html body .overlay .modal::after{display:none !important}
+html body .overlay .modal{border:1px solid rgba(255,255,255,.95) !important;padding:0 !important}
+html body .overlay .item{background-color:rgba(255,255,255,.62) !important}
+
+/* AI uttorer button: lekha bhangbe na, jayga na hole porer line e jabe */
+html body #ail .m button.cp{flex:0 0 auto;white-space:nowrap !important;overflow-wrap:normal !important;word-break:normal !important}

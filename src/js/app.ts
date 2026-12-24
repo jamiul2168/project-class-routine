@@ -1472,7 +1472,7 @@ window.__crApply=()=>{
  o+='<g fill="'+P[5]+'"><rect x="3" y="40" width="13" height="24"/><rect x="16" y="32" width="11" height="32"/><rect x="27" y="45" width="9" height="19"/><rect x="36" y="27" width="12" height="37"/><path d="M38 27a4 4 0 0 1 8 0z"/><rect x="48" y="38" width="14" height="26"/></g>';
  o+='<g fill="'+win+'"><rect x="6" y="45" width="2.5" height="3"/><rect x="11" y="45" width="2.5" height="3"/><rect x="6" y="52" width="2.5" height="3"/><rect x="19" y="37" width="2.5" height="3"/><rect x="23" y="44" width="2.5" height="3"/><rect x="19" y="51" width="2.5" height="3"/><rect x="39" y="35" width="2.5" height="3"/><rect x="43" y="42" width="2.5" height="3"/><rect x="39" y="50" width="2.5" height="3"/><rect x="51" y="43" width="2.5" height="3"/><rect x="56" y="50" width="2.5" height="3"/></g>';
  if(w){
-  document.getElementById("wbh").textContent=last?"Welcome back!":"Welcome!";
+  document.getElementById("wbh").textContent=last?"Welcome back! 👋":"Welcome! 👋";
   document.getElementById("wbs").textContent=s;
   if(show){var L=new Date(show),wl=document.getElementById("wbl");
    wl.textContent="Last visit: "+L.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+", "+L.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});wl.hidden=false}
@@ -1509,7 +1509,7 @@ async function crFrame(blob){const bm=await createImageBitmap(blob),w=bm.width,h
   var g=h<4?["Good night","🌙"]:h<12?["Good morning","🌅"]:h<15?["Good afternoon","☀️"]:h<17?["Good afternoon","🌤️"]:h<19?["Good evening","🌇"]:["Good night","🌙"];
   var el=document.createElement("div");el.id="wdrop";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
   var sv=document.getElementById("wbi"),ic=sv&&sv.innerHTML.trim()?sv.innerHTML:g[1];
-  el.innerHTML='<div class="wd-card"><div class="wd-ic" aria-hidden="true">'+ic+'</div><div class="wd-t"><div class="wd-h">Welcome back!</div><div class="wd-s">'+g[0]+'! Your class routine is ready. Have a great day!</div></div><div class="wd-bar"><i></i></div></div>';
+  el.innerHTML='<div class="wd-card"><div class="wd-ic" aria-hidden="true">'+ic+'</div><div class="wd-t"><div class="wd-h">Welcome back! 👋</div><div class="wd-s">'+g[0]+'! Your class routine is ready. Have a great day!</div></div><div class="wd-bar"><i></i></div></div>';
   var C=["#6366f1","#06b6d4","#22c55e","#facc15","#f43f5e","#a855f7"],n=window.innerWidth<600?34:56,frag="";
   for(var i=0;i<n;i++){
    var x=Math.random()*100,dx=(Math.random()*120-60),du=3.2+Math.random()*3.2,dl=0.1+Math.random()*2.8,r=40+Math.random()*140,sp=0.8+Math.random()*1.2,c=C[i%C.length],k=i%4,sz=6+Math.random()*8;
