@@ -42,15 +42,19 @@
     "#aip #ail,#aip #ais,#aip #aif,#aip #aid{background:transparent}#aip #aif{border-top:0}",
     "#aip header,#aip header button,#aip header .av,#aip #ail .m:not(.alert),#aip #ais button,#aip #aiq,#aip #aif button,#aip #ail .cp,#aip #ail .pk button{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.85) 40%,transparent 48%,transparent 66%,rgba(186,230,253,.40) 73%,transparent 80%),rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 1px #fff,inset 0 -8px 14px -9px rgba(56,189,248,.45),0 0 0 1px rgba(148,163,184,.2),0 8px 20px rgba(15,23,42,.08)}",
     "#aip #ail .me .m{box-shadow:inset 0 1px 1px #fff,0 0 0 1.5px #c7caf8,0 8px 20px rgba(79,70,229,.12)}",
+    "#aisd{position:absolute;inset:0;z-index:5;background:rgba(15,23,42,.28)}#aisd[hidden]{display:none}#aisd nav{width:82%;max-width:320px;height:100%;display:flex;flex-direction:column;background:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 10px 14px;box-shadow:8px 0 30px rgba(15,23,42,.18)}#aisd h3{margin:4px 6px 12px;font-size:17px}#aisl{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}#aisl p{margin:8px;color:#64748b;font-size:13px}",
+    "#aisl .hi{display:flex;flex:none;align-items:center;border:1px solid #e8eaf2;border-radius:12px}#aisl .hi.on{border-color:#4f46e5;background:#f5f5ff}#aisl .hi button{border:0;background:none;cursor:pointer;color:#0f172a}#aisl .hi button:first-child{flex:1;min-width:0;text-align:left;padding:9px 11px}#aisl .hi button:last-child{color:#94a3b8;padding:10px}#aisl b,#aisl small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#aisl b{font-size:13.5px}#aisl small{font-size:11px;color:#64748b}",
+    "#ail .cp svg,#ail a svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}",
   ].join("");
   document.head.appendChild(css);
 
   var svg = function (d) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  var SPK = svg("M5 9v6h4l5 4V5L9 9zM17 9a4 4 0 010 6"), STOP = svg("M7 7h10v10H7z"), LINK = svg("M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"), REDO = svg("M20 11a8 8 0 10-2 6M20 5v6h-6"), XX = svg("M6 6l12 12M18 6L6 18"), WARN = svg("M12 4l9 16H3zM12 10v4M12 17v.5");
   var STAR = svg("M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z");
   var b = document.createElement("button"); b.id = "aib"; b.type = "button";
   b.innerHTML = '<i class="av">' + STAR + "</i><span><b>AI Assistant</b><small>Ask anything</small></span>";
   var p = document.createElement("div"); p.id = "aip"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "AI Assistant");
-  p.innerHTML = '<header><i class="av">' + STAR + '</i><span class="t"><b>AI Assistant</b><small id="ags"></small></span>' +
+  p.innerHTML = '<div id="aisd" hidden><nav><h3>আগের চ্যাট</h3><div id="aisl"></div></nav></div><header><button type="button" id="aim" aria-label="Chat history">' + svg("M4 7h16M4 12h16M4 17h10") + '</button><span class="t"><b>AI Assistant</b><small id="ags"></small></span>' +
    
     '<button type="button" id="ain" aria-label="New chat">' + svg("M12 5v14M5 12h14") + '</button><button type="button" id="aix" aria-label="Close">' + svg("M6 6l12 12M18 6L6 18") + "</button></header>" +
     '<div id="ail" aria-live="polite"></div>' +
@@ -85,7 +89,7 @@
     // notice/homework er link ke chapar button banano (code block er vitore noy)
     return html.split(/(<pre>[\s\S]*?<\/pre>)/).map(function (s, i) {
       return i % 2 ? s : s.replace(/\[([^\]\n]*)\]\((\/#(?:notice|hw)=[\w.%~-]+)\)|\/#(?:notice|hw)=[\w.%~-]*[\w%~-]/g, function (m, label, url) {
-        return '<a href="' + (url || m).slice(1) + '">🔗 ' + (label || "খুলে দেখুন") + "</a>";
+        return '<a href="' + (url || m).slice(1) + '">' + LINK + (label || "খুলে দেখুন") + "</a>";
       });
     }).join("");
   }
@@ -109,7 +113,7 @@
   // aj shobar mile koto use holo ar koto baki
   function quota() {
     fetch("/api/ailimit", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-      if (typeof j.used === "number") $("ags").textContent = "● Online · Tokens used " + short(j.used) + " · left ~" + short(j.left);
+      if (typeof j.used === "number") $("ags").textContent = "● Online · used " + short(j.used) + " · left ~" + short(j.left);
     }).catch(function () {});
   }
   // uttore mobile number thakle: call, WhatsApp, copy button
@@ -129,7 +133,7 @@
     if (document.getElementById("aiscare")) return;
     var o = document.createElement("div"); o.id = "aiscare"; o.setAttribute("role", "alertdialog");
     o.innerHTML = "<style>#aiscare{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:#120000;animation:scbg 1s infinite}@keyframes scbg{50%{background:#8b0000}}#aiscare i{font-size:96px;font-style:normal;animation:scz 1s infinite}@keyframes scz{50%{transform:scale(1.25)}}#aiscare h2{margin:0;font-size:28px}#aiscare p{margin:0;font-size:17px}#aiscare button{margin-top:10px;padding:12px 26px;border:2px solid #fff;border-radius:12px;background:none;color:#fff;font-size:16px;cursor:pointer}@media(prefers-reduced-motion:reduce){#aiscare,#aiscare i{animation:none}}</style>" +
-      "<i>☠️</i><h2>🚨 হ্যাকিং অ্যালার্ট! 🚨</h2><p>অনুমতি ছাড়া হ্যাকিং সাইবার অপরাধ!</p><p class='n'></p><button type='button'>বন্ধ করুন</button>";
+      "<i>" + WARN.replace(/="20"/g, '="96"') + "</i><h2>হ্যাকিং অ্যালার্ট!</h2><p>অনুমতি ছাড়া হ্যাকিং সাইবার অপরাধ!</p><p class='n'></p><button type='button'>বন্ধ করুন</button>";
     document.body.appendChild(o);
     var ac, t, left = 5, n = o.querySelector(".n");
     try {
@@ -140,23 +144,60 @@
     } catch (e) {}
     if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400, 150, 800]);
     function count() {
-      if (left > 0) { n.textContent = "⚠️ " + left--; t = setTimeout(count, 1000); }
+      if (left > 0) { n.textContent = "" + left--; t = setTimeout(count, 1000); }
       else n.textContent = "এটি একটি সতর্কবার্তা। আপনার ফোনের কোনো ক্ষতি হয়নি। তবে হ্যাকিং থেকে দূরে থাকুন।";
     }
     count();
     o.querySelector("button").onclick = function () { clearTimeout(t); if (ac) ac.close(); if (navigator.vibrate) navigator.vibrate(0); o.remove(); };
   }
   // ---- chat save: phone e shesh 40 ta kotha thake; + chaple muche jay ----
-  var CK = "cr_chat";
-  function saved() { try { var a = JSON.parse(localStorage.getItem(CK)); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function keep(me, t) { try { localStorage.setItem(CK, JSON.stringify(saved().concat({ me: 1, t: me }, { t: t }).slice(-40))); } catch (e) {} }
+  var CK = "cr_chats", cur = null;
+  function chats() {
+    try {
+      var a = JSON.parse(localStorage.getItem(CK));
+      if (Array.isArray(a)) return a;
+      var old = JSON.parse(localStorage.getItem("cr_chat")); // ager ek-ta chat er data
+      if (Array.isArray(old) && old.length) { a = [{ id: "1", at: Date.now(), m: old }]; store(a); localStorage.removeItem("cr_chat"); return a; }
+    } catch (e) {}
+    return [];
+  }
+  function store(a) { try { localStorage.setItem(CK, JSON.stringify(a.slice(0, 20))); } catch (e) {} }
+  function keep(me, t) {
+    var a = chats(), x = a.filter(function (v) { return v.id === cur; })[0];
+    if (!x) { cur = String(Date.now()); x = { id: cur, m: [] }; }
+    x.at = Date.now(); x.m = x.m.concat({ me: 1, t: me }, { t: t }).slice(-40);
+    store([x].concat(a.filter(function (v) { return v.id !== x.id; })));
+  }
+  function show(x) {
+    reset(); if (!x) return; cur = x.id;
+    x.m.forEach(function (v) {
+      if (v.me) add(fmt(v.t), true);
+      else { var m = add(fmt(v.t.replace(/\[\[[A-Z]+\]\]/g, ""))); tools(actions(m), v.t); phones(m, v.t); }
+      hist.push(v);
+    });
+    $("ais").hidden = true; log.scrollTop = log.scrollHeight;
+  }
+  function side(open) {
+    var box = $("aisd"); box.hidden = !open; if (!open) return;
+    var list = $("aisl"), a = chats(); list.innerHTML = "";
+    if (!a.length) list.innerHTML = "<p>এখনো কোনো চ্যাট নেই।</p>";
+    a.forEach(function (x) {
+      var row = document.createElement("div"); row.className = x.id === cur ? "hi on" : "hi";
+      row.innerHTML = '<button type="button"><b></b><small></small></button><button type="button" aria-label="Delete">' + svg("M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13") + "</button>";
+      row.querySelector("b").textContent = x.m[0] ? x.m[0].t : "Chat";
+      row.querySelector("small").textContent = new Date(x.at).toLocaleString("bn-BD", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+      row.firstChild.onclick = function () { side(false); show(x); };
+      row.lastChild.onclick = function () { store(chats().filter(function (v) { return v.id !== x.id; })); if (x.id === cur) reset(); side(true); };
+      list.appendChild(row);
+    });
+  }
   function plain(t) { return t.replace(/\[\[[A-Z]+\]\]/g, "").replace(/\*\*|```|^#{1,4} +/gm, "").replace(/\[([^\]]*)\]\(\/#[^)]*\)/g, "$1").trim(); }
   // ---- pore shonano ----
   var speaking = null;
-  function hush() { if (window.speechSynthesis) speechSynthesis.cancel(); if (speaking) speaking.textContent = "🔊 শুনুন"; speaking = null; }
+  function hush() { if (window.speechSynthesis) speechSynthesis.cancel(); if (speaking) speaking.innerHTML = SPK + "শুনুন"; speaking = null; }
   function speak(x, t) {
     if (speaking === x) return hush();
-    hush(); speaking = x; x.textContent = "⏹ থামান";
+    hush(); speaking = x; x.innerHTML = STOP + "থামান";
     var bn = /[\u0980-\u09ff]/.test(t), parts = plain(t).match(/[^।.!?\n]+[।.!?]?/g) || [];
     parts.forEach(function (part, i) {
       var u = new SpeechSynthesisUtterance(part); u.lang = bn ? "bn-BD" : "en-US";
@@ -166,9 +207,9 @@
     });
   }
   function tools(box, t) {
-    function mk(label, fn) { var x = document.createElement("button"); x.type = "button"; x.className = "cp"; x.textContent = label; x.onclick = function () { fn(x); }; box.appendChild(x); }
+    function mk(label, fn) { var x = document.createElement("button"); x.type = "button"; x.className = "cp"; x.innerHTML = label; x.onclick = function () { fn(x); }; box.appendChild(x); }
     mk("Copy", function (x) { navigator.clipboard.writeText(t).then(function () { x.textContent = "Copied"; }, function () {}); });
-    if (window.speechSynthesis) mk("🔊 শুনুন", function (x) { speak(x, t); });
+    if (window.speechSynthesis) mk(SPK + "শুনুন", function (x) { speak(x, t); });
     mk("WhatsApp", function () { window.open("https://wa.me/?text=" + encodeURIComponent(plain(t).slice(0, 3000)), "_blank", "noopener"); });
   }
   // ---- ajker/kalker class: phone er save kora routine theke, net chara-o ----
@@ -211,14 +252,14 @@
     }).join("\n") + note;
   }
   function reset() {
-    hush(); chat++; hist = []; busy = false; send.disabled = false; log.innerHTML = ""; $("ais").hidden = false;
+    hush(); cur = null; chat++; hist = []; busy = false; send.disabled = false; log.innerHTML = ""; $("ais").hidden = false;
     add("<b>Hi, I’m your AI Assistant.</b>\nAsk me about classes, exams, notices, students or your studies. You can write in English or Bangla.");
   }
   function grow() { q.style.height = "auto"; q.style.height = q.scrollHeight + 2 + "px"; }
   // Retry: ager uttor muche eki proshno abar pathano
   function actions(w) { var d = document.createElement("div"); d.style.cssText = "display:flex;gap:8px;white-space:normal"; w.appendChild(d); return d; }
   function retry(box, w, text, h0) {
-    var x = document.createElement("button"); x.type = "button"; x.className = "cp rt"; x.textContent = "↻ Retry";
+    var x = document.createElement("button"); x.type = "button"; x.className = "cp rt"; x.innerHTML = REDO + "Retry";
     x.onclick = function () { if (busy) return; hist.length = h0; w.parentNode.remove(); ask(text, true); };
     box.appendChild(x);
   }
@@ -239,7 +280,7 @@
     function alive() { clearTimeout(idle); idle = setTimeout(function () { ctl.abort(); }, 40000); }
     function status(t) {
       if (got || id !== chat || !busy) return;
-      w.innerHTML = '<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span> <small></small> <button type="button" class="cp">✕ থামান</button>';
+      w.innerHTML = '<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span> <small></small> <button type="button" class="cp">' + XX + 'থামান</button>';
       w.querySelector("small").textContent = t;
       w.querySelector("button").onclick = function () { ctl.abort(); };
     }
@@ -304,6 +345,7 @@
       .then(function () {
         clearTimeout(idle); clearTimeout(s1); clearTimeout(s2);
         if (id !== chat) return;
+        
         setTimeout(quota, 1200);
         if (!got) { busy = false; send.disabled = false; retry(actions(w), w, text, h0); return; }
         if (cut) { got += "\n\n(উত্তরটা বড় হওয়ায় শেষ হয়নি। \"বাকিটা দাও\" লিখুন।)"; paint(); }
@@ -330,18 +372,15 @@
     if (location.hash === a.getAttribute("href")) history.replaceState(null, "", location.pathname);
     location.hash = a.getAttribute("href");
   });
-  $("ain").onclick = function () { try { localStorage.removeItem(CK); } catch (e) {} reset(); };
+  $("ain").onclick = function () { side(false); reset(); };
+  $("aim").onclick = function () { side($("aisd").hidden); };
+  $("aisd").onclick = function (e) { if (e.target === this) side(false); };
   $("aif").onsubmit = function (e) { e.preventDefault(); ask(q.value); };
   $("ais").onclick = function (e) { var x = e.target.closest("button"); if (x) ask(x.textContent); };
   q.oninput = grow;
   q.onkeydown = function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(q.value); } };
   reset();
-  saved().forEach(function (x) {
-    if (x.me) add(fmt(x.t), true);
-    else { var m = add(fmt(x.t.replace(/\[\[[A-Z]+\]\]/g, ""))); tools(actions(m), x.t); phones(m, x.t); }
-    hist.push(x);
-  });
-  if (hist.length) $("ais").hidden = true;
+  if (chats().length) show(chats()[0]);
   // ---- voice e proshno ----
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SR) {

@@ -1,35 +1,8 @@
 // @ts-nocheck
-// 1) AI token baki + reset er shomoy  2) notice/homework er sorasori link
+// notice/homework er sorasori link
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   function css(el, s) { el.style.cssText = s; return el; }
-
-  /* ---- AI token ---- */
-  var anchor = document.querySelector(".panel"), box, left = null, day = "";
-  function utcDay() { return new Date().toISOString().slice(0, 10); }
-  function short(n) { return n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1000 ? (n / 1000).toFixed(1) + "K" : String(n); }
-  function paint() {
-    if (left === null) return;
-    var now = new Date(), next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-    var m = Math.ceil((next - now) / 60000);
-    box.textContent = "🤖 AI টোকেন বাকি ~" + short(left) + " · রিসেট হবে " + Math.floor(m / 60) + " ঘণ্টা " + (m % 60) + " মিনিট পর (সকাল ৬টা)";
-    box.hidden = false;
-  }
-  function load() {
-    day = utcDay();
-    fetch("/api/ailimit", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-      if (typeof j.left === "number") { left = j.left; paint(); }
-    }).catch(function () {});
-  }
-  if (anchor) {
-    box = css(document.createElement("div"), "margin:8px 0;text-align:center;font-size:13px;opacity:.8");
-    box.hidden = true;
-    anchor.parentNode.insertBefore(box, anchor);
-    load();
-    var n = 0;
-    setInterval(function () { if (utcDay() !== day || ++n % 10 === 0) load(); else paint(); }, 30000);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
-  }
 
   /* ---- direct link ---- */
   function list(t) { var c = window.__C || {}; return (t === "notice" ? c.NOTICES : c.HW) || []; }
@@ -45,7 +18,7 @@
       var nd = b.querySelector(".nd"), x = list(t)[b.dataset.cur];
       if (!nd || !x || nd.querySelector(".shl")) return;
       var btn = css(document.createElement("button"), "margin:8px 0;padding:8px 14px;border:1px solid currentColor;border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer");
-      btn.type = "button"; btn.className = "shl"; btn.textContent = "🔗 লিংক শেয়ার";
+      btn.type = "button"; btn.className = "shl"; btn.innerHTML = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.12em" aria-hidden="true"><path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/></svg> লিংক শেয়ার';
       btn.onclick = function () { share(t, x, btn); };
       nd.insertBefore(btn, nd.querySelector("#nmed,#hmed"));
     }).observe(b, { childList: true });
