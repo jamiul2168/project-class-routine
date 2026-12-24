@@ -698,6 +698,11 @@ setGuide();$("gch").textContent=GRL+" "+GROUP;
   }catch(e){if(n<30)setTimeout(()=>init(n+1),150)}};
  setTimeout(()=>init(0),0)}
 
+/* View Routine button er tarikh (Bangladesh time) */
+const vrDate=()=>{const d=new Date(),f=(o:Intl.DateTimeFormatOptions)=>d.toLocaleDateString("en-US",{timeZone:"Asia/Dhaka",...o});
+ $("vrm").textContent=f({month:"short"}).toUpperCase();$("vrd").textContent=f({day:"numeric"});$("vrw").textContent=f({weekday:"short"})};
+vrDate();setInterval(vrDate,60000);document.addEventListener("visibilitychange",vrDate);
+
 $("go").onclick=()=>{$("d").value=iso(autoDate());show()};$("x").onclick=hide;$("c").onclick=hide;
 $("ov").onclick=e=>{if(e.target.id==="ov")hide()};
 const anim=(el,c)=>{el.classList.remove("swl","swr");void el.offsetWidth;el.classList.add(c)};
