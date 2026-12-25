@@ -432,5 +432,15 @@
     im.onerror = function () { URL.revokeObjectURL(url); q.placeholder = "ছবিটা খোলা গেল না"; };
     im.src = url;
   };
+  // keyboard khulle chat box ta keyboard er upore thake
+  var vv = window.visualViewport;
+  function fit() {
+    var on = !!vv && !p.hidden && matchMedia("(max-width:600px)").matches;
+    p.style.height = on ? vv!.height + "px" : ""; p.style.top = on ? vv!.offsetTop + "px" : ""; p.style.bottom = on ? "auto" : "";
+    if (on && document.activeElement === q) log.scrollTop = log.scrollHeight;
+  }
+  if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+  q.addEventListener("focus", function () { setTimeout(fit, 300); });
+  q.addEventListener("blur", function () { setTimeout(fit, 300); });
   function submit() { if (busy) return; var img = photo; if (img) setPhoto(""); ask(q.value, false, img); }
 })();
