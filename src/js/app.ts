@@ -667,7 +667,7 @@ async function dlRoutine(mode){
 $("ivx").onclick=closeIv;$("ivc").onclick=closeIv;$("ivd").onclick=e=>crLoad(e.currentTarget,dlRoutine());$("ivs").onclick=e=>crLoad(e.currentTarget,dlRoutine("share"));
 $("sv").onclick=e=>crLoad(e.currentTarget,ETAB?exSave():saveImg());$("wkd").onclick=e=>crLoad(e.currentTarget,openWk());$("wvd").onclick=e=>crLoad(e.currentTarget,wkSave());$("wvsh").onclick=e=>crLoad(e.currentTarget,wkSave("share"));$("wvx").onclick=$("wvc").onclick=wkClose;$("wv").onclick=e=>{if(e.target.id==="wv")wkClose()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("wv").classList.contains("show"))wkClose()});$("shd").onclick=e=>crLoad(e.currentTarget,ETAB?exSave("share"):saveImg("share"));
 $("iv").onclick=e=>{if(e.target.id==="iv")closeIv()};
-$("ivi").onclick=()=>$("ivb").classList.toggle("z");
+
 let GUIDES;__d(()=>{GUIDES=(window.__C&&window.__C.GUIDES)||{}});
 function setGuide(){const g=GUIDES[GROUP],gd=document.querySelector(".guide");if(gd)gd.style.display=g?"":"none";if(!g)return;$("gname").textContent=g.n+" ("+g.t+")";$("gnum").textContent=g.p;$("gcall").href="tel:"+telN(g.p);const w=$("gwa"),c=$("gcp");if(w&&c){w.href="https://wa.me/"+waN(g.p);c.dataset.cp=g.p;c.innerHTML=cpSvg;w.style.display=c.style.display=g.p?"":"none"}}
 const pickGroup=(g,q)=>{GROUP=g;setShift();R=RT[GROUP];if(!userPicked)$("d").value=iso(autoDate());$("dpt").textContent=crDeptLbl(window.__C&&window.__C.S&&window.__C.S.deptLabel)+" "+deptTxt();setNt();document.querySelectorAll(".g").forEach(x=>x.classList.toggle("on",x.dataset.g===g));$("gch").textContent=GRL+" "+GROUP;setGuide();week();if($("ov").classList.contains("show"))show();if(!q)toast("গ্রুপ "+GROUP+" নির্বাচিত")};

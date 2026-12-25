@@ -1,6 +1,6 @@
 /* Class Routine service worker. Offline support.
    Deploy korle VERSION number baran (cr-v63, cr-v62 ...) jate purono cache muche jay. */
-const VERSION = "cr-v146";
+const VERSION = "cr-v156";
 const SHELL = VERSION + "-shell";   // app files
 const RUNTIME = VERSION + "-rt";    // api data, files, images, fonts
 
@@ -131,6 +131,15 @@ async function cacheFirst(req, cacheName) {
   return put(cacheName, req, res);
 }
 
+// uploaded files: asked with CORS so the status is visible, and only good answers are saved
+async function apiFile(req) {
+  const cache = await caches.open(RUNTIME);
+  const hit = await cache.match(req);
+  if (hit && hit.type !== "opaque") return hit;
+  const res = await fetch(req.url, { mode: "cors", credentials: "omit" });
+  return put(RUNTIME, req, res);
+}
+
 async function staleWhileRevalidate(req, cacheName) {
   const cache = await caches.open(cacheName);
   const hit = await cache.match(req);
@@ -152,7 +161,7 @@ self.addEventListener("fetch", e => {
     if (url.pathname === "/api/public") {
       e.respondWith(networkFirst(req, RUNTIME, 4000, true));
     } else if (url.pathname.indexOf("/api/file/") === 0) {
-      e.respondWith(cacheFirst(req, RUNTIME).catch(() => Response.error()));
+      e.respondWith(apiFile(req).catch(() => fetch(req)));
     }
     return;
   }

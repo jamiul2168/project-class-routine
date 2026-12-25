@@ -33,9 +33,10 @@
       '</button><h2>' + title + '</h2><span class="date" id="' + subId + '"></span></div><div class="body" id="' + id + 'b"></div>' +
       '<div class="foot"><button data-x type="button">Close</button></div></div>';
     document.body.appendChild(o);
-    o.addEventListener("click", function (e) { if (e.target === o || e.target.closest("[data-x]")) closeM(o); });
+    o.addEventListener("click", function (e) { if (e.target === o || e.target.closest("[data-x]")) tryClose(o); });
     return o;
   }
+  function tryClose(o) { if (!o.guard || o.guard()) closeM(o); }
   function openM(o) {
     o.classList.add("show"); document.body.classList.add("lock");
     if (OPEN.indexOf(o) < 0) OPEN.push(o);
@@ -581,7 +582,7 @@
       var g = x.d ? EMO[+x.d.slice(5, 7) - 1] + " " + String(x.d.slice(0, 4)) : "Others";
       if (g !== last) { if (last) h += "</div>"; h += '<div class="mmh">' + g + '</div><div class="mmg">'; last = g; }
       h += '<button type="button" class="mmt' + (al ? " mmfolder" : "") + '" ' + (al ? 'data-al="' + esc(x.al) : 'data-i="' + i) + '" aria-label="' + esc(x.t || "Photo") + '"><img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'bad\');this.remove()">' + (al ? '<span class="mmcount">📁 ' + al.length + "</span>" : "") +
-        '<span class="mmcap">' + esc(x.t || dLabel(x.d) || "Memory") + '</span>' + (x.t && x.d ? '<span class="mmdt">' + esc(dLabel(x.d)) + '</span>' : "") + byTag(x) + "</button>";
+        '<span class="mmfoot"><span class="mmcap">' + esc(x.t || dLabel(x.d) || "Memory") + '</span>' + (x.t && x.d ? '<span class="mmdt">' + esc(dLabel(x.d)) + '</span>' : "") + byTag(x) + "</span></button>";
     });
     h += "</div>";
     if (tiles.length > mShown) h += '<button type="button" class="gpb mmmore" data-more>See more (' + (tiles.length - mShown) + ' left)</button>';
@@ -592,8 +593,8 @@
     mList = memories().filter(function (x) { return x.al === id; });
     var name = (mList[0] && mList[0].t) || "Album";
     $("mms").textContent = mList.length + " photos";
-    $("mmmb").innerHTML = '<button type="button" class="gpb mmback" data-back>← Back to gallery</button><div class="mmh">📁 ' + esc(name) + '</div><div class="mmg">' +
-      mList.map(function (x, i) { return '<button type="button" class="mmt" data-i="' + i + '" aria-label="' + esc(x.t || "Photo") + '"><img src="' + esc(fileUrl(x.f)) + '" alt="" loading="lazy" decoding="async"><span class="mmcap">' + esc(x.t || dLabel(x.d) || "Memory") + "</span>" + byTag(x) + "</button>"; }).join("") + "</div>";
+    $("mmmb").innerHTML = '<button type="button" class="gpb mmback" data-back>← Back to gallery</button><div class="mmh">📁 ' + esc(name) + '</div><div class="mmg mmcol">' +
+      mList.map(function (x, i) { return '<button type="button" class="mmt" data-i="' + i + '" aria-label="' + esc(x.t || "Photo") + '"><img src="' + esc(fileUrl(x.f)) + '" alt="" loading="lazy" decoding="async"><span class="mmfoot"><span class="mmcap">' + esc(x.t || dLabel(x.d) || "Memory") + "</span>" + byTag(x) + "</span></button>"; }).join("") + "</div>";
     $("mmmb").scrollTop = 0;
   }
   var GRPS = ["A1", "B1", "A2", "B2"];
@@ -686,7 +687,7 @@
       } catch (e) { bad++; }
       up.pk.done = i + 1; mLoad();
     }
-    up.packing = false;
+    up.packing = false; unAsk();
     var note = [];
     if (bad) note.push(bad + " photo(s) could not be read");
     if (over) note.push("Only " + MAXN + " photos at a time, so " + over + " were left out");
@@ -776,7 +777,7 @@
         up.sent.push(list.shift()); up.done = ++sent; mPrev();
       } catch (e) { err = (e && e.message) || "Could not send"; break; }
     }
-    up.busy = false;
+    up.busy = false; unAsk();
     up.sent.forEach(function (p) { URL.revokeObjectURL(p.url); }); up.sent = [];
     if (sent) ls.set("cr_mem_u", { g: body.g, r: roll });
     if (!list.length && $("mmt")) { $("mmt").value = ""; $("mmx").value = ""; }
@@ -784,6 +785,30 @@
     if (!list.length) up.album = "";
     mSt(err ? list.length + " not sent: " + err + " (press Send again)" : "", !!err);
     if (sent) mDone(sent, list.length);
+  }
+  /* ask before an upload (or chosen photos) is thrown away */
+  function unAsk() { var q = document.querySelector(".mmask"); if (q) q.remove(); }
+  function mAsk(title, text, yes, no, onYes) {
+    unAsk();
+    var d = document.createElement("div"); d.className = "mmok mmask"; d.setAttribute("role", "alertdialog");
+    d.innerHTML = '<div class="mmokc"><div class="mmoke">🤔</div><b>' + title + '</b><p>' + text + '</p><button type="button" data-no>' + no + '</button><button type="button" data-yes>' + yes + '</button></div>';
+    d.onclick = function (e) {
+      if (e.target.closest("[data-yes]")) { d.remove(); onYes(); }
+      else if (e.target === d || e.target.closest("[data-no]")) d.remove();
+    };
+    document.body.appendChild(d);
+  }
+  function mStop() {
+    if (up.packing) return mAsk("Stop adding photos?", "The remaining photos will not be added.", "Yes, stop", "No, continue", function () { up.stopPack = true; });
+    mAsk("Cancel upload?", "Photos that are not sent yet will not be uploaded.", "Yes, cancel", "No, keep uploading", function () { up.stop = true; if (up.ac) up.ac.abort(); });
+  }
+  function mGuard() {
+    if (up.busy || up.packing) { mStop(); return false; }
+    if (mView !== "form" || !up.list.length) return true;
+    mAsk("Close without sending?", up.list.length + " chosen photo(s) have not been sent.", "Yes, close", "No, stay", function () {
+      up.list.forEach(function (p) { URL.revokeObjectURL(p.url); }); up.list = []; closeM(mModal);
+    });
+    return false;
   }
   function mDone(n, left) {
     var d = document.createElement("div"); d.className = "mmok"; d.setAttribute("role", "alertdialog");
@@ -820,7 +845,12 @@
     if (!mList.length) return;
     lbI = (i + mList.length) % mList.length;
     var x = mList[lbI];
-    lb.querySelector(".mximg").innerHTML = '<img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{textContent:\'Photo did not load\'}))">';
+    lb.querySelector(".mximg").innerHTML = '<img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '">';
+    var pim = lb.querySelector(".mximg img") as HTMLImageElement, tried = false;
+    pim.onerror = function () {
+      if (!tried) { tried = true; pim.src = fileUrl(x.f) + "?r=" + Date.now(); return; }
+      pim.replaceWith(Object.assign(document.createElement("span"), { textContent: "Photo did not load. Check your internet and open it again." }));
+    };
     lb.querySelector(".mxc").textContent = String(lbI + 1) + " / " + String(mList.length);
     lb.querySelector(".mxbg").style.backgroundImage = 'url("' + fileUrl(x.f) + '")';
     var st = lb.querySelector(".mxstrip");
@@ -834,6 +864,7 @@
   function lbClose() { lbPlay(false); lb.classList.remove("show"); lb.querySelector(".mximg").innerHTML = ""; }
   function initMem() {
     mModal = makeModal("mmm", "Friends Memories", "mms", "mmov");
+    mModal.guard = mGuard;
     lb = document.createElement("div"); lb.className = "mxv"; lb.id = "mml";
     lb.innerHTML = '<div class="mxbg" aria-hidden="true"></div><div class="mxtop"><span class="mxc"></span><button type="button" class="mxx mxpl"></button><button type="button" class="mxx mxsh" aria-label="Share">' + SHARE + '</button><a class="mxdl" href="#" target="_blank" rel="noopener" aria-label="Download">' + ico("dl") + '</a><button type="button" class="mxx" aria-label="Close">' + ico("x") + '</button></div>' +
       '<button type="button" class="mxn p" aria-label="Previous photo">' + ico("chl") + '</button><div class="mximg"></div><button type="button" class="mxn n" aria-label="Next photo">' + ico("chr") + '</button><div class="mxi"></div><div class="mxstrip"></div>';
@@ -880,7 +911,7 @@
     });
     var ov = document.createElement("div"); ov.id = "mmpg"; ov.className = "mmload"; ov.hidden = true; ov.setAttribute("role", "status");
     ov.innerHTML = '<div class="mmu"><div class="mmu-stage" aria-hidden="true"><span class="mmu-back a"></span><span class="mmu-back b"></span><figure class="mmu-now"><img alt=""><figcaption>memories ♥</figcaption></figure><i style="--x:8%;--d:0s">✦</i><i style="--x:88%;--d:.7s">♥</i><i style="--x:18%;--d:1.4s">♥</i><i style="--x:78%;--d:2.1s">✦</i></div><h3></h3><div class="mmu-meta"><span class="mmu-n"></span><b class="mmu-p"></b></div><div class="mmu-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span></span></div><p>Keep this page open</p><button type="button">Cancel</button></div>';
-    ov.querySelector("button").onclick = function () { if (up.packing) up.stopPack = true; else { up.stop = true; if (up.ac) up.ac.abort(); } };
+    ov.querySelector("button").onclick = mStop;
     document.body.appendChild(ov);
     var o = $("mmo"); if (o) o.onclick = function () { mShown = PAGE; mRender(); openM(mModal); };
     mTile(); setInterval(mTile, 20000);
@@ -892,7 +923,9 @@
       if (e.key === "Escape") lbClose(); else if (e.key === "ArrowRight") lbShow(lbI + 1); else if (e.key === "ArrowLeft") lbShow(lbI - 1);
       return;
     }
-    if (e.key === "Escape" && OPEN.length) closeM(OPEN[OPEN.length - 1]);
+    if (e.key !== "Escape") return;
+    var q = document.querySelector(".mmask"); if (q) return q.remove();
+    if (OPEN.length) tryClose(OPEN[OPEN.length - 1]);
   });
 
   function init() { try { initNz(); } catch (e) {} try { initGpa(); } catch (e) {} try { initMem(); } catch (e) {} }
