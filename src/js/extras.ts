@@ -661,7 +661,10 @@
     var pv = $("mmprev"); if (!pv) return;
     var sentList = up.sent || [], items = sentList.concat(up.list);
     pv.hidden = !items.length;
+    var sl = pv.scrollLeft;
     pv.innerHTML = items.map(function (p, k) { var i = k - sentList.length, st = !up.busy ? "" : i < 0 ? "ok" : i === 0 ? "now" : "wait"; return '<figure class="mmpv ' + st + '"><img alt="" src="' + p.url + '"><button type="button" data-rm="' + i + '"' + (up.busy ? " hidden" : "") + ' aria-label="Remove photo">' + ico("x") + '</button>' + (st === "ok" ? '<span class="mmtk">✓</span>' : st === "now" ? '<span class="mmtk">⏳</span>' : "") + "</figure>"; }).join("");
+    var cur = pv.querySelector(".mmpv.now") as HTMLElement | null;
+    pv.scrollLeft = cur ? cur.offsetLeft - (pv.clientWidth - cur.offsetWidth) / 2 : sl;
     $("mmpl").innerHTML = ico("cam") + (up.list.length ? " Add more photos" : " Choose photos (as many as you like)");
     mBtn();
   }
@@ -789,34 +792,66 @@
     d.onclick = function (e) { if (e.target === d || e.target.closest("button")) d.remove(); };
     document.body.appendChild(d);
   }
+  var lbT = 0;
+  var svg = function (d) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  var PLAY = svg("M7 5l12 7-12 7z"), PAUSE = svg("M8 5v14M16 5v14"), SHARE = svg("M12 15V3m0 0L7 8m5-5l5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6");
+  function lbPlay(on) {
+    clearInterval(lbT); lbT = on && mList.length > 1 ? setInterval(function () { lbShow(lbI + 1); }, 3500) : 0;
+    var b = lb.querySelector(".mxpl"); b.innerHTML = lbT ? PAUSE : PLAY; b.setAttribute("aria-label", lbT ? "Stop slideshow" : "Start slideshow");
+  }
+  async function lbShare() {
+    var x = mList[lbI], url = new URL(fileUrl(x.f), location.href).href, nav: any = navigator;
+    lbPlay(false);
+    try {
+      if (nav.canShare) {
+        var bl = await (await fetch(url)).blob(), file = new File([bl], x.n || "memory.jpg", { type: bl.type });
+        if (nav.canShare({ files: [file] })) return await nav.share({ files: [file], title: x.t || "Memory" });
+      }
+      if (nav.share) return await nav.share({ title: x.t || "Memory", url: url });
+    } catch (e) { if (e && (e as any).name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); lb.querySelector(".mxc").textContent = "Link copied"; } catch (e) { window.open(url, "_blank", "noopener"); }
+  }
+  function lbStrip() {
+    var s = lb.querySelector(".mxstrip");
+    s.hidden = mList.length < 2; lb.querySelector(".mxpl").hidden = mList.length < 2;
+    s.innerHTML = mList.map(function (x, i) { return '<button type="button" data-th="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + esc(fileUrl(x.f)) + '" alt="" loading="lazy" decoding="async"></button>'; }).join("");
+  }
   function lbShow(i) {
     if (!mList.length) return;
     lbI = (i + mList.length) % mList.length;
     var x = mList[lbI];
     lb.querySelector(".mximg").innerHTML = '<img src="' + esc(fileUrl(x.f)) + '" alt="' + esc(x.t || "") + '" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{textContent:\'Photo did not load\'}))">';
     lb.querySelector(".mxc").textContent = String(lbI + 1) + " / " + String(mList.length);
-    lb.querySelector(".mxi").innerHTML = (x.t ? "<b>" + esc(x.t) + "</b>" : "") + (x.d ? "<small>" + esc(dLabel(x.d)) + "</small>" : "") + (x.by ? "<small>Uploaded by " + esc(x.by) + "</small>" : "") + (x.x ? "<p>" + esc(x.x) + "</p>" : "");
+    lb.querySelector(".mxbg").style.backgroundImage = 'url("' + fileUrl(x.f) + '")';
+    var st = lb.querySelector(".mxstrip");
+    Array.prototype.forEach.call(st.children, function (b, k) { b.classList.toggle("on", k === lbI); });
+    var on = st.children[lbI]; if (on) st.scrollTo({ left: on.offsetLeft - (st.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+    lb.querySelector(".mxi").innerHTML = "<b>" + esc(x.t || "Memory") + "</b>" + (x.d ? "<small>" + esc(dLabel(x.d)) + "</small>" : "") + (x.by ? "<small>Uploaded by " + esc(x.by) + "</small>" : "") + (x.x ? "<p>" + esc(x.x) + "</p>" : "");
     var dl = lb.querySelector(".mxdl"); dl.href = fileUrl(x.f, 1); dl.setAttribute("download", x.n || "memory.jpg");
     [lbI + 1, lbI - 1].forEach(function (k) { var y = mList[(k + mList.length) % mList.length]; if (y) { var im = new Image(); im.src = fileUrl(y.f); } });
   }
-  function lbOpen(i) { lb.classList.add("show"); lbShow(i); }
-  function lbClose() { lb.classList.remove("show"); lb.querySelector(".mximg").innerHTML = ""; }
+  function lbOpen(i) { lb.classList.add("show"); lbStrip(); lbPlay(false); lbShow(i); }
+  function lbClose() { lbPlay(false); lb.classList.remove("show"); lb.querySelector(".mximg").innerHTML = ""; }
   function initMem() {
     mModal = makeModal("mmm", "Friends Memories", "mms", "mmov");
     lb = document.createElement("div"); lb.className = "mxv"; lb.id = "mml";
-    lb.innerHTML = '<div class="mxtop"><span class="mxc"></span><a class="mxdl" href="#" target="_blank" rel="noopener" aria-label="Download">' + ico("dl") + '</a><button type="button" class="mxx" aria-label="Close">' + ico("x") + '</button></div>' +
-      '<button type="button" class="mxn p" aria-label="Previous photo">' + ico("chl") + '</button><div class="mximg"></div><button type="button" class="mxn n" aria-label="Next photo">' + ico("chr") + '</button><div class="mxi"></div>';
+    lb.innerHTML = '<div class="mxbg" aria-hidden="true"></div><div class="mxtop"><span class="mxc"></span><button type="button" class="mxx mxpl"></button><button type="button" class="mxx mxsh" aria-label="Share">' + SHARE + '</button><a class="mxdl" href="#" target="_blank" rel="noopener" aria-label="Download">' + ico("dl") + '</a><button type="button" class="mxx" aria-label="Close">' + ico("x") + '</button></div>' +
+      '<button type="button" class="mxn p" aria-label="Previous photo">' + ico("chl") + '</button><div class="mximg"></div><button type="button" class="mxn n" aria-label="Next photo">' + ico("chr") + '</button><div class="mxi"></div><div class="mxstrip"></div>';
     document.body.appendChild(lb);
     lb.addEventListener("click", function (e) {
+      if (e.target.closest(".mxpl")) return lbPlay(!lbT);
+      if (e.target.closest(".mxsh")) return lbShare();
+      var th = e.target.closest("[data-th]"); if (th) { lbPlay(false); return lbShow(+th.dataset.th); }
       if (e.target.closest(".mxx") || e.target === lb || e.target.classList.contains("mximg")) return lbClose();
-      if (e.target.closest(".mxn.p")) lbShow(lbI - 1);
-      else if (e.target.closest(".mxn.n")) lbShow(lbI + 1);
+      if (e.target.closest(".mxn.p")) { lbPlay(false); lbShow(lbI - 1); }
+      else if (e.target.closest(".mxn.n")) { lbPlay(false); lbShow(lbI + 1); }
     });
     var sx = 0, sy = 0;
     lb.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
     lb.addEventListener("touchend", function (e) {
       var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) lbShow(lbI + (dx < 0 ? 1 : -1));
+      if ((e.target as Element).closest(".mxstrip")) return;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { lbPlay(false); lbShow(lbI + (dx < 0 ? 1 : -1)); }
     }, { passive: true });
     mModal.addEventListener("change", function (e) {
       if (e.target.id === "mmf") return mPick(e.target);
