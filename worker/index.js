@@ -31,6 +31,52 @@ function students(c, q, phones = {}) {
   return out;
 }
 
+// Name diye number chaile Worker nijei uttor dey: number kono AI model-er kache jay na, ar vul number banano somvob na.
+const WANTS_PHONE = /phone|mobile|contact|whats ?app|number|nmbr|\bnum\b|\bcall\b|ফোন|মোবাইল|নাম্বার|নম্বর|যোগাযোগ/i;
+const ROLL_NO = /roll\s*(number|no\b)|রোল\s*(নম্বর|নাম্বার)/gi;
+const STOP = new Set([...COMMON, ..."sir madam mam bhai vai apu er ar the of is me my give number phone mobile contact call whatsapp num nmbr please plz dao den din daw amake amar ki koto bolo lagbe ache what whats whose who can you tell need want for and send know roll group teacher student সার স্যার ম্যাম ম্যাডাম ভাই আপু এর আর আমার আমাকে কি কী কত বলো বলেন বলুন দাও দেন দিন দিবেন দিতে পারবে পারবেন একটু প্লিজ নাম্বার নম্বর ফোন মোবাইল যোগাযোগ লাগবে আছে চাই জানাও জানান রোল গ্রুপ শিক্ষক ছাত্র ছাত্রী".split(" ")]);
+// bangla ar english banan mélanor jonno shudhu byanjonborno-r kankal: "রহিম" = "Rahim" = "rhm"
+const BN = { ক: "k", খ: "k", গ: "g", ঘ: "g", ঙ: "n", চ: "c", ছ: "c", জ: "j", ঝ: "j", ঞ: "n", ট: "t", ঠ: "t", ড: "d", ঢ: "d", ণ: "n", ত: "t", থ: "t", দ: "d", ধ: "d", ন: "n", প: "p", ফ: "f", ব: "b", ভ: "b", ম: "m", য: "j", র: "r", ল: "l", শ: "s", ষ: "s", স: "s", হ: "h", ড়: "r", ৎ: "t", "ং": "n" };
+function skeleton(word) {
+  const w = word.normalize("NFD").toLowerCase();
+  const latin = /[a-z]/.test(w)
+    ? w.replace(/ph/g, "f").replace(/([kgcjtdbs])h/g, "$1").replace(/ch/g, "c").replace(/z/g, "j").replace(/q/g, "k").replace(/v/g, "b").replace(/x/g, "ks")
+    : [...w.replace(/\u09af\u09bc/g, "").replace(/([\u09a1\u09a2])\u09bc/g, "র")].map(ch => BN[ch] || "").join("");
+  return latin.replace(/[^bcdfghjklmnpqrstvwxz]/g, "").replace(/(.)\1+/g, "$1");
+}
+export function phoneAnswer(c, q, phones = {}) {
+  const text = digits(q).toLowerCase();
+  if (!WANTS_PHONE.test(text.replace(ROLL_NO, " "))) return "";
+  const words = text.split(/[^\p{L}\p{M}\p{N}]+/u).filter(w => w.length > 1 && !STOP.has(w));
+  if (!words.length) return "";
+  const people = [
+    ...(c.students || []).map(x => ({ name: x.name, roll: digits(x.roll).trim(), info: `${x.g || ""}, রোল ${x.roll}`, phone: x.phone || phones[digits(x.roll).trim()] })),
+    ...(c.teachers || []).map(t => ({ name: t.name, roll: "", info: ["শিক্ষক", t.title].filter(Boolean).join(", "), phone: t.phone })),
+    ...(c.groups || []).filter(x => x.guide).map(x => ({ name: x.guide, roll: "", info: `${x.id} গাইড শিক্ষক`, phone: x.phone })),
+  ];
+  // "রহিমের", "rahimer", "Karim's" -> mul naam-o dekha
+  const forms = w => [w, w.replace(/(দের|ের|য়ের|এর|কে|র)$/u, ""), w.replace(/(er|r|ke)$/, "")].filter(f => f.length > 1);
+  const score = p => {
+    if (p.roll.length > 2 && words.includes(p.roll)) return 100;
+    const parts = String(p.name || "").toLowerCase().split(/[^\p{L}\p{M}]+/u).filter(x => x.length > 1 && !COMMON.includes(x));
+    return parts.reduce((sum, part) => {
+      if (words.some(w => forms(w).includes(part))) return sum + 10;
+      const sk = skeleton(part);
+      const near = sk.length > 1 && words.some(w => /[\u0980-\u09ff]/.test(w) && forms(w).some(f => skeleton(f) === sk));
+      return sum + (near ? 9 : 0);
+    }, 0);
+  };
+  const scored = people.map(p => ({ p, n: score(p) })).filter(x => x.n);
+  if (!scored.length) return "";
+  const best = Math.max(...scored.map(x => x.n));
+  const seen = new Set();
+  const hit = scored.filter(x => x.n === best || x.n >= 100).map(x => x.p)
+    .filter(p => { const k = `${p.name}|${p.roll || p.phone}`; return !seen.has(k) && seen.add(k); });
+  if (hit.length > 5)
+    return `এই নামে ${hit.length} জন আছে। রোল বা পুরো নাম লিখুন:\n` + hit.slice(0, 30).map(p => `- ${p.name} (${p.info})`).join("\n");
+  return hit.map(p => `**${p.name}** (${p.info})\n${p.phone || "নম্বর যোগ করা হয়নি"}`).join("\n\n");
+}
+
 // aj / kal er class age thekei hisab kora (site er moto: chhuti + time change soho)
 const COVERS = { A1B1: ["A1", "B1"], A2B2: ["A2", "B2"] };
 export function dayPlan(c, date) { // date = "YYYY-MM-DD"
@@ -422,6 +468,7 @@ async function ask(request, env, ctx) {
   const ip = request.headers.get("CF-Connecting-IP") || "x";
   if (!(await env.ASK_LIMIT.limit({ key: ip })).success) return json({ error: "একটু পরে আবার চেষ্টা করুন।" }, 429);
 
+  if (+request.headers.get("content-length") > 100000) return json({ error: "Request too large" }, 413);
   let body;
   try { body = await request.json(); } catch { return json({ error: "Bad request" }, 400); }
   const q = cut(body?.q, 1000).trim();
@@ -462,6 +509,8 @@ async function ask(request, env, ctx) {
       ? "🚨 **সাবধান! হ্যাকিং নিয়ে প্রশ্ন ধরা পড়েছে!** 🚨\n\n☠️ অনুমতি ছাড়া কারো ফোন, অ্যাকাউন্ট বা ওয়েবসাইটে ঢোকা **সাইবার অপরাধ**। এতে জেল ও জরিমানা হতে পারে।" + logged + "\n\n✋ এখানেই থামুন। পড়াশোনার প্রশ্ন করুন।"
       : "🚨 **WARNING! Hacking question detected!** 🚨\n\n☠️ Getting into someone's phone, account or website without permission is a **cyber crime**. It can mean jail and fines." + logged + "\n\n✋ Stop here. Ask about your studies.") + "\n[[ALERT]]" });
   }
+  const contact = content ? phoneAnswer(content, q, phones) : "";
+  if (contact) return json({ a: contact });
   const which = askGroup(q, history);
   if (which) return json({ a: which });
   // onker proshno kina
