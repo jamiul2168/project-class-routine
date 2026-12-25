@@ -37,11 +37,19 @@
     "#ail .ph{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:9px;white-space:normal}#ail .ph b{width:100%}#ail .ph a,#ail .ph button{border-radius:10px;padding:7px 13px;font-size:12.5px;text-decoration:none;" + btn + "}",
     '#ail .m{border:1px solid #e9edf6;border-radius:12px;box-shadow:0 7px 18px rgba(15,23,42,.07)}#ail .me .m{border:1.5px solid #c7caf8;border-radius:12px 12px 3px 12px}',
     '#aiq,#ais button,#aif button,#aip header button,#aip header .av,#ail .pk button{border-radius:10px}',
-    // ---- water glass ----
-    "#aip{background:radial-gradient(ellipse 80% 16% at 10% 18%,rgba(56,189,248,.30),transparent 70%),radial-gradient(ellipse 85% 18% at 95% 42%,rgba(129,140,248,.28),transparent 70%),radial-gradient(ellipse 80% 15% at 15% 68%,rgba(45,212,191,.24),transparent 70%),radial-gradient(ellipse 90% 18% at 85% 92%,rgba(96,165,250,.30),transparent 70%),rgba(255,255,255,.86);}",
-    "#aip #ail,#aip #ais,#aip #aif,#aip #aid{background:transparent}#aip #aif{border-top:0}",
-    "#aip header,#aip header button,#aip header .av,#aip #ail .m:not(.alert),#aip #ais button,#aip #aiq,#aip #aif button,#aip #ail .cp,#aip #ail .pk button{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.85) 40%,transparent 48%,transparent 66%,rgba(186,230,253,.40) 73%,transparent 80%),rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 1px #fff,inset 0 -8px 14px -9px rgba(56,189,248,.45),0 0 0 1px rgba(148,163,184,.2),0 8px 20px rgba(15,23,42,.08)}",
-    "#aip #ail .me .m{box-shadow:inset 0 1px 1px #fff,0 0 0 1.5px #c7caf8,0 8px 20px rgba(79,70,229,.12)}",
+    // ---- clean look ----
+    "#aip{background:#f6f7fb}#aip header{background:#fff;padding:10px 12px}#aip header button,#aip header .av{border:0;box-shadow:none;background:transparent}#aip header button:hover{background:#f1f2f8}",
+    "#aip #ail,#aip #ais,#aip #aid{background:transparent}#aip #ail{padding:16px 12px;gap:12px}",
+    "#aip #ail .m:not(.alert){max-width:88%;background:#fff;border:1px solid #e8eaf2;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.05);font-weight:400}",
+    "#aip #ail .me .m:not(.alert){max-width:82%;background:#fff;border:1.5px solid #c7caf8;color:#0f172a;font-weight:600;border-radius:12px 12px 3px 12px}",
+    "#aip #ail .cp{box-shadow:none;background:#f6f7fb;border:1px solid #e8eaf2;border-radius:8px;padding:5px 11px}",
+    "#aip #ais{padding:6px 12px 8px;scrollbar-width:none}#aip #ais button{background:#fff;box-shadow:none;border-radius:10px}",
+    "#aip #aif{display:block;background:#fff;border-top:1px solid #e8eaf2;padding:10px 12px 4px}#aip #aid{background:#fff;padding:2px 12px 8px}",
+    "#aibox{display:flex;align-items:flex-end;gap:4px;padding:5px;background:#f6f7fb;border:1px solid #dfe2ee;border-radius:10px}#aibox:focus-within{border-color:#4f46e5;background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.12)}",
+    "#aip #aiq{border:0;background:transparent;box-shadow:none;outline:0;padding:9px 6px;border-radius:0;min-height:40px;scrollbar-width:none}",
+    "#aip #aif #aibox button{width:40px;height:40px;border:0;box-shadow:none;border-radius:8px;background:transparent}#aip #aif #aibox button:hover{background:#eceefa}",
+    "#aip #aif #aibox button[type=submit]{background:#fff;color:#4f46e5;border:1px solid #e8eaf2}#aip #aif #aibox button[type=submit]:disabled{opacity:.4}",
+    "#aiprev{position:relative;display:inline-block;margin:0 0 8px 4px}#aiprev[hidden]{display:none}#aiprev img{display:block;width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid #dfe2ee}#aip #aif #aiprev button{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border:0;border-radius:50%;background:#0f172a;color:#fff;box-shadow:none;font-size:13px;line-height:1;padding:0}",
     "#aisd{position:absolute;inset:0;z-index:5;background:rgba(15,23,42,.28)}#aisd[hidden]{display:none}#aisd nav{width:82%;max-width:320px;height:100%;display:flex;flex-direction:column;background:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 10px 14px;box-shadow:8px 0 30px rgba(15,23,42,.18)}#aisd h3{margin:4px 6px 12px;font-size:17px}#aisl{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}#aisl p{margin:8px;color:#64748b;font-size:13px}",
     "#aisl .hi{display:flex;flex:none;align-items:center;border:1px solid #e8eaf2;border-radius:12px}#aisl .hi.on{border-color:#4f46e5;background:#f5f5ff}#aisl .hi button{border:0;background:none;cursor:pointer;color:#0f172a}#aisl .hi button:first-child{flex:1;min-width:0;text-align:left;padding:9px 11px}#aisl .hi button:last-child{color:#94a3b8;padding:10px}#aisl b,#aisl small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#aisl b{font-size:13.5px}#aisl small{font-size:11px;color:#64748b}",
     "#ail .cp svg,#ail a svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}",
@@ -59,13 +67,16 @@
     '<button type="button" id="ain" aria-label="New chat">' + svg("M12 5v14M5 12h14") + '</button><button type="button" id="aix" aria-label="Close">' + svg("M6 6l12 12M18 6L6 18") + "</button></header>" +
     '<div id="ail" aria-live="polite"></div>' +
     '<div id="ais"><button type="button">What are tomorrow’s classes?</button><button type="button">When is my next exam?</button><button type="button">Any new notices?</button><button type="button">Solve: 2x² − 5x + 3 = 0</button></div>' +
-    '<form id="aif"><textarea id="aiq" rows="1" maxlength="1000" placeholder="Type your message…"></textarea><button aria-label="Send">' + svg("M12 19V5M6 11l6-6 6 6") + "</button></form>" +
-    '<div id="aid">AI can make mistakes. The admin can see your questions.</div>';
+    '<form id="aif"><div id="aiprev" hidden><img alt="ছবি"><button type="button" aria-label="Remove image">×</button></div><div id="aibox"><textarea id="aiq" rows="1" maxlength="1000" placeholder="Message…"></textarea><button type="submit" aria-label="Send">' + svg("M12 19V5M6 11l6-6 6 6") + "</button></div></form>" +
+    '<div id="aid">AI can make mistakes. The admin can see your questions. ছবিতে ব্যক্তিগত তথ্য দেবেন না।</div>';
   document.body.append(b, p);
 
   var $ = function (i) { return document.getElementById(i); }, busy = false, hist = [], chat = 0;
-  var q = $("aiq"), log = $("ail"), send = $("aif").querySelector("button");
+  var q = $("aiq"), log = $("ail"), send = $("aif").querySelector("button[type=submit]");
   // admin log er jonno: phone e save thaka roll (thakle), na thakle ekta random device number
+  function myGroup() {
+    try { return localStorage.getItem("cr_defgrp") || (who() || {}).g || ""; } catch (e) { return ""; }
+  }
   function who() {
     try { var u = JSON.parse(localStorage.getItem("cr_mem_u")); return u && u.r ? { g: u.g, r: u.r } : null; } catch (e) { return null; }
   }
@@ -88,7 +99,9 @@
     }).join("");
     // notice/homework er link ke chapar button banano (code block er vitore noy)
     return html.split(/(<pre>[\s\S]*?<\/pre>)/).map(function (s, i) {
-      return i % 2 ? s : s.replace(/\[([^\]\n]*)\]\((\/#(?:notice|hw)=[\w.%~-]+)\)|\/#(?:notice|hw)=[\w.%~-]*[\w%~-]/g, function (m, label, url) {
+      return i % 2 ? s : s.replace(/https:\/\/api\.class-routine\.jhbd\.dev\.cv\/api\/file\/[0-9a-f]{16}/g, function (u) {
+        return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + LINK + "ফাইল খুলুন</a>";
+      }).replace(/\[([^\]\n]*)\]\((\/#(?:notice|hw)=[\w.%~-]+)\)|\/#(?:notice|hw)=[\w.%~-]*[\w%~-]/g, function (m, label, url) {
         return '<a href="' + (url || m).slice(1) + '">' + LINK + (label || "খুলে দেখুন") + "</a>";
       });
     }).join("");
@@ -258,21 +271,34 @@
   function grow() { q.style.height = "auto"; q.style.height = q.scrollHeight + 2 + "px"; }
   // Retry: ager uttor muche eki proshno abar pathano
   function actions(w) { var d = document.createElement("div"); d.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;white-space:normal"; w.appendChild(d); return d; }
-  function retry(box, w, text, h0) {
+  // 👍 / 👎 : admin bhul uttor dekhte pare
+  function rating(box, question, answer) {
+    var made = [];
+    [[1, "👍"], [-1, "👎"]].forEach(function (o) {
+      var x = document.createElement("button"); x.type = "button"; x.className = "cp"; x.textContent = o[1];
+      x.setAttribute("aria-label", o[0] > 0 ? "Good answer" : "Wrong answer");
+      x.onclick = function () {
+        made.forEach(function (b) { b.disabled = true; if (b !== x) b.style.opacity = ".35"; });
+        fetch("/api/rate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: o[0], q: question, a: answer }) }).catch(function () {});
+      };
+      made.push(x); box.appendChild(x);
+    });
+  }
+  function retry(box, w, text, h0, img) {
     var x = document.createElement("button"); x.type = "button"; x.className = "cp rt"; x.innerHTML = REDO + "Retry";
-    x.onclick = function () { if (busy) return; hist.length = h0; w.parentNode.remove(); ask(text, true); };
+    x.onclick = function () { if (busy) return; hist.length = h0; w.parentNode.remove(); ask(text, true, img); };
     box.appendChild(x);
   }
-  function ask(text, again) {
-    text = text.trim(); if (!text || busy) return;
+  function ask(text, again, img) {
+    text = text.trim(); if (img && !text) text = "এই ছবিটা বুঝিয়ে দাও।"; if (!text || busy) return;
     unpick(); log.querySelectorAll(".rt").forEach(function (x) { x.remove(); }); var h0 = hist.length; var id = chat; hush();
-    var quick = instant(text);
+    var quick = img ? null : instant(text);
     if (quick) {
       q.value = ""; grow(); $("ais").hidden = true; if (!again) add(fmt(text), true);
       var m = add(fmt(quick)); tools(actions(m), quick); hist.push({ me: 1, t: text }, { t: quick }); keep(text, quick); return;
     }
     busy = true; send.disabled = true; q.value = ""; grow(); $("ais").hidden = true;
-    if (!again) add(fmt(text), true);
+    if (!again) { var mine = add(fmt(text), true); if (img) { var th = new Image(); th.src = "data:image/jpeg;base64," + img; th.alt = "ছবি"; th.style.cssText = "display:block;max-width:180px;max-height:180px;border-radius:8px;margin-bottom:6px"; mine.prepend(th); } }
     var w = add('<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span>');
     var got = "", cut = false, done = false;
     // opekkha: ki hocche janano, thamano button, 40s por nije theme jabe
@@ -335,7 +361,7 @@
         if (!got) w.textContent = "উত্তর পাওয়া যায়নি।";
       });
     }
-    fetch("/api/ask", { signal: ctl.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, h: hist.slice(-4), s: 1, who: who(), d: dev() }) })
+    fetch("/api/ask", { signal: ctl.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, h: hist.slice(-4), s: 1, who: who(), d: dev(), img: img || undefined, g: myGroup() }) })
       .then(read)
       .catch(function () {
         if (id !== chat) return;
@@ -347,17 +373,18 @@
         if (id !== chat) return;
         
         setTimeout(quota, 1200);
-        if (!got) { busy = false; send.disabled = false; retry(actions(w), w, text, h0); return; }
+        if (!got) { busy = false; send.disabled = false; retry(actions(w), w, text, h0, img); return; }
         if (cut) { got += "\n\n(উত্তরটা বড় হওয়ায় শেষ হয়নি। \"বাকিটা দাও\" লিখুন।)"; paint(); }
         else if (!done) { got += "\n\n(উত্তরটা অসম্পূর্ণ থাকতে পারে।)"; paint(); }
         // lekha shesh howar por button gulo ashbe
         after = function () {
         busy = false; send.disabled = false;
-        hist.push({ me: 1, t: text }, { t: got });
+        var said = img ? "[ছবি] " + text : text;
+        hist.push({ me: 1, t: said }, { t: got });
         if (got.indexOf("[[GROUPS]]") >= 0) { pick(w); return; }
-        var full = got; keep(text, full);
+        var full = got; keep(said, full);
         if (got.indexOf("[[ALERT]]") >= 0) { w.classList.add("alert"); scare(); }
-        var box = actions(w); tools(box, full); retry(box, w, text, h0);
+        var box = actions(w); tools(box, full); retry(box, w, text, h0, img); rating(box, said, full);
         phones(w, full);
         };
         paint();
@@ -375,25 +402,35 @@
   $("ain").onclick = function () { side(false); reset(); };
   $("aim").onclick = function () { side($("aisd").hidden); };
   $("aisd").onclick = function (e) { if (e.target === this) side(false); };
-  $("aif").onsubmit = function (e) { e.preventDefault(); ask(q.value); };
+  $("aif").onsubmit = function (e) { e.preventDefault(); submit(); };
   $("ais").onclick = function (e) { var x = e.target.closest("button"); if (x) ask(x.textContent); };
   q.oninput = grow;
-  q.onkeydown = function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(q.value); } };
+  q.onkeydown = function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } };
   reset();
   if (chats().length) show(chats()[0]);
-  // ---- voice e proshno ----
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SR) {
-    var mic = document.createElement("button"), rec = null;
-    mic.type = "button"; mic.setAttribute("aria-label", "Voice"); mic.innerHTML = svg("M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3");
-    $("aif").insertBefore(mic, send);
-    mic.onclick = function () {
-      if (rec) return rec.stop();
-      hush(); rec = new SR(); rec.lang = "bn-BD";
-      rec.onresult = function (e) { q.value = e.results[0][0].transcript; grow(); };
-      rec.onerror = function () { q.placeholder = "ভয়েস ধরা যায়নি, লিখুন…"; };
-      rec.onend = function () { rec = null; mic.style.background = ""; };
-      mic.style.background = "#fee2e2"; rec.start();
+  // ---- chobi: phone ei choto kore pathano hoy (token ar data bache) ----
+  var photo = "", pick2 = document.createElement("input"), cam = document.createElement("button");
+  pick2.type = "file"; pick2.accept = "image/*"; pick2.hidden = true;
+  cam.type = "button"; cam.setAttribute("aria-label", "Add image"); cam.innerHTML = svg("M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z");
+  $("aibox").insertBefore(cam, q); $("aif").appendChild(pick2);
+  function setPhoto(v) { photo = v; $("aiprev").hidden = !v; if (v) $("aiprev").querySelector("img").src = "data:image/jpeg;base64," + v; q.placeholder = v ? "ছবি যোগ হয়েছে, প্রশ্ন লিখে পাঠান" : "Message…"; }
+  cam.onclick = function () { pick2.click(); };
+  $("aiprev").querySelector("button").onclick = function () { setPhoto(""); };
+  pick2.onchange = function () {
+    var f = pick2.files[0]; pick2.value = ""; if (!f) return;
+    var url = URL.createObjectURL(f), im = new Image();
+    im.onload = function () {
+      var size = 1280, out = "";
+      do {
+        var k = Math.min(1, size / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+        var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        out = c.toDataURL("image/jpeg", 0.75).split(",")[1]; size = Math.round(size * 0.75);
+      } while (out.length > 500000 && size > 300);
+      URL.revokeObjectURL(url); setPhoto(out);
     };
-  }
+    im.onerror = function () { URL.revokeObjectURL(url); q.placeholder = "ছবিটা খোলা গেল না"; };
+    im.src = url;
+  };
+  function submit() { if (busy) return; var img = photo; if (img) setPhoto(""); ask(q.value, false, img); }
 })();
