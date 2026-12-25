@@ -85,6 +85,8 @@ function findPeople(people, text) {
 const FILE_URL = "https://api.class-routine.jhbd.dev.cv/api/file/";
 const GIVE = /dao|daw|den\b|link|download|chai|lagbe|give|send|kothay|where|pdf|দাও|দেন|দিন|লিংক|ডাউনলোড|চাই|লাগবে|কোথায়/i;
 const FILEQ = /file|pdf|syllabus|book|sheet|cover|main routine|ফাইল|সিলেবাস|বই|শিট|কভার|মেইন রুটিন/i;
+// file er vitorer lekha jante chawa (shudhu link noy)
+const READQ = /\b(poro|pore|porun|porte|check|read|summary|summari[sz]e|vitore)\b|ki (ache|lekha)|প(\u09dc|\u09a1\u09bc)|(কি|কী) (আছে|লেখা)/i;
 export function quickAnswer(c, q, g, date) {
   const text = digits(q).toLowerCase();
   if (text.length > 90) return "";
@@ -108,7 +110,7 @@ export function quickAnswer(c, q, g, date) {
     const hit = findPeople((c.students || []).map(x => ({ name: x.name, roll: digits(x.roll).trim(), g: x.g })), text);
     if (hit.length && hit.length <= 10) return hit.map(p => `**${p.name}**: ${bn ? "রোল" : "roll"} ${p.roll} (${p.g || ""})`).join("\n");
   }
-  if (FILEQ.test(text) && GIVE.test(text)) {
+  if (FILEQ.test(text) && GIVE.test(text) && !READQ.test(text)) {
     const files = (c.files || []).filter(f => FID.test(f.file) || /^https:\/\/\S+$/.test(f.url || ""));
     const words = text.split(/[^\p{L}\p{M}\p{N}]+/u).filter(w => w.length > 2 && !ASK_WORDS.has(w) && !GIVE.test(w) && !/^(file|files|pdf|ফাইল)$/.test(w));
     if (/syllabus|সিলেবাস/.test(text)) words.push("syllabus", "সিলেবাস");
@@ -756,7 +758,13 @@ async function ask(request, env, ctx) {
       const docs = docsOf(content);
       if (docs.length) {
         const recs = await counterCall(env, "/doc", { ids: docs.map(d => d.id) });
-        data += docContext(docs, recs, q);
+        // "poro" er moto follow-up e ager proshno thekei bujhte hobe kon file
+        const asked = [...(Array.isArray(body.h) ? body.h : []).slice(-4).filter(x => x?.me).map(x => cut(x.t, 1000)), q];
+        const low = asked.join(" ").toLowerCase();
+        const named = READQ.test(q) && docs.find(d => recs[d.id]?.text && d.title.toLowerCase().split(/[^\p{L}\p{M}]+/u).some(w => w.length > 3 && low.includes(w)));
+        data += named
+          ? `\nFROM ATTACHED FILES (you HAVE read this file; answer from this text, never say you cannot read PDFs):\n[${named.title}]${named.link ? ` LINK: ${named.link}` : ""}\n${recs[named.id].text.slice(0, 8000)}`
+          : docContext(docs, recs, asked.slice(-2).join(" "));
         if (ctx && under) ctx.waitUntil(indexOne(env, cfg, docs, recs));
       }
     } catch (e) { console.error(e); }
