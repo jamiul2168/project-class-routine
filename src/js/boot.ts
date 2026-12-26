@@ -12,10 +12,29 @@ const CR_API="https://api.class-routine.jhbd.dev.cv";
   function show(reason:string){
     var d=document.getElementById("crban");
     if(!d){d=document.createElement("div");d.id="crban";d.setAttribute("role","alertdialog");
-      d.style.cssText="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:20px;overflow:auto;background:#0f1226;color:#e8eaff;font-family:system-ui,sans-serif;text-align:center";
-      d.innerHTML='<div style="width:min(380px,100%)"><img src="/blocked.png" alt="" style="display:block;width:100%;max-width:280px;height:auto;margin:0 auto"><h2 style="margin:8px 0">আপনাকে ব্লক করা হয়েছে</h2><p id="crbanr" style="margin:14px 0;padding:14px;border-radius:14px;background:#1c2045;line-height:1.6;white-space:pre-wrap"></p><p style="line-height:1.6">ভুল মনে হলে অ্যাডমিনের সাথে যোগাযোগ করুন</p><a href="https://www.facebook.com/jamiul2168" target="_blank" rel="noopener noreferrer" style="display:block;padding:14px;border-radius:14px;background:#1877f2;color:#fff;font-weight:700;text-decoration:none">Facebook-এ যোগাযোগ করুন</a></div>';
+      d.innerHTML=`<style>
+#crban{position:fixed;inset:0;z-index:2147483647;display:flex;overflow:auto;padding:24px 18px;background:#0b0d1c;background-image:radial-gradient(90% 55% at 50% 0,rgba(239,68,68,.32),transparent 70%),radial-gradient(80% 50% at 50% 100%,rgba(79,70,229,.3),transparent 70%);color:#eef0ff;font-family:Redaction,ShurjoWeb,system-ui,sans-serif;text-align:center}
+#crban *{box-sizing:border-box;font-family:inherit}
+#crban .c{margin:auto;width:min(390px,100%);padding:0 20px 22px;border-radius:28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px -20px #000;animation:cbin .5s ease both}
+#crban .tape{margin:0 -20px 20px;height:12px;border-radius:28px 28px 0 0;background:repeating-linear-gradient(-45deg,#ef4444 0 14px,#1b1024 14px 28px)}
+#crban img{display:block;width:170px;max-width:60%;height:auto;margin:0 auto 6px;animation:cbfl 3s ease-in-out infinite}
+#crban .tag{display:inline-block;padding:5px 14px;border-radius:99px;background:rgba(239,68,68,.18);color:#fca5a5;font:700 11px system-ui;letter-spacing:.18em}
+#crban h2{margin:12px 0 16px;font-size:23px;line-height:1.4;color:#fff}
+#crban .r{text-align:left;padding:13px 16px;border-radius:16px;background:#14172e;border-left:4px solid #ef4444}
+#crban .r small{display:block;color:#9aa0cf;font-size:12px;margin-bottom:3px}
+#crban .r p{margin:0;font-size:15.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+#crban .h{margin:18px 0 10px;font-size:13.5px;line-height:1.6;color:#b9beea}
+#crban a,#crban button{display:block;width:100%;padding:14px;border-radius:15px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
+#crban a{background:linear-gradient(135deg,#1877f2,#4f46e5);color:#fff}
+#crban button{margin-top:10px;background:transparent;color:#eef0ff;border:1px solid rgba(255,255,255,.22)}
+#crban .id{margin:14px 0 0;font-size:12px;color:#8a90c0}
+@keyframes cbin{from{opacity:0;transform:translateY(20px)}}@keyframes cbfl{50%{transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){#crban *{animation:none!important}}
+</style><div class="c"><div class="tape"></div><img src="/blocked.png" alt=""><span class="tag">ACCESS BLOCKED</span><h2>আপনাকে ব্লক করা হয়েছে</h2><div class="r"><small>ব্লক করার কারণ</small><p id="crbanr"></p></div><p class="h">ভুল মনে হলে অ্যাডমিনকে মেসেজ দিন, সাথে নিচের আইডিটা লিখে দিন</p><a href="https://www.facebook.com/jamiul2168" target="_blank" rel="noopener noreferrer">Facebook-এ যোগাযোগ করুন</a><button type="button">আবার চেক করুন</button><p class="id"></p></div>`;
+      (d.querySelector(".id") as HTMLElement).textContent=id?"আপনার ডিভাইস আইডি: "+id.slice(0,6):"";
+      (d.querySelector("button") as HTMLElement).onclick=check;
       document.documentElement.appendChild(d)}
-    (d.querySelector("#crbanr") as HTMLElement).textContent="কারণ: "+(reason||"উল্লেখ করা হয়নি")}
+    (d.querySelector("#crbanr") as HTMLElement).textContent=reason||"উল্লেখ করা হয়নি"}
   try{var old=localStorage.getItem(K);if(old!==null)show(old)}catch(e){}
   function check(){fetch(CR_API+"/api/access",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
     if(!j)return;
