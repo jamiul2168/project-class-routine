@@ -615,15 +615,16 @@ function save(b,name){
 }
 // ---- server check: blocked IPs are stopped, and every download / print is recorded for the admin ----
 const API="https://api.class-routine.jhbd.dev.cv";
+let DEV="";try{DEV=localStorage.getItem("cr_dev")||""}catch(e){}
 function sendCheck(act,kind){
   const body={act,kind};
   if(act==="make"||act==="bad"){body.name=$("fn").value;body.father=$("ff").value;body.mother=$("fm").value;body.roll=$("fcr").value;body.tech=$("ft").value;body.sess=$("fs").value}
-  return fetch(API+"/api/id/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+  return fetch(API+"/api/id/check",{method:"POST",headers:{"Content-Type":"application/json","X-Device":DEV},body:JSON.stringify(body)})
     .then(r=>r.json().catch(()=>({})).then(j=>({st:r.status,j})));
 }
 // fetch the real, full-quality template with the one-time ticket; kept in memory for a minute only
 function loadFull(t){
-  const get=s=>fetch(API+"/api/id/tpl?t="+encodeURIComponent(t)+"&s="+s).then(r=>{
+  const get=s=>fetch(API+"/api/id/tpl?t="+encodeURIComponent(t)+"&s="+s,{headers:{"X-Device":DEV}}).then(r=>{
     if(r.status===403){return r.json().catch(()=>({})).then(j=>{if(j.blocked){showBlock();throw 0}throw j.error||1})}
     if(!r.ok)return r.json().catch(()=>({})).then(j=>{throw j.error||1});
     return r.blob();

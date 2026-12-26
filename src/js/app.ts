@@ -1342,7 +1342,7 @@ window.__crApply=()=>{
   if(busy||!navigator.onLine)return 0;
   if(CR_API.includes("YOUR-WORKER"))return 1;busy=1;
   try{
-   const r=await fetch(CR_API+"/api/public",{cache:"no-store",signal:AbortSignal.timeout(8000)});if(r.status===403){window.__crBlock();return 0}if(!r.ok||r.headers.get("X-CR-Cache"))return 0;
+   const r=await fetch(CR_API+"/api/public",{cache:"no-store",signal:AbortSignal.timeout(8000)});if(r.status===403){const j=await r.json().catch(()=>null);if(!j||!j.blocked)window.__crBlock();return 0}if(!r.ok||r.headers.get("X-CR-Cache"))return 0;
    const c=await r.json(),n=JSON.stringify(c);let old=null;try{old=localStorage.getItem(KC)}catch(e){}
    if(n!==old){try{localStorage.setItem(KC,n);localStorage.setItem("cr_sync",String(Date.now()))}catch(e){}try{window.__buildCfg(c)&&window.__crApply&&window.__crApply()}catch(e){}warm(c);return 1}
    window.__wc=(window.__wc||0)+1;if(window.__wc%40===1)warm(c);return 1
@@ -1402,7 +1402,7 @@ window.__crApply=()=>{
  // fetch the newest data and save it
  function getCfg(){
   return fetch(API+"/api/public",{cache:"no-store",signal:AbortSignal.timeout(12000)}).then(function(r){
-   if(r.status===403){window.__crBlock();throw 0}if(!r.ok||r.headers.get("X-CR-Cache"))throw 0;return r.json()}).then(function(c){
+   if(r.status===403){return r.json().catch(function(){return null}).then(function(j:any){if(!j||!j.blocked)window.__crBlock();throw 0})}if(!r.ok||r.headers.get("X-CR-Cache"))throw 0;return r.json()}).then(function(c){
    try{localStorage.setItem("cr_cfg",JSON.stringify(c))}catch(e){}})}
  // refresh the offline copy of the app files
  function swSync(){

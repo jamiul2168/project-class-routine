@@ -447,7 +447,7 @@ async function start(){restore();refresh.p=null;await refresh();shell();nav(init
 
 /* ---------- shell and navigation ---------- */
 const su=()=>ME.role==="super";
-const NAVL=()=>[["overview","Overview","home",0],["progress","Progress","layers",0],["feedback","Feedback","bell",0],...(su()?[["voicelog","Voice talks","mic",0]]:[]),...(su()?[["idcards","ID Cards","shield",0]]:[]),["routine","Class routine","cal",0],["notices","Notices","bell",0],["notices:subject","Subject notices","bell",0],["homework","Homework","book",0],["exams","Exam routine","edit",0],["memories","Memories","img",0],...(su()?[["memsub","Student photos","img",0]]:[]),["share","Share card","share",0],["subjects","Subjects","book",1],["teachers","Teachers","users",1],["students","Student list","users",1],["groups","Groups & guides","layers",1],["links","Group links","link",1],["files:cover","Cover Page","file",1],["files:files","Files","img",1],["files:main","Main Routine","cal",1],["holidays","Holidays","lock",1],["timings","Time changes","clock",1],["settings","Settings","cog",1],["review",su()?"Review":"My submissions","check",2],...(su()?[["admins","Sub admins","shield",2],["ailog","AI questions","bell",2],["log","Activity","clock",2]]:[])];
+const NAVL=()=>[["overview","Overview","home",0],["progress","Progress","layers",0],["feedback","Feedback","bell",0],...(su()?[["voicelog","Voice talks","mic",0]]:[]),...(su()?[["idcards","ID Cards","shield",0],["users","Users & block","off",0]]:[]),["routine","Class routine","cal",0],["notices","Notices","bell",0],["notices:subject","Subject notices","bell",0],["homework","Homework","book",0],["exams","Exam routine","edit",0],["memories","Memories","img",0],...(su()?[["memsub","Student photos","img",0]]:[]),["share","Share card","share",0],["subjects","Subjects","book",1],["teachers","Teachers","users",1],["students","Student list","users",1],["groups","Groups & guides","layers",1],["links","Group links","link",1],["files:cover","Cover Page","file",1],["files:files","Files","img",1],["files:main","Main Routine","cal",1],["holidays","Holidays","lock",1],["timings","Time changes","clock",1],["settings","Settings","cog",1],["review",su()?"Review":"My submissions","check",2],...(su()?[["admins","Sub admins","shield",2],["ailog","AI questions","bell",2],["log","Activity","clock",2]]:[])];
 const MAIN4=["overview","routine","notices","review"];
 function shell(){const L=NAVL(),GN=["Daily work","Setup","Administration"];
  let side="",last=-1;L.forEach(n=>{if(n[3]!==last){last=n[3];side+=`<div class=gl>${GN[n[3]]}</div>`}side+=`<button class=nv data-v=${n[0]}>${ic(n[2],18)}<span>${n[1]}</span><span data-b=${n[0]}></span></button>`});
@@ -894,7 +894,7 @@ const exWk=x=>DAYS[exDt(x.d).getDay()];
  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));if(!blob){toast("Could not save",1);return null}
  return{blob,fn:"exam-routine-"+(SELK||"all")+".png"}}
 
-const VIEWS={progress:o=>progress(o),feedback:o=>feedback(o),memsub:o=>memsub(o),rolls:o=>rolls(o),idcards:o=>idcards(o),share:o=>shiftShare(o),overview:o=>overview(o),review:o=>review(o),admins:o=>admins(o),log:o=>log(o),ailog:async o=>{await ailog(o);aiKey()},voicelog:o=>voicelog(o)};
+const VIEWS={progress:o=>progress(o),feedback:o=>feedback(o),memsub:o=>memsub(o),rolls:o=>rolls(o),idcards:o=>idcards(o),users:o=>users(o),share:o=>shiftShare(o),overview:o=>overview(o),review:o=>review(o),admins:o=>admins(o),log:o=>log(o),ailog:async o=>{await ailog(o);aiKey()},voicelog:o=>voicelog(o)};
 function nav(v){if(v==="notices:subject"){F.ns="subject";v="notices"}else if(v==="notices")F.ns="";if(String(v).startsWith("files:")){F.fc=FK[v.slice(6)]||"Cover Page";v="files"}V=v;try{const hk=NK().replace(":","-");history.replaceState(null,"","#"+hk);ss.set("cr_v",hk)}catch(e){}const tok=++NAVT;badges();syncDirty();scrollTo(0,0);const m=$("#main");
  if(VIEWS[v]){m.innerHTML=skel();Promise.resolve(VIEWS[v](()=>tok!==NAVT)).catch(e=>{if(tok===NAVT)toast(e.message,1)})}else editor(v)}
 const render=()=>{if(VIEWS[V])return nav(V);editor(V);badges();syncDirty()};
@@ -1349,7 +1349,7 @@ async function idcards(stale){
  const kind={dl:"PDF",di:"Image",pr:"Print"};
  const draw=()=>{
   const L=D2.log,Bk=D2.blocked,tp=D2.tpl||{};
-  $("#main").innerHTML=`<div class=ph><div><p class=crumb>Daily work</p><h1>ID Cards</h1><p>Who made an ID card (name, roll, IP). Block an IP to stop a person from making cards. Shared Wi-Fi and mobile networks can share one IP, so check before blocking.</p></div>${L.length?`<button class="btn d" data-a=clr>${ic("trash",18)}Clear log</button>`:""}</div>
+  $("#main").innerHTML=`<div class=ph><div><p class=crumb>Daily work</p><h1>ID Cards</h1><p>Who made an ID card (name, roll, IP). Block an IP to stop a person from making cards. Shared Wi-Fi and mobile networks can share one IP, so check before blocking.</p></div>${L.length?`<button class="btn d" data-idclr>${ic("trash",18)}Clear log</button>`:""}</div>
   <section class=sec><div class=sec-h><div><h2>Card template</h2><p class="m sm">Kept private on the server. Upload the two JPG files once (1024 x 1536, under 1 MB).</p></div></div><div class=list>
    <div class=it><div class=bd><b>Front side</b><span>${tp.f?"Uploaded":"Missing"}</span></div><span class="tag ${tp.f?"ok":"bad"}">${tp.f?"Ready":"Missing"}</span><button class="btn s" data-tp=f>${ic("up",16)}${tp.f?"Replace":"Upload"}</button></div>
    <div class=it><div class=bd><b>Back side</b><span>${tp.b?"Uploaded":"Missing"}</span></div><span class="tag ${tp.b?"ok":"bad"}">${tp.b?"Ready":"Missing"}</span><button class="btn s" data-tp=b>${ic("up",16)}${tp.b?"Replace":"Upload"}</button></div></div><input type=file id=tpf accept="image/jpeg" hidden></section>
@@ -1365,8 +1365,31 @@ async function idcards(stale){
   $("#main").querySelectorAll("[data-bl]").forEach(b=>b.onclick=async()=>{const ip=b.dataset.bl,r=await textBox("Block "+ip,"Reason (only you see this)",{ok:"Block",ph:"e.g. fake name / bad photo"});if(r===null||r===undefined)return;
    await spin(b,async()=>{try{await api("/api/idblock",{ip,reason:r});toast("Blocked");nav("idcards")}catch(x){toast(x.message,1)}})});
   $("#main").querySelectorAll("[data-un]").forEach(b=>b.onclick=async()=>{await spin(b,async()=>{try{await api("/api/idunblock",{ip:b.dataset.un});toast("Unblocked");nav("idcards")}catch(x){toast(x.message,1)}})});
-  const c=$("#main").querySelector("[data-a=clr]");if(c)c.onclick=async()=>{if(!await confirmBox("Clear the ID card log?","All names and IPs in this list will be deleted. Blocked IPs stay blocked.","Clear",1))return;try{await api("/api/idlog/clear",{});toast("Cleared");nav("idcards")}catch(x){toast(x.message,1)}}};
+  const c=$("#main").querySelector("[data-idclr]");if(c)c.onclick=async()=>{if(!await confirmBox("Clear the ID card log?","All names and IPs in this list will be deleted. Blocked IPs stay blocked.","Clear",1))return;try{await api("/api/idlog/clear",{});toast("Cleared");nav("idcards")}catch(x){toast(x.message,1)}}};
  draw()}
+async function users(stale){
+  const D2=await api("/api/users");if(stale())return;
+  const B=new Map(D2.blocked.map(x=>[x.val,x])),tab=ss.get("cr_ustab")==="b"?"b":"l";
+  let mine="";try{mine=localStorage.getItem("cr_dev")||""}catch(e){}
+  const AN={visit:"Opened the site",roll_add:"Added roll",roll_rm:"Removed roll",feedback:"Feedback",photo:"Sent a photo",phone:"Added phone"};
+  const M=new Map();
+  D2.log.forEach(x=>{const k=x.dev||"ip:"+x.ip;let u=M.get(k);if(!u)M.set(k,u={dev:x.dev,ua:x.ua,last:x.at,ips:new Set(),rolls:new Map(),ev:[]});u.ips.add(x.ip);if(x.roll)u.rolls.set(x.g+" "+x.roll,x.name);u.ev.push(x)});
+  const U=[...M.values()],fake=U.filter(u=>u.rolls.size>1).length;
+  const btn=(v,label)=>B.has(v)?`<button class="btn s" data-un="${esc(v)}">Unblock ${label}</button>`:`<button class="btn s d" data-bl="${esc(v)}">${ic("off",16)}Block ${label}</button>`;
+  const card=u=>`<div class="it col" data-s="${esc([u.dev,...u.ips,...[...u.rolls].flat()].join(" ").toLowerCase())}"><div class=bd><b class=wrap>${u.rolls.size?[...u.rolls].map(([r,n])=>esc(n+" · "+r)).join(", "):"No roll used"}</b>${u.rolls.size>1?`<span class="wrap bad-t"><b>${u.rolls.size} different rolls from one phone</b></span>`:""}<span class=wrap>${ago(u.last)} · ${u.dev?"Device "+esc(u.dev.slice(0,6))+(u.dev===mine?" (this phone)":""):"No device id"} · IP ${esc([...u.ips].join(", "))}</span><span class=wrap>${esc(u.ua)}</span>
+    <details><summary>Activity (${u.ev.length})</summary>${u.ev.slice(0,30).map(e=>`<span class=wrap style="display:block">${ago(e.at)} · ${AN[e.act]||esc(e.act)}${e.roll?" · "+esc(e.g+" "+e.roll):""}${e.msg?" · “"+esc(e.msg)+"”":""} · ${esc(e.ip)}</span>`).join("")}</details></div>
+    <div class=acts>${u.dev&&u.dev!==mine?btn(u.dev,"phone"):""}${[...u.ips].filter(i=>i!==D2.you).slice(0,3).map(i=>btn(i,"IP "+esc(i))).join("")}</div></div>`;
+  $("#main").innerHTML=`<div class=ph><div><p class=crumb>Daily work</p><h1>Users & block</h1><p>Each phone/browser with the rolls it used and its IP. Block the phone first: many students can share one IP (Wi-Fi, mobile data). Your reason is shown to the blocked person.</p></div>${D2.log.length?`<button class="btn d" data-clr>${ic("trash",18)}Clear log</button>`:""}</div>
+  <section class=sec><div class=seg role=group aria-label=View><button class="${tab==="l"?"on":""}" data-t=l>Users <small>${U.length}</small></button><button class="${tab==="b"?"on":""}" data-t=b>Blocked <small>${B.size}</small></button></div>
+  ${tab==="l"?`<p class="m sm">${fake} phone(s) used more than one roll. Search by roll, name, IP or device.</p><input id=usq type=search placeholder="Search..." style="width:100%">`:""}
+  <div class="list mt">${tab==="l"?(U.length?U.map(card).join(""):`<div class=empty><b>No activity yet</b></div>`):(B.size?D2.blocked.map(x=>`<div class="it col"><div class=bd><b class=wrap>${x.val.length===32?"Device "+esc(x.val.slice(0,6)):"IP "+esc(x.val)}</b><span class=wrap>${esc(x.reason||"No reason")} · by ${esc(x.who)} · ${ago(x.at)}</span></div><div class=acts>${btn(x.val,"")}</div></div>`).join(""):`<div class=empty><b>Nobody is blocked</b></div>`)}</div></section>`;
+  const main=$("#main");
+  main.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ss.set("cr_ustab",b.dataset.t);nav("users")});
+  const cl=main.querySelector("[data-clr]");if(cl)cl.onclick=async()=>{if(!await confirmBox("Clear the user log?","All activity and IPs in this list will be deleted. Blocked phones and IPs stay blocked.","Clear",1))return;try{await api("/api/users/clear",{});toast("Cleared");nav("users")}catch(x){toast(x.message,1)}};
+  const sq=$("#usq");if(sq)sq.oninput=()=>{const v=sq.value.trim().toLowerCase();main.querySelectorAll("[data-s]").forEach(c=>c.style.display=c.dataset.s.includes(v)?"":"none")};
+  main.querySelectorAll("[data-bl]").forEach(b=>b.onclick=async()=>{const val=b.dataset.bl,r=await textBox("Block this user","Reason (the blocked person will see it)",{ok:"Block",ph:"e.g. fake roll diye feedback"});if(r===null||r===undefined)return;
+    await spin(b,async()=>{try{await api("/api/block",{val,reason:r,mine});toast("Blocked");nav("users")}catch(x){toast(x.message,1)}})});
+  main.querySelectorAll("[data-un]").forEach(b=>b.onclick=async()=>{await spin(b,async()=>{try{await api("/api/unblock",{val:b.dataset.un});toast("Unblocked");nav("users")}catch(x){toast(x.message,1)}})})}
 async function rolls(stale){const D=await api("/api/rolls");if(stale())return;
  const T=D.total||{},P=D.people||[],E=D.events||[],tab=ss.get("cr_rltab")==="e"?"e":"p";
  const left=P.filter(x=>x.cur==="rm").length;

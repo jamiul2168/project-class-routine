@@ -1,5 +1,29 @@
 // @ts-nocheck
 const CR_API="https://api.class-routine.jhbd.dev.cv";
+/* device id + block screen */
+(function(){
+  var id="",K="cr_ban";
+  try{id=localStorage.getItem("cr_dev")||"";if(!/^[0-9a-f]{32}$/.test(id)){id=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(b){return b.toString(16).padStart(2,"0")}).join("");localStorage.setItem("cr_dev",id)}}catch(e){}
+  var F=window.fetch.bind(window);
+  if(id)window.fetch=function(u:any,o?:any){
+    if(typeof u==="string"&&(u.indexOf(CR_API+"/api/")===0||u.indexOf("/api/")===0)){var h=new Headers(o&&o.headers||{});h.set("X-Device",id);o=Object.assign({},o,{headers:h})}
+    return F(u,o)};
+  function hide(){var d=document.getElementById("crban");if(d){d.remove();location.reload()}}
+  function show(reason:string){
+    var d=document.getElementById("crban");
+    if(!d){d=document.createElement("div");d.id="crban";d.setAttribute("role","alertdialog");
+      d.style.cssText="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:20px;overflow:auto;background:#0f1226;color:#e8eaff;font-family:system-ui,sans-serif;text-align:center";
+      d.innerHTML='<div style="width:min(380px,100%)"><div style="font-size:52px">🚫</div><h2 style="margin:8px 0">আপনাকে ব্লক করা হয়েছে</h2><p id="crbanr" style="margin:14px 0;padding:14px;border-radius:14px;background:#1c2045;line-height:1.6;white-space:pre-wrap"></p><p style="line-height:1.6">ভুল মনে হলে অ্যাডমিনের সাথে যোগাযোগ করুন</p><a href="https://www.facebook.com/jamiul2168" target="_blank" rel="noopener noreferrer" style="display:block;padding:14px;border-radius:14px;background:#1877f2;color:#fff;font-weight:700;text-decoration:none">Facebook-এ যোগাযোগ করুন</a></div>';
+      document.documentElement.appendChild(d)}
+    (d.querySelector("#crbanr") as HTMLElement).textContent="কারণ: "+(reason||"উল্লেখ করা হয়নি")}
+  try{var old=localStorage.getItem(K);if(old!==null)show(old)}catch(e){}
+  function check(){fetch(CR_API+"/api/access",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j)return;
+    if(j.blocked){try{localStorage.setItem(K,j.reason||"")}catch(e){}show(j.reason)}
+    else{try{localStorage.removeItem(K)}catch(e){}hide()}}).catch(function(){})}
+  check();
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
+})();
 /* ---- personal data keep-safe: localStorage can be wiped by the browser (iPhone Safari after 7 idle days, low storage ...).
    A cookie copy of the small personal keys is kept and restored when localStorage comes back empty. ---- */
 window.__crBk=(function(){
@@ -74,7 +98,7 @@ window.__crBlock=()=>{try{localStorage.removeItem("cr_cfg");localStorage.removeI
   document.documentElement.appendChild(st);document.documentElement.appendChild(d);if(document.body)document.body.style.display="none"}catch(e){}};
 window.__loadCfg=async()=>{
  const K="cr_cfg";let c=null;try{c=JSON.parse(localStorage.getItem(K))}catch(e){}
- if(!CR_API.includes("YOUR-WORKER"))try{const r=await fetch(CR_API+"/api/public",{signal:AbortSignal.timeout(c?1500:7000)});if(r.status===403){window.__crBlock();throw new Error("blocked")}if(r.ok){const fresh=!r.headers.get("X-CR-Cache");c=await r.json();localStorage.setItem(K,JSON.stringify(c));if(fresh){localStorage.setItem("cr_sync",String(Date.now()));try{window.__crShow&&window.__crShow()}catch(e){}}}}catch(e){if(e&&e.message==="blocked")throw e;try{if(!localStorage.getItem("cr_sync"))setTimeout(()=>{fetch(CR_API+"/api/public",{cache:"no-store",signal:AbortSignal.timeout(20000)}).then(r=>r.ok&&!r.headers.get("X-CR-Cache")?r.json():null).then(j=>{if(!j)return;localStorage.setItem(K,JSON.stringify(j));localStorage.setItem("cr_sync",String(Date.now()));try{window.__crShow&&window.__crShow()}catch(e){}try{window.__buildCfg(j)&&window.__crApply&&window.__crApply()}catch(e){}}).catch(()=>{})},1500)}catch(e){}}
+ if(!CR_API.includes("YOUR-WORKER"))try{const r=await fetch(CR_API+"/api/public",{signal:AbortSignal.timeout(c?1500:7000)});if(r.status===403){const j=await r.json().catch(()=>null);if(!j||!j.blocked)window.__crBlock();throw new Error("blocked")}if(r.ok){const fresh=!r.headers.get("X-CR-Cache");c=await r.json();localStorage.setItem(K,JSON.stringify(c));if(fresh){localStorage.setItem("cr_sync",String(Date.now()));try{window.__crShow&&window.__crShow()}catch(e){}}}}catch(e){if(e&&e.message==="blocked")throw e;try{if(!localStorage.getItem("cr_sync"))setTimeout(()=>{fetch(CR_API+"/api/public",{cache:"no-store",signal:AbortSignal.timeout(20000)}).then(r=>r.ok&&!r.headers.get("X-CR-Cache")?r.json():null).then(j=>{if(!j)return;localStorage.setItem(K,JSON.stringify(j));localStorage.setItem("cr_sync",String(Date.now()));try{window.__crShow&&window.__crShow()}catch(e){}try{window.__buildCfg(j)&&window.__crApply&&window.__crApply()}catch(e){}}).catch(()=>{})},1500)}catch(e){}}
  __goApp(c);
  window.__buildCfg(c)
 };

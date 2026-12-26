@@ -1031,9 +1031,22 @@ async function voiceLog(request, env) {
   return json(await counterCall(env, "/voice", {}));
 }
 
+// blocked students (by IP or device) cannot use the AI either; the list lives in the backend Worker
+async function blocked(request, env) {
+  try {
+    const r = await env.API.fetch("https://api.class-routine.jhbd.dev.cv/api/access?check=1", { headers: { "CF-Connecting-IP": request.headers.get("CF-Connecting-IP") || "?", "X-Device": request.headers.get("X-Device") || "" } });
+    const j = await r.json();
+    return j.blocked ? json({ error: "আপনাকে ব্লক করা হয়েছে। কারণ: " + (j.reason || "উল্লেখ করা হয়নি") + "। অ্যাডমিনের সাথে যোগাযোগ করুন: facebook.com/jamiul2168" }, 403) : null;
+  } catch (e) { console.error(e); return null; }
+}
+
 export default {
-  fetch(request, env, ctx) {
+  async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
+    if (request.method === "POST" && /^\/api\/(ask|live|rate|voicelog)$/.test(path)) {
+      const no = await blocked(request, env);
+      if (no) return no;
+    }
     if (path === "/api/ailimit") return aiLimit(env);
     if (path === "/api/rate") return rate(request, env);
     if (path === "/api/aifiles") return aiFiles(request, env);
