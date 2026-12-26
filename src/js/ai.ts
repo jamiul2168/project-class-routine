@@ -207,13 +207,18 @@
   function plain(t) { return t.replace(/\[\[[A-Z]+\]\]/g, "").replace(/\*\*|```|^#{1,4} +/gm, "").replace(/\[([^\]]*)\]\(\/#[^)]*\)/g, "$1").trim(); }
   // ---- pore shonano ----
   var speaking = null;
+  if (window.speechSynthesis) speechSynthesis.getVoices(); // voice list age theke load
   function hush() { if (window.speechSynthesis) speechSynthesis.cancel(); if (speaking) speaking.innerHTML = SPK + "শুনুন"; speaking = null; }
   function speak(x, t) {
     if (speaking === x) return hush();
     hush(); speaking = x; x.innerHTML = STOP + "থামান";
     var bn = /[\u0980-\u09ff]/.test(t), parts = plain(t).match(/[^।.!?\n]+[।.!?]?/g) || [];
+    var all = speechSynthesis.getVoices();
+    var voice = all.filter(function (v) { return /^bn/i.test(v.lang); })[0];
+    if (bn && all.length && !voice) { hush(); x.textContent = "ফোনে বাংলা ভয়েস নেই"; return; }
     parts.forEach(function (part, i) {
       var u = new SpeechSynthesisUtterance(part); u.lang = bn ? "bn-BD" : "en-US";
+      if (bn && voice) u.voice = voice;
       if (i === parts.length - 1) u.onend = function () { if (speaking === x) hush(); };
       u.onerror = function (e) { if (speaking === x && e.error !== "interrupted" && e.error !== "canceled") { hush(); x.textContent = "ভয়েস পাওয়া যায়নি"; } };
       speechSynthesis.speak(u);
