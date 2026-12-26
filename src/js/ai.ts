@@ -53,6 +53,11 @@
     "#aisd{position:absolute;inset:0;z-index:5;background:rgba(15,23,42,.28)}#aisd[hidden]{display:none}#aisd nav{width:82%;max-width:320px;height:100%;display:flex;flex-direction:column;background:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 10px 14px;box-shadow:8px 0 30px rgba(15,23,42,.18)}#aisd h3{margin:4px 6px 12px;font-size:17px}#aisl{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}#aisl p{margin:8px;color:#64748b;font-size:13px}",
     "#aisl .hi{display:flex;flex:none;align-items:center;border:1px solid #e8eaf2;border-radius:12px}#aisl .hi.on{border-color:#4f46e5;background:#f5f5ff}#aisl .hi button{border:0;background:none;cursor:pointer;color:#0f172a}#aisl .hi button:first-child{flex:1;min-width:0;text-align:left;padding:9px 11px}#aisl .hi button:last-child{color:#94a3b8;padding:10px}#aisl b,#aisl small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#aisl b{font-size:13.5px}#aisl small{font-size:11px;color:#64748b}",
     "#ail .cp svg,#ail a svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}",
+    // ---- live kotha highlight ----
+    "#aib{position:fixed}#aib .lv{position:absolute;top:-9px;right:-4px;border-radius:99px;padding:3px 9px;font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:#e11d48;animation:ailp 1.8s infinite}",
+    "#aip #aif #aibox button#ailb{width:auto;display:flex;align-items:center;gap:5px;padding:0 12px;border-radius:99px;color:#fff;font-weight:800;font-size:13px;background:linear-gradient(135deg,#4f46e5,#c026d3);animation:ailp 1.8s infinite}",
+    "#ail .lvc{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:13px 14px;border:0;border-radius:14px;text-align:left;white-space:normal;cursor:pointer;color:#fff;background:linear-gradient(135deg,#4f46e5,#c026d3);box-shadow:0 10px 24px rgba(99,62,230,.35)}#ail .lvc i{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);animation:ailp 1.8s infinite}#ail .lvc b,#ail .lvc small{display:block;line-height:1.4}#ail .lvc b{font-size:15.5px}#ail .lvc small{font-size:12px;opacity:.9}",
+    "@keyframes ailp{0%{box-shadow:0 0 0 0 rgba(192,38,211,.55)}70%,100%{box-shadow:0 0 0 9px rgba(192,38,211,0)}}@media(prefers-reduced-motion:reduce){#aib .lv,#ailb,#ail .lvc i{animation:none!important}}",
   ].join("");
   document.head.appendChild(css);
 
@@ -60,7 +65,7 @@
   var SPK = svg("M5 9v6h4l5 4V5L9 9zM17 9a4 4 0 010 6"), STOP = svg("M7 7h10v10H7z"), LINK = svg("M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"), REDO = svg("M20 11a8 8 0 10-2 6M20 5v6h-6"), XX = svg("M6 6l12 12M18 6L6 18"), WARN = svg("M12 4l9 16H3zM12 10v4M12 17v.5");
   var STAR = svg("M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z");
   var b = document.createElement("button"); b.id = "aib"; b.type = "button";
-  b.innerHTML = '<i class="av">' + STAR + "</i><span><b>AI Assistant</b><small>Ask anything</small></span>";
+  b.innerHTML = '<i class="av">' + STAR + "</i><span><b>AI Assistant</b><small>মুখে কথা বলুন বা লিখুন</small></span><em class=\"lv\">🎙 LIVE</em>";
   var p = document.createElement("div"); p.id = "aip"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "AI Assistant");
   p.innerHTML = '<div id="aisd" hidden><nav><h3>আগের চ্যাট</h3><div id="aisl"></div></nav></div><header><button type="button" id="aim" aria-label="Chat history">' + svg("M4 7h16M4 12h16M4 17h10") + '</button><span class="t"><b>AI Assistant</b><small id="ags"></small></span>' +
    
@@ -271,7 +276,11 @@
   }
   function reset() {
     hush(); cur = null; chat++; hist = []; busy = false; send.disabled = false; log.innerHTML = ""; $("ais").hidden = false;
-    add("<b>Hi, I’m your AI Assistant.</b>\nAsk me about classes, exams, notices, students or your studies. You can write in English or Bangla.");
+    var hi = add("<b>Hi, I’m your AI Assistant.</b>\nAsk me about classes, exams, notices, students or your studies. You can write in English or Bangla.");
+    var c = document.createElement("button"); c.type = "button"; c.className = "lvc";
+    c.innerHTML = "<i>" + svg("M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3") + "</i><span><b>লাইভ কথা বলুন</b><small>টাইপ না করে মুখে প্রশ্ন করুন, AI মুখে উত্তর দেবে</small></span>";
+    c.onclick = function () { talk.click(); };
+    hi.appendChild(c);
   }
   function grow() { q.style.height = "auto"; q.style.height = q.scrollHeight + 2 + "px"; }
   // Retry: ager uttor muche eki proshno abar pathano
@@ -439,29 +448,83 @@
   };
   // ---- live kotha (Gemini Live API) ----
   var live: any = null, talk = document.createElement("button"), box = document.createElement("div");
-  talk.type = "button"; talk.setAttribute("aria-label", "Live কথা"); talk.title = "Live কথা";
-  talk.innerHTML = svg("M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3");
+  talk.type = "button"; talk.id = "ailb"; talk.setAttribute("aria-label", "Live কথা"); talk.title = "Live কথা";
+  talk.innerHTML = svg("M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3") + "<span>Live</span>";
   $("aibox").insertBefore(talk, q);
-  box.hidden = true;
-  box.style.cssText = "position:absolute;inset:0;z-index:5;background:#fff;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center";
-  box.innerHTML = '<b></b><p style="max-height:45%;overflow:auto;margin:0"></p><button type="button" style="padding:12px 28px;border:0;border-radius:24px;background:#be123c;color:#fff;font:inherit">বন্ধ করুন</button>';
+  box.hidden = true; box.id = "ailv";
+  var css = document.createElement("style");
+  css.textContent = [
+    "#ailv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;padding:20px 20px calc(18px + env(safe-area-inset-bottom,0px));color:#fff;background:radial-gradient(circle at 50% 28%,#3730a3,#17143f 62%,#0f0d2b)}#ailv[hidden]{display:none}",
+    "#ailv .hd{width:100%;display:flex;justify-content:space-between}#ailv .hd span{color:#b9b8e8}",
+    "#ailv .orb{position:relative;width:min(230px,28vh);aspect-ratio:1;flex:none;margin:4vh 0 10px;display:grid;place-items:center}",
+    "#ailv .orb i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(165,180,252,.22);animation:ailvr 2.6s ease-in-out infinite}#ailv .orb i+i{inset:10%;border-color:rgba(165,180,252,.4);animation-delay:.4s}",
+    "#ailv .orb em{width:62%;height:62%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0f2fe,#60a5fa 35%,#6d28d9 85%);box-shadow:0 0 70px 14px rgba(99,102,241,.65);animation:ailvo 2.6s ease-in-out infinite}",
+    "#ailv.sp .orb em{background:radial-gradient(circle at 35% 30%,#fff1f9,#f472b6 35%,#6d28d9 85%);box-shadow:0 0 80px 20px rgba(217,70,239,.55);animation-duration:.9s}",
+    "#ailv h3{margin:0;font-size:23px;text-align:center;color:#fff}",
+    "#ailv .wv{height:52px;flex:none;display:flex;align-items:center;gap:5px;margin:6px 0}#ailv .wv s{width:5px;height:8px;border-radius:4px;background:#a5b4fc;animation:ailvw 1.1s ease-in-out infinite}#ailv.sp .wv s{background:#f0abfc;animation-duration:.6s}#ailv.off .wv s,#ailv.off .orb *{animation:none}",
+    "#ailv .cc{flex:1;min-height:0;width:100%;overflow:auto;display:flex;flex-direction:column;gap:9px;margin-bottom:16px;line-height:1.5}#ailv .cc div{padding:9px 13px;border-radius:16px;max-width:86%;align-self:flex-start;background:rgba(255,255,255,.1)}#ailv .cc div:first-child{margin-top:auto}#ailv .cc div.me{align-self:flex-end;background:#4f46e5}#ailv .cc.no{visibility:hidden}",
+    "#ailv nav{display:flex;gap:26px;align-items:center}#ailv nav button{width:56px;height:56px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.12);cursor:pointer}#ailv nav button.end{width:68px;height:68px;background:#e11d48}#ailv nav button[aria-pressed=true]{background:#fff}#ailv nav button[aria-pressed=true] svg{stroke:#17143f}#ailv nav svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}",
+    "@keyframes ailvo{50%{transform:scale(1.1)}}@keyframes ailvr{50%{transform:scale(1.05);opacity:.55}}@keyframes ailvw{50%{height:36px}}@media(prefers-reduced-motion:reduce){#ailv *{animation:none!important}}"
+  ].join("");
+  document.head.appendChild(css);
+  var bars = ""; for (var k = 0; k < 13; k++) bars += '<s style="animation-delay:-' + ((k * 7) % 11) / 10 + 's"></s>';
+  box.innerHTML = '<div class="hd"><b>ক্লাস সহায়ক</b><span></span></div><div class="orb"><i></i><i></i><em></em></div><h3 role="status"></h3><div class="wv">' + bars + '</div><div class="cc"></div><small style="margin-bottom:10px;color:#b9b8e8">এই কথা admin দেখতে পারেন</small><nav>' +
+    '<button type="button" aria-label="মাইক বন্ধ করুন" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><button type="button" class="end" aria-label="কথা শেষ করুন"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" aria-label="লেখা লুকান" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button></nav>';
   p.appendChild(box);
-  var state = box.querySelector("b")!, words = box.querySelector("p")!;
+  var state = box.querySelector("h3")!, words = box.querySelector(".cc")!, clock = box.querySelector(".hd span")!;
+  var btn3 = box.querySelectorAll("nav button"), mute = btn3[0] as HTMLElement, cap = btn3[2] as HTMLElement;
+  function mode(c: string, t: string) { box.className = c; state.textContent = t; }
+  function idle(me: any) { if (me.muted) mode("off", "মাইক বন্ধ আছে"); else mode("", "শুনছি…"); }
+  function press(b: HTMLElement) { var on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on)); return on; }
+  mute.onclick = function () {
+    if (!live || !live.node) return;
+    var me = live; me.muted = press(mute);
+    if (me.muted && me.ws.readyState === 1) me.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
+    if (!me.out.length) idle(me);
+  };
+  cap.onclick = function () { words.classList.toggle("no", press(cap)); };
+  // kotha admin panel er jonno joma
+  // notun/bodlano line gulo tukro kore pathay (keepalive er 64KB simar modhye)
+  function saveLive(l: any) {
+    if (!l || !l.sid) return;
+    var i = 0, max = Math.min(l.turns.length, 300);
+    while (i < max && l.kept[i] === l.turns[i].t.length) i++;
+    while (i < max) {
+      (function (from) {
+        var part: any[] = [], size = 0;
+        while (i < max && part.length < 20 && size < 6000) {
+          var v = l.turns[i], t = v.t.slice(0, 1500);
+          part.push({ me: v.me, t: t }); size += t.length; l.kept[i++] = v.t.length;
+        }
+        var redo = function () { l.kept.length = Math.min(l.kept.length, from); };
+        fetch("/api/voicelog", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sid: l.sid, from: from, turns: part }) }).then(function (r) { if (!r.ok) redo(); }).catch(redo);
+      })(i);
+    }
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) saveLive(live); });
+  // server ke janay call cholche / shesh, eta diye somoy gona hoy
+  function beat(l: any, end?: number) {
+    if (!l || !l.sid) return;
+    fetch("/api/voicelog", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sid: l.sid, beat: 1, end: end || 0 }) }).catch(function () {});
+  }
+  window.addEventListener("pagehide", function () { saveLive(live); beat(live, 1); if (live) endLive(); });
   function endLive(msg?: string) {
     var l = live; live = null;
+    saveLive(l); beat(l, 1);
     if (l) {
       if (l.ws) l.ws.close();
       if (l.mic) l.mic.getTracks().forEach(function (t: any) { t.stop(); });
       l.ac.close();
+      clearInterval(l.timer);
     }
-    if (msg) state.textContent = msg; else { box.hidden = true; box.style.display = "none"; }
+    if (msg) mode("off", msg); else box.hidden = true;
   }
-  box.querySelector("button")!.onclick = function () { endLive(); };
+  (box.querySelector(".end") as HTMLElement).onclick = function () { endLive(); };
   new MutationObserver(function () { if (p.hidden && !box.hidden) endLive(); }).observe(p, { attributes: true, attributeFilter: ["hidden"] });
   talk.onclick = async function () {
     if (live) return;
     hush();
-    box.hidden = false; box.style.display = "flex"; words.textContent = ""; state.textContent = "সংযোগ হচ্ছে…";
+    box.hidden = false; words.textContent = ""; clock.textContent = ""; words.classList.remove("no"); mute.setAttribute("aria-pressed", "false"); cap.setAttribute("aria-pressed", "false"); mode("off", "সংযোগ হচ্ছে…");
     var me: any;
     try {
       me = live = { ac: new ((window as any).AudioContext || (window as any).webkitAudioContext)(), at: 0, out: [], who: "" };
@@ -469,10 +532,11 @@
       var mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       if (live !== me) { mic.getTracks().forEach(function (t) { t.stop(); }); return; }
       me.mic = mic;
-      var r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: myGroup() }) });
+      var r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: myGroup(), who: who(), d: dev() }) });
       var j = await r.json();
       if (live !== me) return;
       if (!j.token) return endLive(j.error || "চালু করা গেল না");
+      me.sid = j.sid; me.turns = []; me.kept = []; me.left = j.left; me.more = j.more; me.end = Date.now() + j.left * 1000;
       var ws = me.ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=" + encodeURIComponent(j.token));
       ws.binaryType = "arraybuffer";
       ws.onopen = function () { ws.send(JSON.stringify({ setup: { model: j.model } })); };
@@ -480,15 +544,25 @@
       ws.onmessage = function (e) {
         if (live !== me) return;
         var m = JSON.parse(typeof e.data === "string" ? e.data : new TextDecoder().decode(e.data));
-        if (m.setupComplete) { state.textContent = "বলুন, শুনছি…"; listen(me); }
+        if (m.setupComplete) {
+          mode("", "বলুন, শুনছি…"); listen(me);
+          var t0 = Date.now(), tick = function () {
+            var left = Math.max(0, Math.ceil((me.end - Date.now()) / 1000)), n = Math.floor((Date.now() - t0) / 1000);
+            clock.textContent = "বাকি " + (Math.floor(left / 60) + ":" + ("0" + (left % 60)).slice(-2)).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[+d]; });
+            if (n && n % 10 === 0) { saveLive(me); beat(me); }
+            if (!left) endLive(me.more ? "এই কলের সময় শেষ, আবার চালু করুন" : "আজকের কথা বলার সময় শেষ");
+          };
+          me.timer = setInterval(tick, 1000); tick();
+        }
         var c = m.serverContent; if (!c) return;
-        if (c.interrupted) { me.out.forEach(function (s: any) { s.stop(); }); me.out = []; me.at = 0; }
+        if (c.interrupted) { me.out.forEach(function (s: any) { s.stop(); }); me.out = []; me.at = 0; idle(me); }
         ((c.modelTurn && c.modelTurn.parts) || []).forEach(function (x: any) { if (x.inlineData) play(me, x.inlineData.data); });
-        [["আপনি: ", c.inputTranscription], ["AI: ", c.outputTranscription]].forEach(function (t: any) {
+        [["me", c.inputTranscription], ["ai", c.outputTranscription]].forEach(function (t: any) {
           if (!t[1] || !t[1].text) return;
-          if (me.who !== t[0]) { me.who = t[0]; words.appendChild(document.createElement("div")).textContent = t[0]; }
-          words.lastElementChild!.textContent += t[1].text; words.scrollTop = words.scrollHeight;
+          if (me.who !== t[0]) { me.who = t[0]; words.appendChild(document.createElement("div")).className = t[0]; me.turns.push({ me: t[0] === "me" ? 1 : 0, t: "" }); }
+          words.lastElementChild!.textContent += t[1].text; me.turns[me.turns.length - 1].t += t[1].text; words.scrollTop = words.scrollHeight;
         });
+        if (c.turnComplete || c.interrupted) saveLive(me);
       };
     } catch (e: any) {
       if (live === me) endLive(e && e.name === "NotAllowedError" ? "মাইকের অনুমতি দিন" : "চালু করা গেল না");
@@ -498,7 +572,7 @@
   function listen(me: any) {
     var src = me.ac.createMediaStreamSource(me.mic), node = me.ac.createScriptProcessor(4096, 1, 1), step = me.ac.sampleRate / 16000;
     node.onaudioprocess = function (e: any) {
-      if (live !== me || me.ws.readyState !== 1) return;
+      if (live !== me || me.muted || me.ws.readyState !== 1) return;
       var a = e.inputBuffer.getChannelData(0), n = Math.floor(a.length / step), v = new DataView(new ArrayBuffer(n * 2)), s = "";
       for (var i = 0; i < n; i++) v.setInt16(i * 2, Math.max(-1, Math.min(1, a[Math.floor(i * step)])) * 32767, true);
       new Uint8Array(v.buffer).forEach(function (b) { s += String.fromCharCode(b); });
@@ -512,7 +586,8 @@
     for (var i = 0; i < a.length; i++) { var n = s.charCodeAt(i * 2) | (s.charCodeAt(i * 2 + 1) << 8); a[i] = (n > 32767 ? n - 65536 : n) / 32768; }
     var x = me.ac.createBufferSource(); x.buffer = buf; x.connect(me.ac.destination);
     me.at = Math.max(me.at, me.ac.currentTime); x.start(me.at); me.at += buf.duration;
-    me.out.push(x); x.onended = function () { me.out = me.out.filter(function (o: any) { return o !== x; }); };
+    me.out.push(x); mode("sp", "বলছি…");
+    x.onended = function () { me.out = me.out.filter(function (o: any) { return o !== x; }); if (live === me && !me.out.length) idle(me); };
   }
   // keyboard khulle chat box ta keyboard er upore thake
   var vv = window.visualViewport;

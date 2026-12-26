@@ -420,11 +420,12 @@ export class AskCounter {
         const b = await request.json();
         if (Array.isArray(b.keys)) { await this.store.put("gkeys", b.keys); await this.store.delete("gkey"); }
         if (Number.isInteger(b.imgMax)) await this.store.put("imgMax", b.imgMax);
+        if (Number.isInteger(b.liveMin)) await this.store.put("liveMin", b.liveMin);
         for (const n of ["cfOff", "gmOff"]) if (typeof b[n] === "boolean") await this.store.put(n, b[n]);
       }
       // ager ekta key thakle seta-o list e ashbe
       const old = await this.store.get("gkey");
-      return Response.json({ keys: (await this.store.get("gkeys")) || (old ? [old] : []), cfOff: !!(await this.store.get("cfOff")), gmOff: !!(await this.store.get("gmOff")), imgMax: await this.store.get("imgMax") });
+      return Response.json({ keys: (await this.store.get("gkeys")) || (old ? [old] : []), cfOff: !!(await this.store.get("cfOff")), gmOff: !!(await this.store.get("gmOff")), imgMax: await this.store.get("imgMax"), liveMin: await this.store.get("liveMin") });
     }
     const url = new URL(request.url);
     if (url.pathname === "/doc") {
@@ -444,6 +445,51 @@ export class AskCounter {
       if (b.n > 0 && used >= b.max) return Response.json({ ok: false });
       v.m[b.ip] = Math.max(0, used + b.n);
       await this.store.put(k, v);
+      return Response.json({ ok: true });
+    }
+    // live kothar somoy (second), Dhaka date. end na ashle shesh beat porjonto dhora hoy
+    if (url.pathname === "/livetime") {
+      const b = await request.json(), now = Date.now();
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+      let v = await this.store.get("livet");
+      if (v?.day !== today) v = { day: today, s: {} };
+      if (b.op === "beat") {
+        const x = v.s[b.sid];
+        if (x && x.sec === undefined) {
+          x.seen = now;
+          if (b.end) x.sec = Math.min(x.grant, Math.ceil((now - x.start) / 1000));
+          await this.store.put("livet", v);
+        }
+        return Response.json({ ok: true });
+      }
+      if (b.op === "start") {
+        v.s[b.sid] = { u: b.u, start: now, seen: now, grant: b.grant };
+        await this.store.put("livet", v);
+      }
+      const used = Object.values(v.s).filter(x => x.u === b.u).reduce((n, x) => n + (x.sec ?? Math.min(x.grant, Math.ceil((x.seen - x.start) / 1000) + 15)), 0);
+      return Response.json({ used });
+    }
+    // voice kotha: protita session alada key, shorbocho 300 ta
+    if (url.pathname === "/voice") {
+      const b = await request.json();
+      if (b.new) {
+        await this.store.put("v:" + b.new.id, b.new);
+        const old = [...(await this.store.list({ prefix: "v:", reverse: true })).keys()].slice(300, 428);
+        if (old.length) await this.store.delete(old);
+      } else if (b.sid) {
+        const row = await this.store.get("v:" + b.sid);
+        if (row) {
+          // from < 0: purono page, puro list pathay. Noile from theke tukro tukro jog hoy.
+          const turns = b.from < 0 ? b.turns : [...row.turns];
+          if (b.from >= 0) b.turns.forEach((t, k) => {
+            const i = b.from + k;
+            if (i >= 300) return;
+            while (turns.length < i) turns.push({ me: 0, t: "" });
+            if (!turns[i] || t.t.length >= turns[i].t.length) turns[i] = t;
+          });
+          await this.store.put("v:" + b.sid, { ...row, turns });
+        }
+      } else return Response.json([...(await this.store.list({ prefix: "v:", reverse: true })).values()].filter(x => x.turns.length));
       return Response.json({ ok: true });
     }
     // bhalo/kharap feedback
@@ -570,7 +616,7 @@ const secretKeys = env => String(env.GEMINI_API_KEY || "").split(",").map(k => k
 async function aiConfig(env) {
   let v = {};
   try { if (env.COUNTER) v = await keyStore(env); } catch (e) { console.error(e); }
-  return { cfOn: !v.cfOff, gmOn: !v.gmOff, imgMax: v.imgMax ?? (+env.IMG_DAILY || 5), keys: v.keys?.length ? v.keys : secretKeys(env) };
+  return { cfOn: !v.cfOff, gmOn: !v.gmOff, imgMax: v.imgMax ?? (+env.IMG_DAILY || 5), liveMin: v.liveMin ?? 10, keys: v.keys?.length ? v.keys : secretKeys(env) };
 }
 
 // backend-er super-only endpoint diye token jachai
@@ -589,6 +635,7 @@ async function aiKey(request, env) {
     try { body = await request.json(); } catch { return json({ error: "Bad request" }, 400); }
     const change = {};
     if (Number.isInteger(body?.imgMax) && body.imgMax >= 0 && body.imgMax <= 100) change.imgMax = body.imgMax;
+    if (Number.isInteger(body?.liveMin) && body.liveMin >= 0 && body.liveMin <= 300) change.liveMin = body.liveMin;
     if (typeof body?.cf === "boolean") change.cfOff = !body.cf;
     if (typeof body?.gemini === "boolean") change.gmOff = !body.gemini;
     const add = typeof body?.addKey === "string" ? body.addKey.trim() : "";
@@ -612,7 +659,7 @@ async function aiKey(request, env) {
     await keyStore(env, { method: "POST", body: JSON.stringify(change) });
   }
   const v = await keyStore(env);
-  return json({ keys: v.keys.map(k => k.slice(-4)), secret: secretKeys(env).length, cf: !v.cfOff, gemini: !v.gmOff, imgMax: v.imgMax ?? (+env.IMG_DAILY || 5), use: { cf: await usage(env), gm: await gemCounter(env) } });
+  return json({ keys: v.keys.map(k => k.slice(-4)), secret: secretKeys(env).length, cf: !v.cfOff, gemini: !v.gmOff, imgMax: v.imgMax ?? (+env.IMG_DAILY || 5), liveMin: v.liveMin ?? 10, use: { cf: await usage(env), gm: await gemCounter(env) } });
 }
 
 // GET /api/ailog: shudhu main admin. Backend er super-only endpoint diye token jachai.
@@ -889,16 +936,23 @@ async function liveToken(request, env) {
   const cfg = await aiConfig(env);
   if (!cfg.gmOn || !cfg.keys.length || !env.COUNTER) return json({ error: "Live কথা এখন বন্ধ আছে।" }, 503);
   const body = await request.json().catch(() => ({}));
-  const quota = { k: "liveq", ip, max: +env.LIVE_DAILY || 5 };
+  if (!cfg.liveMin) return json({ error: "Live কথা এখন বন্ধ আছে।" }, 503);
+  // proti phone (device id) er dine koto second baki; ek call e shorbocho 10 minute
+  const user = cut(body.d, 8) || ip;
+  const left = cfg.liveMin * 60 - (await counterCall(env, "/livetime", { u: user })).used;
+  if (left < 10) return json({ error: `আজকের ${cfg.liveMin} মিনিট কথা শেষ। কাল আবার বলুন।` }, 429);
+  const grant = Math.min(left, 600);
+  // call er songkhar sima shudhu opobebohar atkate
+  const quota = { k: "liveq", ip, max: +env.LIVE_DAILY || 50 };
   if (!(await counterCall(env, "/imgq", { ...quota, n: 1 })).ok) return json({ error: "আজকের live কথার সীমা শেষ।" }, 429);
 
   const headers = new Headers(request.headers);
   ["cookie", "content-length", "content-type"].forEach(k => headers.delete(k));
   const group = GROUPS.includes(body.g) ? body.g : "";
-  let data = "Class data is not available right now.";
+  let data = "Class data is not available right now.", content = null;
   try {
     const r = await env.API.fetch("https://api.class-routine.jhbd.dev.cv/api/public", { headers });
-    if (r.ok) data = context(await r.json(), `routine exam notice homework holiday teacher ${group}`, {}).slice(0, 20000);
+    if (r.ok) { content = await r.json(); data = context(content, `routine exam notice homework holiday teacher ${group}`, {}).slice(0, 20000); }
   } catch (e) { console.error(e); }
   const now = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "full", timeStyle: "short" }).format(new Date());
   const model = `models/${env.LIVE_MODEL || "gemini-4-live"}`;
@@ -915,15 +969,39 @@ async function liveToken(request, env) {
       const r = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
         method: "POST",
         headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-        body: JSON.stringify({ uses: 1, expireTime: at(5 * 60000), newSessionExpireTime: at(60000), bidiGenerateContentSetup: setup }),
+        body: JSON.stringify({ uses: 1, expireTime: at((grant + 15) * 1000), newSessionExpireTime: at(60000), bidiGenerateContentSetup: setup }),
       });
       if (!r.ok) { console.error("live token", r.status, cut(await r.text())); continue; }
       const t = await r.json();
-      if (t.name) return json({ token: t.name, model });
+      if (t.name) {
+        const sid = `${Date.now()}-${crypto.randomUUID()}`;
+        const who = body.who || {}, wg = GROUPS.includes(who.g) ? who.g : "", roll = cut(who.r, 12).trim();
+        const s = roll && (content?.students || []).find(x => x.g === wg && num(x.roll) === num(roll));
+        await counterCall(env, "/voice", { new: { id: sid, at: Date.now(), d: cut(body.d, 8), g: s ? wg : "", roll: s ? String(s.roll) : "", name: s ? cut(s.name, 60) : "", turns: [] } });
+        await counterCall(env, "/livetime", { op: "start", sid, u: user, grant });
+        return json({ token: t.name, model, sid, left: grant, more: left > grant });
+      }
     } catch (e) { console.error(e); }
   }
   await counterCall(env, "/imgq", { ...quota, n: -1 });
   return json({ error: "Live কথা এখন চালু করা যাচ্ছে না।" }, 503);
+}
+
+// POST /api/voicelog: live kothar lekha joma (shudhu /api/live er deya sid te). GET: shudhu main admin.
+async function voiceLog(request, env) {
+  if (!env.COUNTER) return json([]);
+  if (request.method === "POST") {
+    if (request.headers.get("Origin") !== new URL(request.url).origin) return json({ error: "Not allowed" }, 403);
+    if (+request.headers.get("content-length") > 60000) return json({ error: "Too large" }, 413);
+    const b = await request.json().catch(() => ({}));
+    if (b.beat) return json(await counterCall(env, "/livetime", { op: "beat", sid: cut(b.sid, 60), end: !!b.end }));
+    const from = Number.isInteger(b.from) && b.from >= 0 && b.from < 300 ? b.from : -1;
+    const turns = (Array.isArray(b.turns) ? b.turns : []).slice(-40).map(x => ({ me: x?.me ? 1 : 0, t: cut(x?.t, 1500) }));
+    return json(await counterCall(env, "/voice", { sid: cut(b.sid, 60), from, turns }));
+  }
+  const res = await adminCheck(request, env);
+  if (!res.ok) return json({ error: "Only the main admin can see this. Sign in again." }, res.status === 401 ? 401 : 403);
+  return json(await counterCall(env, "/voice", {}));
 }
 
 export default {
@@ -934,6 +1012,7 @@ export default {
     if (path === "/api/aifiles") return aiFiles(request, env);
     if (path === "/api/aikey") return aiKey(request, env);
     if (path === "/api/ailog") return aiLog(request, env);
+    if (path === "/api/voicelog") return voiceLog(request, env);
     if (path === "/api/live") return liveToken(request, env);
     return path === "/api/ask" ? ask(request, env, ctx) : env.ASSETS.fetch(request);
   },
