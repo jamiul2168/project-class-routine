@@ -468,7 +468,7 @@
   ].join("");
   document.head.appendChild(css);
   var bars = ""; for (var k = 0; k < 13; k++) bars += '<s style="animation-delay:-' + ((k * 7) % 11) / 10 + 's"></s>';
-  box.innerHTML = '<div class="hd"><b>ক্লাস সহায়ক</b><span></span></div><div class="orb"><i></i><i></i><em></em></div><h3 role="status"></h3><div class="wv">' + bars + '</div><div class="cc"></div><small style="margin-bottom:10px;color:#b9b8e8">Developed by Jamiul Hasan!</small><nav>' +
+  box.innerHTML = '<div class="hd"><b>ক্লাস সহায়ক</b><span></span></div><div class="orb"><i></i><i></i><em></em></div><h3 role="status"></h3><div class="wv">' + bars + '</div><div class="cc"></div><nav>' +
     '<button type="button" aria-label="মাইক বন্ধ করুন" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><button type="button" class="end" aria-label="কথা শেষ করুন"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" aria-label="লেখা লুকান" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button></nav>';
   p.appendChild(box);
   var state = box.querySelector("h3")!, words = box.querySelector(".cc")!, clock = box.querySelector(".hd span")!;
