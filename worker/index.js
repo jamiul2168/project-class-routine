@@ -968,12 +968,14 @@ async function liveToken(request, env) {
   try {
     const r = await env.API.fetch("https://api.class-routine.jhbd.dev.cv/api/public", { headers });
     if (r.ok) { content = await r.json(); // shob group er shob bishoy jay; group er nam dile onno group bad porto
-      data = context(content, "routine exam notice homework holiday teacher file link developer student list all", {});
+      // beshi boro hole Google free simar karone songjog kete dite pare, tai notice choto ar mot sima
+      const small = { ...content, notices: (content.notices || []).slice(0, 10).map(x => ({ ...x, text: cut(x.text, 500) })) };
+      data = context(small, "routine exam notice homework holiday teacher file link developer student list all", {}).slice(0, 32000);
       const docs = docsOf(content);
       if (docs.length) {
         // age theke pora PDF / chobi-r lekha
         const recs = await counterCall(env, "/doc", { ids: docs.map(d => d.id) });
-        const files = docs.filter(d => recs[d.id]?.text).map(d => `[${d.title}]\n${recs[d.id].text.slice(0, 3000)}`).join("\n").slice(0, 24000);
+        const files = docs.filter(d => recs[d.id]?.text).map(d => `[${d.title}]\n${recs[d.id].text.slice(0, 1500)}`).join("\n").slice(0, 6000);
         if (files) data += "\nFROM ATTACHED FILES:\n" + files;
       }
     }

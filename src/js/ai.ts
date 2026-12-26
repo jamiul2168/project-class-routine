@@ -479,7 +479,6 @@
   mute.onclick = function () {
     if (!live || !live.node) return;
     var me = live; me.muted = press(mute);
-    if (me.muted && me.ws.readyState === 1) me.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
     if (!me.out.length) idle(me);
   };
   cap.onclick = function () { words.classList.toggle("no", press(cap)); };
@@ -540,7 +539,10 @@
       var ws = me.ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=" + encodeURIComponent(j.token));
       ws.binaryType = "arraybuffer";
       ws.onopen = function () { ws.send(JSON.stringify({ setup: { model: j.model } })); };
-      ws.onclose = function () { if (live === me) endLive("সংযোগ শেষ হয়েছে"); };
+      ws.onclose = function (ev: any) {
+        console.warn("live closed", ev.code, ev.reason);
+        if (live === me) endLive("সংযোগ শেষ হয়েছে (" + ev.code + (ev.reason ? ": " + String(ev.reason).slice(0, 90) : "") + ")");
+      };
       ws.onmessage = function (e) {
         if (live !== me) return;
         var m = JSON.parse(typeof e.data === "string" ? e.data : new TextDecoder().decode(e.data));
@@ -572,9 +574,9 @@
   function listen(me: any) {
     var src = me.ac.createMediaStreamSource(me.mic), node = me.ac.createScriptProcessor(4096, 1, 1), step = me.ac.sampleRate / 16000;
     node.onaudioprocess = function (e: any) {
-      if (live !== me || me.muted || me.ws.readyState !== 1) return;
+      if (live !== me || me.ws.readyState !== 1) return;
       var a = e.inputBuffer.getChannelData(0), n = Math.floor(a.length / step), v = new DataView(new ArrayBuffer(n * 2)), s = "";
-      for (var i = 0; i < n; i++) v.setInt16(i * 2, Math.max(-1, Math.min(1, a[Math.floor(i * step)])) * 32767, true);
+      for (var i = 0; i < n; i++) v.setInt16(i * 2, me.muted ? 0 : Math.max(-1, Math.min(1, a[Math.floor(i * step)])) * 32767, true);
       new Uint8Array(v.buffer).forEach(function (b) { s += String.fromCharCode(b); });
       me.ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(s), mimeType: "audio/pcm;rate=16000" } } }));
     };
