@@ -437,6 +437,83 @@
     im.onerror = function () { URL.revokeObjectURL(url); q.placeholder = "ছবিটা খোলা গেল না"; };
     im.src = url;
   };
+  // ---- live kotha (Gemini Live API) ----
+  var live: any = null, talk = document.createElement("button"), box = document.createElement("div");
+  talk.type = "button"; talk.setAttribute("aria-label", "Live কথা"); talk.title = "Live কথা";
+  talk.innerHTML = svg("M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3");
+  $("aibox").insertBefore(talk, q);
+  box.hidden = true;
+  box.style.cssText = "position:absolute;inset:0;z-index:5;background:#fff;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center";
+  box.innerHTML = '<b></b><p style="max-height:45%;overflow:auto;margin:0"></p><button type="button" style="padding:12px 28px;border:0;border-radius:24px;background:#be123c;color:#fff;font:inherit">বন্ধ করুন</button>';
+  p.appendChild(box);
+  var state = box.querySelector("b")!, words = box.querySelector("p")!;
+  function endLive(msg?: string) {
+    var l = live; live = null;
+    if (l) {
+      if (l.ws) l.ws.close();
+      if (l.mic) l.mic.getTracks().forEach(function (t: any) { t.stop(); });
+      l.ac.close();
+    }
+    if (msg) state.textContent = msg; else { box.hidden = true; box.style.display = "none"; }
+  }
+  box.querySelector("button")!.onclick = function () { endLive(); };
+  new MutationObserver(function () { if (p.hidden && !box.hidden) endLive(); }).observe(p, { attributes: true, attributeFilter: ["hidden"] });
+  talk.onclick = async function () {
+    if (live) return;
+    hush();
+    box.hidden = false; box.style.display = "flex"; words.textContent = ""; state.textContent = "সংযোগ হচ্ছে…";
+    var me: any;
+    try {
+      me = live = { ac: new ((window as any).AudioContext || (window as any).webkitAudioContext)(), at: 0, out: [], who: "" };
+      me.ac.resume();
+      var mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      if (live !== me) { mic.getTracks().forEach(function (t) { t.stop(); }); return; }
+      me.mic = mic;
+      var r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: myGroup() }) });
+      var j = await r.json();
+      if (live !== me) return;
+      if (!j.token) return endLive(j.error || "চালু করা গেল না");
+      var ws = me.ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=" + encodeURIComponent(j.token));
+      ws.binaryType = "arraybuffer";
+      ws.onopen = function () { ws.send(JSON.stringify({ setup: { model: j.model } })); };
+      ws.onclose = function () { if (live === me) endLive("সংযোগ শেষ হয়েছে"); };
+      ws.onmessage = function (e) {
+        if (live !== me) return;
+        var m = JSON.parse(typeof e.data === "string" ? e.data : new TextDecoder().decode(e.data));
+        if (m.setupComplete) { state.textContent = "বলুন, শুনছি…"; listen(me); }
+        var c = m.serverContent; if (!c) return;
+        if (c.interrupted) { me.out.forEach(function (s: any) { s.stop(); }); me.out = []; me.at = 0; }
+        ((c.modelTurn && c.modelTurn.parts) || []).forEach(function (x: any) { if (x.inlineData) play(me, x.inlineData.data); });
+        [["আপনি: ", c.inputTranscription], ["AI: ", c.outputTranscription]].forEach(function (t: any) {
+          if (!t[1] || !t[1].text) return;
+          if (me.who !== t[0]) { me.who = t[0]; words.appendChild(document.createElement("div")).textContent = t[0]; }
+          words.lastElementChild!.textContent += t[1].text; words.scrollTop = words.scrollHeight;
+        });
+      };
+    } catch (e: any) {
+      if (live === me) endLive(e && e.name === "NotAllowedError" ? "মাইকের অনুমতি দিন" : "চালু করা গেল না");
+    }
+  };
+  // mic er awaz 16kHz PCM kore pathano
+  function listen(me: any) {
+    var src = me.ac.createMediaStreamSource(me.mic), node = me.ac.createScriptProcessor(4096, 1, 1), step = me.ac.sampleRate / 16000;
+    node.onaudioprocess = function (e: any) {
+      if (live !== me || me.ws.readyState !== 1) return;
+      var a = e.inputBuffer.getChannelData(0), n = Math.floor(a.length / step), v = new DataView(new ArrayBuffer(n * 2)), s = "";
+      for (var i = 0; i < n; i++) v.setInt16(i * 2, Math.max(-1, Math.min(1, a[Math.floor(i * step)])) * 32767, true);
+      new Uint8Array(v.buffer).forEach(function (b) { s += String.fromCharCode(b); });
+      me.ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(s), mimeType: "audio/pcm;rate=16000" } } }));
+    };
+    src.connect(node); node.connect(me.ac.destination); me.node = node;
+  }
+  // AI-er awaz (24kHz PCM) porpor bajano
+  function play(me: any, data: string) {
+    var s = atob(data), buf = me.ac.createBuffer(1, s.length >> 1, 24000), a = buf.getChannelData(0);
+    for (var i = 0; i < a.length; i++) { var n = s.charCodeAt(i * 2) | (s.charCodeAt(i * 2 + 1) << 8); a[i] = (n > 32767 ? n - 65536 : n) / 32768; }
+    var x = me.ac.createBufferSource(); x.buffer = buf; x.connect(me.ac.destination);
+    me.at = Math.max(me.at, me.ac.currentTime); x.start(me.at); me.at += buf.duration;
+    me.out.push(x); x.onended = function () { me.out = me.out.filter(function (o: any) { return o !== x; }); };
+  }
   // keyboard khulle chat box ta keyboard er upore thake
   var vv = window.visualViewport;
   function fit() {
