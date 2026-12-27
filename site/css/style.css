@@ -2371,3 +2371,17 @@ html body #mmm#mmm .mmg .mmt:active{scale:.97}
 /* holiday card: see-through glass, same as the other cards on the site */
 html body .hol .hol-row,html body .hol .hol-tip,html body .hol .hol-art{background:rgba(255,255,255,.45) !important;border:1px solid rgba(148,163,184,.24) !important;box-shadow:inset 0 1px 0 #fff,0 5px 18px rgba(15,23,42,.07)}
 html body .hol{background:transparent}
+
+/* holiday card: icon, reason, text and class dates all inside one card */
+html body .hol{margin:2px 0 0;padding:0 14px 14px;overflow:hidden;border-radius:22px;background:rgba(255,255,255,.45) !important;border:1px solid rgba(148,163,184,.24) !important;box-shadow:inset 0 1px 0 #fff,0 5px 18px rgba(15,23,42,.07)}
+html body .hol .hol-art{margin:0 -14px;border:0 !important;border-radius:0;box-shadow:none !important}
+html body .hol .hol-rs{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;text-align:left;border-radius:16px;background:var(--soft);border:1px solid var(--chipb,var(--line));box-shadow:none;color:var(--text)}
+html body .hol .hol-rs .ri{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--grad);color:#fff}
+html body .hol .hol-rs .ri .i{width:20px;height:20px}
+html body .hol .hol-rs div{flex:1;min-width:0}
+html body .hol .hol-rs small{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+html body .hol .hol-rs b{display:block;font-size:15.5px;line-height:1.45;overflow-wrap:anywhere}
+html body .hol .hol-tip,html body .hol .hol-row{background:transparent !important;border:0 !important;border-top:1px solid rgba(148,163,184,.24) !important;border-radius:0;box-shadow:none !important;padding:11px 0}
+html body .hol .hol-tip{margin-top:14px}
+html body .hol .hol-rows{gap:0;margin:0}
+html body .hol .hol-act{margin:6px 0 0}
