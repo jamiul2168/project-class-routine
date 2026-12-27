@@ -99,7 +99,23 @@
       .replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/\\pm/g, "±").replace(/\\pi/g, "π").replace(/\\cdot/g, "·");
     t = t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     var html = t.split("```").map(function (s, i) {
-      if (i % 2) return "<pre>" + s.replace(/^\w*\n/, "") + "</pre>";
+      if (i % 2) {
+        // an svg drawing is shown as an image: scripts inside an image never run
+        if (/^(svg|xml)?\s*&lt;svg/.test(s)) {
+          var v = s.replace(/^(svg|xml)?\s*/, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+          if (v.indexOf("</svg>") < 0) {
+            var done = /^[\s\S]*(\/>|<\/(text|g|defs|marker)>|<svg[^>]*>|<g[^>]*>)/.exec(v);
+            if (!done) return "<p>চিত্র আঁকা হচ্ছে…</p>";
+            v = done[0];
+            var opened = (v.match(/<(g|defs|marker)\b[^>]*>/g) || []).filter(function (t) { return t.slice(-2) !== "/>"; }), shut = (v.match(/<\/(g|defs|marker)>/g) || []).length;
+            for (var n = opened.length - shut - 1; n >= 0; n--) v += "</" + /^<(\w+)/.exec(opened[n])![1] + ">";
+            v += "</svg>";
+          }
+          if (v.indexOf("xmlns=") < 0) v = v.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+          return '<img alt="চিত্র" style="display:block;width:100%;height:auto;margin:8px 0;background:#fff;border-radius:12px" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(v) + '">';
+        }
+        return "<pre>" + s.replace(/^\w*\n/, "") + "</pre>";
+      }
       return s.replace(/^#{1,4} +(.*)$/gm, "<b>$1</b>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/^\s*[-*] +/gm, "• ");
     }).join("");
     // notice/homework er link ke chapar button banano (code block er vitore noy)
@@ -541,6 +557,49 @@
     return [];
   }
   (window as any).__crIntent = intent;
+  function showAnswer(q: string) {
+    showScreen("home");
+    var d = $("aians");
+    if (!d) {
+      d = document.createElement("div"); d.id = "aians";
+      d.style.cssText = "position:fixed;left:8px;right:8px;top:8px;bottom:212px;max-width:640px;margin:auto;z-index:99999;overflow:auto;padding:14px 16px;border-radius:20px;background:#fff;color:#171a35;box-shadow:0 18px 44px -12px rgba(0,0,0,.5);line-height:1.65;white-space:pre-wrap;display:none";
+      d.innerHTML = '<button type="button" class="close" style="float:right;border:0;border-radius:99px;padding:6px 14px;background:#eceefa;color:#171a35">বন্ধ</button><div></div>';
+      (d.firstChild as HTMLElement).onclick = function () { d!.style.display = "none"; d!.classList.remove("show"); };
+      document.body.appendChild(d);
+    }
+    var body = d.lastChild as HTMLElement;
+    body.textContent = "লিখছি…"; d.style.display = "block"; d.classList.add("show"); d.scrollTop = 0;
+    var box2 = d, my = String(Date.now()) + Math.random(), got = "", last = 0;
+    box2.dataset.job = my;
+    function paint(end?: boolean) {
+      if (box2.dataset.job !== my || (!end && Date.now() - last < 120)) return;
+      last = Date.now();
+      var near = box2.scrollHeight - box2.scrollTop - box2.clientHeight < 80;
+      body.innerHTML = fmt((got || "উত্তর পাওয়া যায়নি").replace(/\s*\[\[[A-Z]*\]?\]?/g, ""));
+      if (near && got) box2.scrollTop = box2.scrollHeight;
+    }
+    function line(t: string) {
+      if (t.indexOf("data:") !== 0) return;
+      try { var j = JSON.parse(t.slice(5)); got += (((j.choices || [])[0] || {}).delta || {}).content || j.response || ""; } catch (e) {}
+    }
+    fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: q, s: 1 }) })
+      .then(function (r: any) {
+        if (String(r.headers.get("Content-Type")).indexOf("event-stream") < 0)
+          return r.json().then(function (j: any) { got = j.a || j.error || ""; paint(true); });
+        var reader = r.body.getReader(), dec = new TextDecoder(), buf = "";
+        return reader.read().then(function step(x: any): any {
+          if (box2.dataset.job !== my || box2.style.display === "none") return reader.cancel();
+          buf += dec.decode(x.value || new Uint8Array(), { stream: !x.done });
+          var parts = buf.split("\n"); buf = x.done ? "" : parts.pop()!;
+          parts.forEach(line);
+          if (x.done) { paint(true); return; }
+          paint();
+          return reader.read().then(step);
+        });
+      })
+      .catch(function () { if (box2.dataset.job === my) body.textContent = "উত্তর আনা যায়নি, ইন্টারনেট দেখে আবার বলুন।"; });
+  }
+  (window as any).__crAnswer = showAnswer;
   var big = document.createElement("button"); big.type = "button"; big.className = "big"; big.textContent = "বড় করুন"; big.onclick = function () { mini(false); }; box.appendChild(big);
   var small = document.createElement("style");
   small.textContent = "body.aimini .show:not(#aip){padding-bottom:210px!important}#ailv .big{display:none}#aip #ailv .hd{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0}#aip #ailv .hd::before,#aip #ailv .hd::after{display:none}#aip.mini{top:auto!important;left:8px!important;right:8px!important;bottom:8px!important;width:auto!important;max-width:440px;margin-left:auto;height:196px!important;padding:0!important;border-radius:22px!important;z-index:100000!important}#aip.mini #ailv{padding:10px 14px}#aip.mini #ailv .orb,#aip.mini #ailv .wv,#aip.mini #ailv .hush{display:none}#aip.mini #ailv h3{font-size:15px;margin:2px 0}#aip.mini #ailv .cc{margin:4px 0 8px;font-size:13px}#aip.mini #ailv nav{gap:18px}#aip.mini #ailv nav button,#aip.mini #ailv nav button.end{width:42px;height:42px}#aip.mini #ailv .big{display:block;position:absolute;right:10px;bottom:16px;border:0;border-radius:99px;padding:7px 12px;background:rgba(255,255,255,.16);color:#fff;font-size:12px}";
@@ -630,6 +689,10 @@
           me.timer = setInterval(tick, 1000); tick();
         }
         ((m.toolCall && m.toolCall.functionCalls) || []).forEach(function (x: any) {
+          if (x.name === "show_answer") {
+            me.shown = true; showAnswer(String((x.args || {}).question || ""));
+            ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: "the written answer is loading on screen; say briefly that it is shown there" } }] } }));
+          }
           if (x.name !== "show_screen") return;
           me.shown = true;
           var ok = showScreen((x.args || {}).screen, (x.args || {}).date);
@@ -654,7 +717,7 @@
         if (want && want !== me.voice) return switchVoice(want);
         if (c.turnComplete) {
           var last = me.turns.filter(function (t: any) { return t.me; }).pop();
-          if (!me.shown && last && !last.done) { var w = intent(last.t); if (w.length) showScreen(w[0], w[1]); }
+          if (!me.shown && last && !last.done) { var w = intent(last.t); if (/কাকে বলে|সংজ্ঞা|সূত্র|চিত্র|ম্যাথমেটিক্যাল|ব্যাখ্যা|kake bole|definition|diagram/i.test(last.t)) showAnswer(last.t); else if (w.length) showScreen(w[0], w[1]); }
           if (last) last.done = true;
           me.shown = false;
         }
