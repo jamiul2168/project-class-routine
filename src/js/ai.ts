@@ -266,6 +266,7 @@
     var note = bn ? "\n\n(ফোনে সেভ করা রুটিন থেকে)" : "\n\n(From the routine saved on this phone)";
     if (S.start && date < S.start) return head + (bn ? "ক্লাস এখনো শুরু হয়নি।" : "Classes have not started yet.") + note;
     var off = (c.holidays || []).filter(function (h) { return h.from && date >= h.from && date <= (h.to || h.from); })[0];
+    if (off && off.kind === "event") return head + (bn ? "ক্লাস হবে না, তবে কলেজ খোলা। " : "No classes, but the college is open. ") + (off.reason || "") + note;
     if (off) return head + (bn ? "ছুটি, কোনো ক্লাস নেই। " : "Holiday, no classes. ") + (off.reason || "") + note;
     var named = (s.match(/(^|[^a-z0-9])([ab] ?-?[12])($|[^0-9])/) || [])[2], mine = null;
     try { mine = localStorage.getItem("cr_defgrp"); } catch (e) {}
@@ -549,7 +550,7 @@
   (window as any).__crScreen = showScreen;
   function intent(text: string): string[] {
     var s = text.toLowerCase().normalize("NFC"), has = function (r: string) { return new RegExp(r.normalize("NFC")).test(s); };
-    var list = [["exam", "পরীক্ষা|এক্সাম|exam|porikkha"], ["homework", "হোমওয়ার্ক|বাড়ির কাজ|homework"], ["notices", "নোটিশ|নোটিস|notice"], ["weekly_routine", "সাপ্তাহিক|পুরো সপ্তাহ|weekly"], ["main_routine", "মেইন রুটিন|main routine"], ["cover_page", "কভার পেজ|cover page"], ["group_links", "গ্রুপ লিংক|group link"], ["memories", "গ্যালারি|মেমোরি|gallery|memor"], ["teachers", "শিক্ষক|টিচার|স্যার|ম্যাডাম|teacher|(^|\\s)sir|madam"], ["numbers", "নম্বর|নাম্বার|number"], ["prayer", "নামাজ|namaz|namaj"], ["gpa", "জিপিএ|gpa"], ["joke", "জোক|joke"], ["routine", "ক্লাস|রুটিন|class|routine"]];
+    var list = [["exam", "পরীক্ষা|এক্সাম|exam|porikkha"], ["homework", "হোমওয়ার্ক|বাড়ির কাজ|homework"], ["notices", "নোটিশ|নোটিস|notice"], ["weekly_routine", "সাপ্তাহিক|পুরো সপ্তাহ|weekly"], ["main_routine", "মেইন রুটিন|main routine"], ["cover_page", "কভার পেজ|cover page|টুলস|tools"], ["group_links", "গ্রুপ লিংক|group link"], ["memories", "গ্যালারি|মেমোরি|gallery|memor"], ["teachers", "শিক্ষক|টিচার|স্যার|ম্যাডাম|teacher|(^|\\s)sir|madam"], ["numbers", "নম্বর|নাম্বার|number"], ["prayer", "নামাজ|namaz|namaj"], ["gpa", "জিপিএ|gpa"], ["joke", "জোক|joke"], ["routine", "ক্লাস|রুটিন|class|routine"]];
     for (var i = 0; i < list.length; i++) if (has(list[i][1])) {
       var add = has("গতকাল|পরশু") ? -1 : has("আগামীকাল|কালকে|কালকের|(^|\\s)কাল(\\s|$)|tomorrow|kalke|kalker") ? 1 : has("আজ|today|(^|\\s)aj") ? 0 : -1;
       return [list[i][0], add < 0 ? "" : new Date(Date.now() + add * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" })];
