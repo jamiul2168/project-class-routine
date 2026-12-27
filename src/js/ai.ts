@@ -517,24 +517,33 @@
   // while a page is open the voice screen becomes a small bar at the bottom
   function mini(on: boolean) {
     p.classList.toggle("mini", on);
-    ["ov", "ntov", "flov", "hwov", "gl", "tc", "st", "fbov"].forEach(function (id) { var e = $(id); if (e) e.style.paddingBottom = on ? "210px" : ""; });
+    document.body.classList.toggle("aimini", on);
   }
   function showScreen(name: string, date?: string) {
-    var shut: any = { ov: "x", ntov: "ntx2", flov: "flx", hwov: "hwx", gl: "glx", tc: "tcx", st: "stx", fbov: "fbx" };
-    var open: any = { routine: "go", exam: "exo", homework: "hwo", notices: "nto", teachers: "tco", files: "flo", cover_page: "cvo", main_routine: "mro", numbers: "sto", gallery: "glo", feedback: "fbo" };
-    if (name !== "home" && !open[name]) return false;
-    Object.keys(shut).forEach(function (id) { var o = $(id); if (o && o.classList.contains("show")) $(shut[id]).click(); });
-    if (name === "home") { mini(true); return true; }
+    var open: any = { routine: "go", weekly_routine: "wkd", main_routine: "mro", exam: "exo", homework: "hwo", notices: "nto", teachers: "tco", numbers: "sto", group_links: "glo", memories: "mmo", files: "flo", cover_page: "cvo", feedback: "fbo", prayer: "nzo", gpa: "gpo", joke: "jko", developer: "dvo" };
+    if (name !== "home" && !(open[name] && $(open[name]))) return false;
+    document.querySelectorAll(".show").forEach(function (o) { var x = o.querySelector('button.close,button[id$="x"],button[id$="x2"]') as HTMLElement | null; if (x) x.click(); });
     mini(true);
+    if (name === "home") return true;
     var day = $("d") as HTMLInputElement;
     if (name === "routine" && day && /^\d{4}-\d\d-\d\d$/.test(date || "")) { day.value = date!; day.dispatchEvent(new Event("change")); }
     else $(open[name]).click();
     return true;
   }
   (window as any).__crScreen = showScreen;
+  function intent(text: string): string[] {
+    var s = text.toLowerCase().normalize("NFC"), has = function (r: string) { return new RegExp(r.normalize("NFC")).test(s); };
+    var list = [["exam", "পরীক্ষা|এক্সাম|exam|porikkha"], ["homework", "হোমওয়ার্ক|বাড়ির কাজ|homework"], ["notices", "নোটিশ|নোটিস|notice"], ["weekly_routine", "সাপ্তাহিক|পুরো সপ্তাহ|weekly"], ["main_routine", "মেইন রুটিন|main routine"], ["cover_page", "কভার পেজ|cover page"], ["group_links", "গ্রুপ লিংক|group link"], ["memories", "গ্যালারি|মেমোরি|gallery|memor"], ["teachers", "শিক্ষক|টিচার|স্যার|ম্যাডাম|teacher|(^|\\s)sir|madam"], ["numbers", "নম্বর|নাম্বার|number"], ["prayer", "নামাজ|namaz|namaj"], ["gpa", "জিপিএ|gpa"], ["joke", "জোক|joke"], ["routine", "ক্লাস|রুটিন|class|routine"]];
+    for (var i = 0; i < list.length; i++) if (has(list[i][1])) {
+      var add = has("গতকাল|পরশু") ? -1 : has("আগামীকাল|কালকে|কালকের|(^|\\s)কাল(\\s|$)|tomorrow|kalke|kalker") ? 1 : has("আজ|today|(^|\\s)aj") ? 0 : -1;
+      return [list[i][0], add < 0 ? "" : new Date(Date.now() + add * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" })];
+    }
+    return [];
+  }
+  (window as any).__crIntent = intent;
   var big = document.createElement("button"); big.type = "button"; big.className = "big"; big.textContent = "বড় করুন"; big.onclick = function () { mini(false); }; box.appendChild(big);
   var small = document.createElement("style");
-  small.textContent = "#ailv .big{display:none}#aip #ailv .hd{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0}#aip #ailv .hd::before,#aip #ailv .hd::after{display:none}#aip.mini{top:auto!important;left:8px!important;right:8px!important;bottom:8px!important;width:auto!important;max-width:440px;margin-left:auto;height:196px!important;padding:0!important;border-radius:22px!important;z-index:100000!important}#aip.mini #ailv{padding:10px 14px}#aip.mini #ailv .orb,#aip.mini #ailv .wv,#aip.mini #ailv .hush{display:none}#aip.mini #ailv h3{font-size:15px;margin:2px 0}#aip.mini #ailv .cc{margin:4px 0 8px;font-size:13px}#aip.mini #ailv nav{gap:18px}#aip.mini #ailv nav button,#aip.mini #ailv nav button.end{width:42px;height:42px}#aip.mini #ailv .big{display:block;position:absolute;right:10px;bottom:16px;border:0;border-radius:99px;padding:7px 12px;background:rgba(255,255,255,.16);color:#fff;font-size:12px}";
+  small.textContent = "body.aimini .show:not(#aip){padding-bottom:210px!important}#ailv .big{display:none}#aip #ailv .hd{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0}#aip #ailv .hd::before,#aip #ailv .hd::after{display:none}#aip.mini{top:auto!important;left:8px!important;right:8px!important;bottom:8px!important;width:auto!important;max-width:440px;margin-left:auto;height:196px!important;padding:0!important;border-radius:22px!important;z-index:100000!important}#aip.mini #ailv{padding:10px 14px}#aip.mini #ailv .orb,#aip.mini #ailv .wv,#aip.mini #ailv .hush{display:none}#aip.mini #ailv h3{font-size:15px;margin:2px 0}#aip.mini #ailv .cc{margin:4px 0 8px;font-size:13px}#aip.mini #ailv nav{gap:18px}#aip.mini #ailv nav button,#aip.mini #ailv nav button.end{width:42px;height:42px}#aip.mini #ailv .big{display:block;position:absolute;right:10px;bottom:16px;border:0;border-radius:99px;padding:7px 12px;background:rgba(255,255,255,.16);color:#fff;font-size:12px}";
   document.head.appendChild(small);
   function endLive(msg?: string) {
     var l = live; live = null;
@@ -581,7 +590,16 @@
       me = live = { ac: keep ? keep.ac : new ((window as any).AudioContext || (window as any).webkitAudioContext)(), at: 0, out: [], who: "" };
       if (keep) me.mic = keep.mic;
       me.ac.resume();
-      var mic = keep ? keep.mic : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      var opt = { audio: { echoCancellation: true, noiseSuppression: true } }, first = false;
+      if (!keep) try { first = (await (navigator as any).permissions.query({ name: "microphone" })).state === "prompt"; } catch (e) {}
+      var mic = keep ? keep.mic : await navigator.mediaDevices.getUserMedia(opt);
+      if (first) {
+        mic.getTracks().forEach(function (t: any) { t.stop(); }); me.ac.close();
+        await new Promise(function (ok) { setTimeout(ok, 500); });
+        if (live !== me) return;
+        me.ac = new ((window as any).AudioContext || (window as any).webkitAudioContext)(); me.ac.resume();
+        mic = await navigator.mediaDevices.getUserMedia(opt);
+      }
       var voice = ""; try { voice = localStorage.getItem("cr_voice") || ""; } catch (e) {}
       me.voice = voice === "female" ? "female" : "male";
       if (live !== me) { mic.getTracks().forEach(function (t) { t.stop(); }); return; }
@@ -613,6 +631,7 @@
         }
         ((m.toolCall && m.toolCall.functionCalls) || []).forEach(function (x: any) {
           if (x.name !== "show_screen") return;
+          me.shown = true;
           var ok = showScreen((x.args || {}).screen, (x.args || {}).date);
           ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: ok ? "shown on screen" : "could not open it" } }] } }));
         });
@@ -633,6 +652,12 @@
         });
         var want = c.inputTranscription && me.who === "me" ? wanted(me.turns[me.turns.length - 1].t) : "";
         if (want && want !== me.voice) return switchVoice(want);
+        if (c.turnComplete) {
+          var last = me.turns.filter(function (t: any) { return t.me; }).pop();
+          if (!me.shown && last && !last.done) { var w = intent(last.t); if (w.length) showScreen(w[0], w[1]); }
+          if (last) last.done = true;
+          me.shown = false;
+        }
         if (c.turnComplete) me.drop = me.gen = false;
         if (c.turnComplete || c.interrupted) saveLive(me);
       };
