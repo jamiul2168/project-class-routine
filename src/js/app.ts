@@ -148,7 +148,7 @@ function holCard(o,noAct){
  ];
  const em=EM[hs%EM.length],tip=TIP[(hs>>>3)%TIP.length];
  try{if(!noAct)VIEW.hol=Object.assign({},o,{tip:tip})}catch(e){}
- return `<div class="hol${weekly?" wk":""}"><div class="hol-art">${art}<i class="fx f1">✨</i><i class="fx f2">${weekly?"💤":"🎈"}</i><i class="fx f3">✨</i></div><div class="hol-em" aria-hidden="true">${em}</div>${o.kick?`<span class="hol-kick">${ico("clock")} ${o.kick}</span>`:""}<h3>${String(o.title).replace(/^(\S+)/,'<span class="hul">$1</span>')}</h3><p class="hol-sub">${o.sub}</p>${o.reason?`<div class="hol-rs"><span class="ri">${ico("bell")}</span><div><small>ছুটির কারণ</small><b>${eh(o.reason)}</b></div></div>`:""}<div class="hol-tip"><b>💡 ছোট্ট পরামর্শ</b><span>${tip}</span></div><div class="hol-rows">${o.rows.map(r=>row(...r)).join("")}</div>${noAct?"":`<div class="hol-act"><button type="button" class="hs" data-hm="share">${ico("share")}<span>গ্রুপে শেয়ার</span></button><button type="button" class="hv" data-hm="save">${ico("dl")}<span>সেভ</span></button></div>`}</div>`;
+ return `<div class="hol${weekly?" wk":""}"><div class="hol-art">${art}<i class="fx f1">✨</i><i class="fx f2">${weekly?"💤":"🎈"}</i><i class="fx f3">✨</i></div><div class="hol-em" aria-hidden="true">${em}</div>${o.kick?`<span class="hol-kick">${ico("clock")} ${o.kick}</span>`:""}<h3>${String(o.title).replace(/^(\S+)/,'<span class="hul">$1</span>')}</h3><p class="hol-sub">${o.sub}</p>${o.reason?`<div class="hol-rs"><span class="ri">${ico("bell")}</span><div><small>ছুটির কারণ</small><b>${eh(o.reason)}</b></div></div>`:""}${o.note?`<div class="hol-note"><small>${ico("bell")} নোটিশ</small><p>${eh(o.note)}</p></div>`:""}<div class="hol-tip"><b>💡 ছোট্ট পরামর্শ</b><span>${tip}</span></div><div class="hol-rows">${o.rows.map(r=>row(...r)).join("")}</div>${noAct?"":`<div class="hol-act"><button type="button" class="hs" data-hm="share">${ico("share")}<span>গ্রুপে শেয়ার</span></button><button type="button" class="hv" data-hm="save">${ico("dl")}<span>সেভ</span></button></div>`}</div>`;
  }
  function holNext(dt){
   try{const d=nextCls(dt);if(!d)return null;const n=dBt(today,d),g=dBt(dt,d),t=dt.getTime()===today.getTime()?(n>0?bn(n)+" দিন বাকি":""):(g>0?bn(g)+" দিন পর":"");return ["hour","পরবর্তী ক্লাস",DAYS[d.getDay()]+", "+bn(d.getDate())+" "+MON[d.getMonth()]+" "+bn(d.getFullYear()),t,"nx"]}catch(e){return null}
@@ -166,8 +166,8 @@ function show(){
   VIEW.msg="ক্লাস এখনো শুরু হয়নি (শুরু: "+bn(START.getDate())+" "+MON[START.getMonth()]+" "+bn(START.getFullYear())+")";
   }else if(hol(dt)&&hol(dt).ev){
     const E=hol(dt),nx=holNext(dt),rows=[["cal","তারিখ",sd(E.f,E.t),""]];if(nx)rows.push(nx);
-    VIEW.msg="ক্লাস হবে না"+(E.r?" — "+E.r:"");
-    h=holCard({kick:"ক্লাস হবে না",title:E.r||"বিশেষ আয়োজন",sub:"কলেজ খোলা থাকবে, তবে ক্লাস হবে না।",reason:"",rows});
+    const P2=evParts(E.r);VIEW.msg="ক্লাস হবে না — "+P2.t+(P2.n?": "+P2.n:"");
+    h=holCard({kick:"ক্লাস হবে না",title:eh(P2.t),note:P2.n,sub:"কলেজ খোলা থাকবে, তবে ক্লাস হবে না।",reason:"",rows});
   }else if(hol(dt)){
     const H0=hol(dt),SP=holSpan(H0),H={f:SP.f,t:SP.t,r:H0.r},one=H.f===H.t,rg=one?"":fdt(H.f)+" থেকে "+fdt(H.t)+" পর্যন্ত কলেজ বন্ধ থাকবে।";
     VIEW.msg="কলেজ বন্ধ"+(one?"":" ("+fdt(H.f)+" – "+fdt(H.t)+")")+(H.r?" — "+H.r:"");
@@ -215,7 +215,7 @@ function wkData(o){
   for(let d=new Date(fD);d<=tD;d.setDate(d.getDate()+1)){const i=d.getDay();
     const hh=hol(d),xp=!hh&&R[i]&&d>=START?exIn(d):null;
     if(xp){days.push({d:new Date(d),i,items:[],off:true,ex:true,skip:false,hol:null,sp:null,rng:"",why:xp.day.length?"পরীক্ষা: "+xp.day.map(x=>exName(x)+(exTime(x)?" ("+exTime(x)+")":"")).join(", "):"এই দিন পরীক্ষা নেই, তবে ক্লাসও নেই"});continue}
-    if(!R[i]||hh||d<START){{const hd=!!hh&&!!R[i]&&d>=START,sp=hd?holSpan(hh):null;days.push({d:new Date(d),i,items:[],off:true,skip:!hd,hol:hd?hh:null,sp,rng:sp?sd(sp.f,sp.t)+(sp.n>1?" · "+bn(sp.n)+(hh.ev?" দিন":" দিন ছুটি"):""):"",why:hh?(hh.r||"কলেজ বন্ধ"):(d<START?"ক্লাস এখনো শুরু হয়নি":"সাপ্তাহিক ছুটি")})}continue}
+    if(!R[i]||hh||d<START){{const hd=!!hh&&!!R[i]&&d>=START,sp=hd?holSpan(hh):null;days.push({d:new Date(d),i,items:[],off:true,skip:!hd,hol:hd?hh:null,sp,rng:sp?sd(sp.f,sp.t)+(sp.n>1?" · "+bn(sp.n)+(hh.ev?" দিন":" দিন ছুটি"):""):"",why:hh?(hh.ev?evParts(hh.r).t:hh.r||"কলেজ বন্ধ"):(d<START?"ক্লাস এখনো শুরু হয়নি":"সাপ্তাহিক ছুটি")})}continue}
     setPer(d);const isT=d.getTime()===today.getTime();
     const items=R[i].map(([code,sh,room,a,z,bo],ix,arr)=>{const prac=isNaN(room),dc=code==="25811"?"28511":code;
       return{sn:snFor(code,d),gp:crGapInfo(arr,ix),n:NM[dc],prac,type:prac?"ব্যবহারিক":"তত্ত্বীয়",code:bn(dc),dur:dur(P[z-1][1]-P[a-1][0]),time:rng(P[a-1][0],P[z-1][1]),t:TN[sh]||sh,room:prac?room:bn(room),bld:bo||BLD[code]||BLD[dc]||"",pr:a===z?ORD[a-1]+" পিরিয়ড":ORD[a-1]+" – "+ORD[z-1]+" পিরিয়ড",c:COL[code]||"#6366f1",c2:COL2[code]||"",live:isT&&nm0>=P[a-1][0]&&nm0<P[z-1][1]}});
@@ -290,7 +290,7 @@ async function weekBuild(o){
   for(let d=new Date(fD);d<=tD;d.setDate(d.getDate()+1)){const i=d.getDay();
     const hh=hol(d),xp=!hh&&R[i]&&d>=START?exIn(d):null;
     if(xp){days.push({d:new Date(d),i,items:[],off:true,ex:true,skip:false,hol:null,sp:null,rng:"",why:xp.day.length?"পরীক্ষা: "+xp.day.map(x=>exName(x)+(exTime(x)?" ("+exTime(x)+")":"")).join(", "):"এই দিন পরীক্ষা নেই, তবে ক্লাসও নেই"});continue}
-    if(!R[i]||hh||d<START){{const hd=!!hh&&!!R[i]&&d>=START,sp=hd?holSpan(hh):null;days.push({d:new Date(d),i,items:[],off:true,skip:!hd,hol:hd?hh:null,sp,rng:sp?sd(sp.f,sp.t)+(sp.n>1?" · "+bn(sp.n)+(hh.ev?" দিন":" দিন ছুটি"):""):"",why:hh?(hh.r||"কলেজ বন্ধ"):(d<START?"ক্লাস এখনো শুরু হয়নি":"সাপ্তাহিক ছুটি")})}continue}
+    if(!R[i]||hh||d<START){{const hd=!!hh&&!!R[i]&&d>=START,sp=hd?holSpan(hh):null;days.push({d:new Date(d),i,items:[],off:true,skip:!hd,hol:hd?hh:null,sp,rng:sp?sd(sp.f,sp.t)+(sp.n>1?" · "+bn(sp.n)+(hh.ev?" দিন":" দিন ছুটি"):""):"",why:hh?(hh.ev?evParts(hh.r).t:hh.r||"কলেজ বন্ধ"):(d<START?"ক্লাস এখনো শুরু হয়নি":"সাপ্তাহিক ছুটি")})}continue}
     setPer(d);
     const items=R[i].map(([code,sh,room,a,z,bo],ix,arr)=>{const prac=isNaN(room),dc=code==="25811"?"28511":code;
       return{sn:snFor(code,d),gp:crGapInfo(arr,ix),n:NM[dc],prac,code:bn(dc),dur:dur(P[z-1][1]-P[a-1][0]),time:rng(P[a-1][0],P[z-1][1]),t:TN[sh]||sh,room:prac?room:bn(room),bld:bo||BLD[code]||BLD[dc]||"",pr:a===z?ORD[a-1]+" পিরিয়ড":ORD[a-1]+" – "+ORD[z-1]+" পিরিয়ড",c:COL[code]||"#6366f1",c2:COL2[code]||""}});
@@ -426,10 +426,11 @@ async function saveImg(mode,WV){const VV=WV||VIEW;
     const wrapM=(t,w,font)=>{mc.font=font;const o=[];let l="";String(t).split(" ").forEach(ch=>{const n=l?l+" "+ch:ch;if(mc.measureText(n).width>w&&l){o.push(l);l=ch}else l=n});o.push(l);return o};
     const subL=wrapM(HOL.sub||"",cwi,"500 26px "+FF),tipT=String(HOL.tip||"").replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D]/gu,"").trim(),tipL=tipT?wrapM(tipT,cwi-48,"500 23px "+FF):[],rows=HOL.rows||[];
     let y=220;const titleY=y+62;y=titleY;const subY=y+48;y=subY+(subL.length-1)*38;
+    let noteY=null,noteL=[];if(HOL.note){noteL=wrapM(HOL.note,cwi-48,"600 25px "+FF);y+=28;noteY=y;y+=62+noteL.length*38}
     let rsY=null;if(HOL.reason){rsY=y+24;y=rsY+54}
     const rowsY=y+32;y=rowsY+rows.length*104;
     let tipY=null;if(tipL.length){tipY=y+6;y=tipY+60+tipL.length*34}
-    HLY={subL,tipL,rows,titleY,subY,rsY,rowsY,tipY,cardH:y+30};
+    HLY={noteY,noteL,subL,tipL,rows,titleY,subY,rsY,rowsY,tipY,cardH:y+30};
   }
   const seq=VV.seq||items.flatMap(it=>(it.gp?[{k:"g",g:it.gp}]:[]).concat({k:"i",it}));seq.forEach(s=>{if(s.k==="i")snPrep(s.it,W-34-91-134,22)});let yp=0;const pos=seq.map((s,i)=>{if(s.k==="h"&&i)yp+=10;const p=yp;yp+=s.k==="i"?CH+(s.it._snX||0):s.k==="h"?76:s.k==="g"?122:136;return p});const contentH=Math.max(0,yp-26);
   const H=empty?(HLY?Y0+HLY.cardH+160:Y0+260+160):Y0+contentH+44+133;
@@ -498,8 +499,9 @@ async function saveImg(mode,WV){const VV=WV||VIEW;
     x.restore();
     x.textAlign="left";x.font="700 22px "+F;const kt=HOL.kick||"ছুটির দিন",kw=x.measureText(kt).width+80;
     rr(mid-kw/2,cy+176,kw,44,22,"#eef0ff","#dfe3ff");await dr("smile","#4f46e5",mid-kw/2+16,cy+185,26);x.fillStyle="#4f46e5";x.fillText(kt,mid-kw/2+54,cy+207);
-    x.textAlign="center";x.fillStyle="#0f172a";x.fillText(ft(HOL.title,cwd-80,"800",52,30),mid,cy+L.titleY);
+    x.textAlign="center";x.fillStyle="#0f172a";x.fillText(ft(String(HOL.title).replace(/&(amp|lt|gt|quot|#39);/g,(_,e)=>({amp:"&",lt:"<",gt:">",quot:'"',"#39":"'"}[e])),cwd-80,"800",52,30),mid,cy+L.titleY);
     x.fillStyle="#64748b";x.font="600 26px "+F;L.subL.forEach((l,i)=>x.fillText(l,mid,cy+L.subY+i*38));
+    if(L.noteY!=null){const ny=cy+L.noteY;rr(cx+40,ny,cwd-80,60+L.noteL.length*38,22,"#eef0ff","#dfe3ff");x.textAlign="left";x.fillStyle="#4f46e5";x.font="700 21px "+F;x.fillText("নোটিশ",cx+64,ny+38);x.fillStyle="#0f172a";x.font="600 25px "+F;L.noteL.forEach((l,i)=>x.fillText(l,cx+64,ny+78+i*38));x.textAlign="center"}
     if(L.rsY!=null){x.font="700 26px "+F;const rt=ft(HOL.reason,cwd-160,"700",26,18),rw=x.measureText(rt).width+64,gg=x.createLinearGradient(mid-rw/2,0,mid+rw/2,0);gg.addColorStop(0,"#4f46e5");gg.addColorStop(1,"#06b6d4");rr(mid-rw/2,cy+L.rsY,rw,54,27,gg);x.fillStyle="#ffffff";x.fillText(rt,mid,cy+L.rsY+36)}
     x.textAlign="left";
     for(let i=0;i<L.rows.length;i++){
@@ -1090,9 +1092,9 @@ __d(build)}
  let CC="Files";const CI={"Tools":["Tools","টুলস দেখুন ও ডাউনলোড করুন"],"Files":["Files","ফাইল দেখুন ও ডাউনলোড করুন"],"Main Routine":["Main Routine","মূল রুটিন দেখুন ও ডাউনলোড করুন"]},cntOf=c=>FL.filter(x=>x.cat===c).length,setC=()=>{[["cvc","Tools"],["flc","Files"]].forEach(([id,c])=>{const n=cntOf(c);$(id).textContent=n?n+(n>1?" files":" file"):"No files"});const m=cntOf("Main Routine");const t=m+(RIMG(GROUP)?1:0);$("mrc").textContent=t?t+(t>1?" files":" file"):"No files"};setC();
  const draw=()=>{const b=$("flbody");delete b.dataset.cur;$("flt").textContent=CI[CC][0];$("fls").textContent=CI[CC][1];
   const bi=CC==="Main Routine"&&RIMG(GROUP)?`<div class="fc"><div class="fh"><span class="nk img">${ico("img")}</span><div class="ft"><b>মূল ক্লাস রুটিন · গ্রুপ ${h2(GROUP)}</b><small>ছবি</small><p>${h2(instLine())}</p></div></div><div class="fa"><button type="button" class="fbt fv" id="mrv">${ico("eye")}View</button><button type="button" class="fbt fd" id="mrd">${ico("dl")}Download</button></div></div>`:"",
-  rows=FL.map((x,i)=>[x,i]).filter(([x])=>x.cat===CC).map(([x,i])=>{const lk=lu(x);if(lk)return `<div class="fc"><div class="fh"><span class="nk lnk">${ico("link")}</span><div class="ft"><b>${h2(x.title)}</b><small>${h2(host(lk))}</small>${x.desc?`<p>${h2(x.desc)}</p>`:""}</div></div><div class="fa" style="grid-auto-columns:1fr"><a class="fbt fv" href="${h2(lk)}" target="_blank" rel="noopener noreferrer">${ico("link")}Open link</a></div></div>`;const[k,l]=fk(x.mime),cv=canView(x)&&AC(x)!=="d",dl=!(AC(x)==="v"&&canView(x));
-   return `<div class="fc"><div class="fh"><span class="nk ${k}">${ico(k==="img"?"img":"file")}</span><div class="ft"><b>${h2(x.title)}</b><small>${h2(l)}</small>${x.desc?`<p>${h2(x.desc)}</p>`:""}</div></div><div class="fa"${cv&&dl?"":' style="grid-auto-columns:1fr"'}>${cv?`<button type="button" class="fbt fv" data-i="${i}">${ico("eye")}View</button>`:""}${dl?`<a class="fbt fd" href="${fu(x.file,1)}" download="${h2(safe(x.fname||x.title))}" rel="noopener">${ico("dl")}Download</a>`:""}</div></div>`}).join("");
-  b.innerHTML=(bi||rows)?bi+rows:`<div class="empty"><div class="big">${ico(CC==="Tools"?"file":"dl")}</div><b>এখনো কোনো ফাইল নেই</b></div>`;b.scrollTop=0};
+  rows=FL.map((x,i)=>[x,i]).filter(([x])=>x.cat===CC).map(([x,i])=>{const lk=lu(x),T=CC==="Tools",tc=T?" tlc":"";if(lk)return `<div class="fc${tc}"><div class="fh"><span class="nk lnk">${ico(T?"tool":"link")}</span><div class="ft"><b>${h2(x.title)}</b><small>${h2(host(lk))}</small>${x.desc?`<p>${h2(x.desc)}</p>`:""}</div></div><div class="fa" style="grid-auto-columns:1fr"><a class="fbt fv" href="${h2(lk)}" target="_blank" rel="noopener noreferrer">${ico("link")}Open link</a></div></div>`;const[k,l]=fk(x.mime),cv=canView(x)&&AC(x)!=="d",dl=!(AC(x)==="v"&&canView(x));
+   return `<div class="fc${tc}"><div class="fh"><span class="nk ${k}">${ico(T?"tool":k==="img"?"img":"file")}</span><div class="ft"><b>${h2(x.title)}</b><small>${h2(l)}</small>${x.desc?`<p>${h2(x.desc)}</p>`:""}</div></div><div class="fa"${cv&&dl?"":' style="grid-auto-columns:1fr"'}>${cv?`<button type="button" class="fbt fv" data-i="${i}">${ico("eye")}View</button>`:""}${dl?`<a class="fbt fd" href="${fu(x.file,1)}" download="${h2(safe(x.fname||x.title))}" rel="noopener">${ico("dl")}Download</a>`:""}</div></div>`}).join("");
+  b.innerHTML=(bi||rows)?bi+rows:`<div class="empty"><div class="big">${ico(CC==="Tools"?"tool":"dl")}</div><b>এখনো কোনো ফাইল নেই</b></div>`;b.scrollTop=0};
  const view=i=>{const x=FL[i],k=fkindOf(x)||"pdf",b=$("flbody");b.dataset.cur=i;
   if(k!=="img"&&k!=="pdf"){const u=fu(x.file),dlA=AC(x)==="v"?"":`<a class="dl" href="${fu(x.file,1)}" download="${h2(safe(x.fname||x.title))}">${ico("dl")}ডাউনলোড</a>`,
    med=k==="video"?`<video src="${u}" controls playsinline preload="metadata" style="width:100%;max-height:60vh;border-radius:12px;background:#000;margin:10px 0"></video>`:k==="audio"?`<audio src="${u}" controls preload="metadata" style="width:100%;margin:10px 0"></audio>`:`<iframe src="${u}" sandbox="allow-scripts allow-forms allow-popups allow-modals" referrerpolicy="no-referrer" title="${h2(x.title)}"></iframe>`,
@@ -1144,6 +1146,14 @@ const dcode=c=>c==="25811"?"28511":c;
 const exOn=d=>{try{const k=iso(d);return exList().filter(x=>x.d===k)}catch(e){return[]}};
 const isCls=d=>d>=START&&!hol(d)&&!exIn(d)&&!!(R[d.getDay()]&&R[d.getDay()].length);
 function offDay(d){return d>=START&&(!!hol(d)||!(R[d.getDay()]&&R[d.getDay()].length))}
+function evParts(r){
+ const raw=String(r||"").replace(/\s+/g," ").trim();let t=raw,n="";
+ const m=raw.match(/^(.*?)\s*["“”]{2,}\s*(.+?)\s*["“”]*$/)||raw.match(/^(.*?)\s*["“](.{25,}?)["”]$/)||raw.match(/^(.*?)\s*\[[^\]]*\d{4}\s*\]\s*(.+)$/);
+ if(m){t=m[1];n=m[2]}else if(raw.length>60){t="";n=raw}
+ t=t.replace(/\s*[\[(][^\])]*\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}[^\])]*[\])]/g,"").replace(/["“”]{2,}/g,"").replace(/[\s:–—-]+$/,"").trim();
+ n=n.replace(/["“”]{2,}/g,"").replace(/।{2,}/g,"।").trim();
+ return{t:t||"বিশেষ আয়োজন",n}
+}
 function holSpan(H){let a=pd(H.f),b=pd(H.t);if(H.ev)return{f:H.f,t:H.t,n:dBt(a,b)+1};const off=d=>offDay(d)&&!(hol(d)||{}).ev;for(let i=0;i<60;i++){const p=new Date(a);p.setDate(p.getDate()-1);if(off(p))a=p;else break}
 for(let i=0;i<60;i++){const n=new Date(b);n.setDate(n.getDate()+1);if(off(n))b=n;else break}
 const f=iso(a),t=iso(b);return{f,t,n:dBt(a,b)+1}}
@@ -1165,7 +1175,7 @@ function nowCard(){
  if(t0<START){
   const d=isCls(START)?new Date(START):nextCls(START);cls="off";kick=ico("hour")+" ক্লাস এখনো শুরু হয়নি";title="ক্লাস শুরু: "+dl(START)+" "+bn(START.getFullYear());if(d){go=d;sub="ক্লাস শুরু হতে "+cdTo(d)+" বাকি";later(d)}
  }else if(H&&H.ev){
-   cls="off";kick=ico("smile")+" আজ ক্লাস হবে না";title=H.r||"বিশেষ আয়োজন";const d=nextCls(t0);sub="কলেজ খোলা";if(d){go=d;later(d)}
+   cls="off";kick=ico("smile")+" আজ ক্লাস হবে না";title=evParts(H.r).t;const d=nextCls(t0);sub="কলেজ খোলা";if(d){go=d;later(d)}
  }else if(H){
   cls="off";kick=ico("smile")+" আজ ছুটি";title=H.r||"কলেজ বন্ধ";const d=nextCls(t0);sub=d?"ক্লাস শুরু হতে "+cdTo(d)+" বাকি":(()=>{const S=holSpan(H);return S.f===S.t?"আজ একদিনের ছুটি":sd(S.f,S.t)+" পর্যন্ত বন্ধ"})();{const S=holSpan(H);if(S.f!==S.t)x.push(`${ico("cal")} ছুটি: ${sd(S.f,S.t)}`)}if(d){go=d;later(d)}
  }else if(exIn(t0)){
@@ -1191,7 +1201,7 @@ function nowCard(){
     c=nx.c;c2=nx.c2||"";kick=ico("timer")+(nx===L[0]?" আজকের প্রথম ক্লাস":" পরের ক্লাস");title=nx.n;sub="শুরু হতে "+fmtL(nx.s-nm)+" বাকি";meta=metaOf(nx);
    }else{
     const d=nextCls(t0);cls="nx";
-    if(d&&long(d)){go=d;cls="off";c="";const hh=HOL.find(h=>h.t>k&&h.f<iso(d));kick=ico("smile")+(hh&&hh.ev?" ক্লাস নেই":" কলেজ বন্ধ");title=hh?hh.r||"ছুটি":"ছুটি";sub="ক্লাস শুরু হতে "+cdTo(d)+" বাকি";later(d)}
+    if(d&&long(d)){go=d;cls="off";c="";const hh=HOL.find(h=>h.t>k&&h.f<iso(d));kick=ico("smile")+(hh&&hh.ev?" ক্লাস নেই":" কলেজ বন্ধ");title=hh?(hh.ev?evParts(hh.r).t:hh.r||"ছুটি"):"ছুটি";sub="ক্লাস শুরু হতে "+cdTo(d)+" বাকি";later(d)}
     else if(d){go=d;const f=rowsOf(d)[0];c=f.c;c2=f.c2||"";kick=ico("cal")+(dBt(t0,d)===1?" আগামীকালের প্রথম ক্লাস":" পরের ক্লাস · "+dl(d));title=f.n;sub="শুরু হতে "+cdTo(d)+" বাকি";meta=metaOf(f)}
     else{kick=ico("smile")+" আজকের ক্লাস শেষ";title="আজ আর কোনো ক্লাস নেই"}
    }
@@ -1204,7 +1214,7 @@ try{if(!pend&&t0>=START&&!exIn(t0)){const L=exList(),up=L.find(e=>e.d>k);if(up&&
  sub=dl(exDt(up.d))+(tm?" · "+tm:"")+" ("+w.t+")";
  meta=S.length===1&&up.rm?`<span>${ico("pin")} কক্ষ: ${eh(exRoom(up))}</span>`:""}}}}catch(e){}
 const nh=HOL.filter(h=>h.f>k).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0)[0];
- if(nh&&dBt(t0,pd(nh.f))===1){x.push(`${ico("smile")} আগামীকাল ${nh.ev?"ক্লাস হবে না":"ছুটি"}: ${eh(nh.r||(nh.ev?"বিশেষ আয়োজন":"কলেজ বন্ধ"))} · ${sd(nh.f,nh.t)}`)}
+ if(nh&&dBt(t0,pd(nh.f))===1){x.push(`${ico("smile")} আগামীকাল ${nh.ev?"ক্লাস হবে না":"ছুটি"}: ${eh(nh.ev?evParts(nh.r).t:nh.r||"কলেজ বন্ধ")} · ${sd(nh.f,nh.t)}`)}
  /* পরীক্ষার তথ্য: আজ পরীক্ষার সময় না হলেও কার্ডে আসন্ন পরীক্ষা (২১ দিনের মধ্যে) দেখাবে */
  try{if(!exIn(t0)&&!exo){const L=exList(),up=L.find(e=>e.d>k);if(up&&(exDt(up.d)-t0)/864e5<=21){const S=L.filter(e=>e.d===up.d),w=exWhen(up.d),tom=w.t==="আগামীকাল",tm=S.length===1?exTime(up):"",rm=S.length===1&&up.rm?" · কক্ষ: "+eh(exRoom(up)):"";
   x.unshift(`${ico("edit")} <b>${tom?"আগামীকাল পরীক্ষা":"পরের পরীক্ষা"}:</b> ${S.map(e=>eh(exName(e))).join(", ")} · ${dl(exDt(up.d))}${tm?" · "+tm:""}${rm} (${w.t})`)}}}catch(e){}
