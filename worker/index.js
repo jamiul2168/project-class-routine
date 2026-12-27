@@ -256,7 +256,7 @@ export function context(c, q = "", phones = {}) {
     ...add("link", "GROUP LINKS (WhatsApp / Messenger):", ...(c.links || []).map(x => cut(JSON.stringify(x), 700))),
     ...add("file", "FILES ON THE SITE:", ...(c.files || []).slice(0, 30).map(x => [cut(x.title, 80), x.cat, x.url].filter(Boolean).join(" | "))),
     ...found,
-    ...add("holiday", "HOLIDAYS:", ...(c.holidays || []).map(x => `${x.from} to ${x.to || x.from} | ${x.kind === "event" ? "no classes, college open" : "holiday"} | ${x.reason || ""}`)),
+    ...add("holiday", "HOLIDAYS:", ...(c.holidays || []).map(x => `${x.from} to ${x.to || x.from} | ${x.kind === "event" ? "no classes, college open" : "holiday"} | ${x.reason || ""} ${x.note || ""}`)),
     ...add("homework", "HOMEWORK:", ...list((c.homework || []).slice(-30), "hw")),
   ].join("\n").slice(0, 60000);
 }
