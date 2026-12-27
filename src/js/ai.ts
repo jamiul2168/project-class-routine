@@ -514,8 +514,31 @@
     fetch("/api/voicelog", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sid: l.sid, beat: 1, end: end || 0 }) }).catch(function () {});
   }
   window.addEventListener("pagehide", function () { saveLive(live); beat(live, 1); if (live) endLive(); });
+  // while a page is open the voice screen becomes a small bar at the bottom
+  function mini(on: boolean) {
+    p.classList.toggle("mini", on);
+    ["ov", "ntov", "flov", "hwov", "gl", "tc", "st", "fbov"].forEach(function (id) { var e = $(id); if (e) e.style.paddingBottom = on ? "210px" : ""; });
+  }
+  function showScreen(name: string, date?: string) {
+    var shut: any = { ov: "x", ntov: "ntx2", flov: "flx", hwov: "hwx", gl: "glx", tc: "tcx", st: "stx", fbov: "fbx" };
+    var open: any = { routine: "go", exam: "exo", homework: "hwo", notices: "nto", teachers: "tco", files: "flo", cover_page: "cvo", main_routine: "mro", numbers: "sto", gallery: "glo", feedback: "fbo" };
+    if (name !== "home" && !open[name]) return false;
+    Object.keys(shut).forEach(function (id) { var o = $(id); if (o && o.classList.contains("show")) $(shut[id]).click(); });
+    if (name === "home") { mini(true); return true; }
+    mini(true);
+    var day = $("d") as HTMLInputElement;
+    if (name === "routine" && day && /^\d{4}-\d\d-\d\d$/.test(date || "")) { day.value = date!; day.dispatchEvent(new Event("change")); }
+    else $(open[name]).click();
+    return true;
+  }
+  (window as any).__crScreen = showScreen;
+  var big = document.createElement("button"); big.type = "button"; big.className = "big"; big.textContent = "বড় করুন"; big.onclick = function () { mini(false); }; box.appendChild(big);
+  var small = document.createElement("style");
+  small.textContent = "#ailv .big{display:none}#aip #ailv .hd{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0}#aip #ailv .hd::before,#aip #ailv .hd::after{display:none}#aip.mini{top:auto!important;left:8px!important;right:8px!important;bottom:8px!important;width:auto!important;max-width:440px;margin-left:auto;height:196px!important;padding:0!important;border-radius:22px!important;z-index:100000!important}#aip.mini #ailv{padding:10px 14px}#aip.mini #ailv .orb,#aip.mini #ailv .wv,#aip.mini #ailv .hush{display:none}#aip.mini #ailv h3{font-size:15px;margin:2px 0}#aip.mini #ailv .cc{margin:4px 0 8px;font-size:13px}#aip.mini #ailv nav{gap:18px}#aip.mini #ailv nav button,#aip.mini #ailv nav button.end{width:42px;height:42px}#aip.mini #ailv .big{display:block;position:absolute;right:10px;bottom:16px;border:0;border-radius:99px;padding:7px 12px;background:rgba(255,255,255,.16);color:#fff;font-size:12px}";
+  document.head.appendChild(small);
   function endLive(msg?: string) {
     var l = live; live = null;
+    mini(false);
     saveLive(l); beat(l, 1);
     if (l) {
       if (l.ws) l.ws.close();
@@ -534,6 +557,11 @@
     saveLive(l); beat(l, 1); clearInterval(l.timer); quiet(l); l.ws.close(); if (l.node) l.node.disconnect();
     try { localStorage.setItem("cr_voice", g); } catch (e) {}
     startLive({ mic: l.mic, ac: l.ac, hello: g === "female" ? "মেয়ে কণ্ঠে বলছি, বলুন" : "ছেলে কণ্ঠে বলছি, বলুন" });
+  }
+  function reconnect(hello: string) {
+    var l = live; live = null;
+    saveLive(l); beat(l, 1); clearInterval(l.timer); quiet(l); l.ws.close(); if (l.node) l.node.disconnect();
+    startLive({ mic: l.mic, ac: l.ac, hello: hello });
   }
   // "female voice e zao" / "ছেলে ভয়েসে বলো": voice shobdo na thakle kichu hoy na
   function wanted(text: string) {
@@ -562,7 +590,7 @@
       var j = await r.json();
       if (live !== me) return;
       if (!j.token) return endLive(j.error || "চালু করা গেল না");
-      me.sid = j.sid; me.turns = []; me.kept = []; me.left = j.left; me.more = j.more; me.end = Date.now() + j.left * 1000;
+      me.sid = j.sid; me.turns = []; me.kept = []; me.left = j.left; me.more = j.more; me.total = Date.now() + (j.total || j.left) * 1000; me.end = Date.now() + j.left * 1000;
       var ws = me.ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=" + encodeURIComponent(j.token));
       ws.binaryType = "arraybuffer";
       ws.onopen = function () { ws.send(JSON.stringify({ setup: { model: j.model } })); };
@@ -576,13 +604,18 @@
         if (m.setupComplete) {
           mode("", keep ? keep.hello : "বলুন, শুনছি…"); listen(me);
           var t0 = Date.now(), tick = function () {
-            var left = Math.max(0, Math.ceil((me.end - Date.now()) / 1000)), n = Math.floor((Date.now() - t0) / 1000);
-            clock.textContent = "বাকি " + (Math.floor(left / 60) + ":" + ("0" + (left % 60)).slice(-2)).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[+d]; });
+            var left = Math.max(0, Math.ceil((me.end - Date.now()) / 1000)), all = Math.max(0, Math.ceil((me.total - Date.now()) / 1000)), n = Math.floor((Date.now() - t0) / 1000);
+            clock.textContent = "বাকি " + (Math.floor(all / 60) + ":" + ("0" + (all % 60)).slice(-2)).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[+d]; });
             if (n && n % 10 === 0) { saveLive(me); beat(me); }
-            if (!left) endLive(me.more ? "এই কলের সময় শেষ, আবার চালু করুন" : "আজকের কথা বলার সময় শেষ");
+            if (!left) { if (me.more) reconnect("আবার যুক্ত হয়েছি, বলুন"); else endLive("আজকের কথা বলার সময় শেষ"); }
           };
           me.timer = setInterval(tick, 1000); tick();
         }
+        ((m.toolCall && m.toolCall.functionCalls) || []).forEach(function (x: any) {
+          if (x.name !== "show_screen") return;
+          var ok = showScreen((x.args || {}).screen, (x.args || {}).date);
+          ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: ok ? "shown on screen" : "could not open it" } }] } }));
+        });
         var f = m.toolCall && (m.toolCall.functionCalls || []).filter(function (x: any) { return x.name === "set_voice"; })[0];
         if (f) {
           var g = f.args && f.args.gender;
