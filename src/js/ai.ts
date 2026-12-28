@@ -690,7 +690,8 @@
         window.addEventListener("message", cur.hear);
         // phone autoplay atkale player ta dekhay, jate hate chalu kora jay
         cur.wait = setTimeout(function () { el.classList.add("show"); }, 6000);
-        el.appendChild(disc); el.appendChild(name); el.appendChild(eq); el.appendChild(f); el.appendChild(ask); el.appendChild(nx); el.appendChild(x);
+        var hear = document.createElement("small"); hear.className = "hear"; hear.textContent = "শুনলাম: —";
+        el.appendChild(hear); el.appendChild(disc); el.appendChild(name); el.appendChild(eq); el.appendChild(f); el.appendChild(ask); el.appendChild(nx); el.appendChild(x);
         box.insertBefore(el, words);
         quiet(me); song = cur; idle(me);
         reply("the song is now playing. Stay completely silent and ignore the lyrics you hear. If the user says stop, bondho koro, thamo or similar, call stop_song. For next song, pause or continue, call song_control. If the user names a different song, call play_song with it.");
@@ -938,7 +939,8 @@
           var sc = m.serverContent; if (!sc) return;
           if (sc.inputTranscription && sc.inputTranscription.text) {
             song.heard = (song.heard + sc.inputTranscription.text).slice(-60);
-            if (/গান\s*(টা\s*)?(বন্ধ|থামা|থামো)|স্টপ|\bstop\b|\b(gan|gaan)\s*(ta\s*)?(bondho|bondo|thamao|thamo)/i.test(song.heard)) stopSong();
+            (song.el.querySelector(".hear") as HTMLElement).textContent = "শুনলাম: " + song.heard.slice(-40);
+            if (/গান\s*(টা\s*)?(বন্ধ|থামা|থামো)|স্টপ|স্টাপ|ইস্টপ|सटॉप|स्टॉप|स्टाप|সং\s*(টা\s*)?বন্ধ|\bstop|\b(gan|gaan)\s*(ta\s*)?(bondho|bondo|thamao|thamo)/i.test(song.heard)) stopSong();
             else if (/পরের\s*গান|নেক্সট|\bnext\b|porer\s*(gan|gaan)/i.test(song.heard)) control("next");
             else if (/পজ|একটু\s*থাম|\bpause\b/i.test(song.heard)) control("pause");
             else if (song.paused && /(আবার|গান)\s*(টা\s*)?(চালাও|চালু)|\bresume\b|\b(gan|gaan|abar)\s*(calao|chalao|calu|chalu)/i.test(song.heard)) control("resume");
