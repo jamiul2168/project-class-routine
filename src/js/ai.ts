@@ -520,7 +520,7 @@
   p.appendChild(box);
   var state = box.querySelector("h3")!, words = box.querySelector(".cc")!, clock = box.querySelector(".hd span")!;
   var btn3 = box.querySelectorAll("nav button"), mute = btn3[0] as HTMLElement, cap = btn3[2] as HTMLElement;
-  function mode(c: string, t: string) { box.className = song ? c + " song" : c; state.textContent = song ? "গান চলছে · বলুন “গান বন্ধ করো”" : t; }
+  function mode(c: string, t: string) { box.className = song ? c + " song" : c; state.textContent = song ? (song.paused ? "গান থামানো আছে" : song.listen ? "শুনছি… এখন বলুন" : "গান চলছে") : t; }
   // AI-er kotha sathe sathe thamano; baki audio o fele dewa hoy
   function quiet(me: any) {
     me.drop = me.gen; me.loud = 0;
@@ -625,14 +625,34 @@
   function stopSong() {
     if (!song) return;
     var old = song; song = null;
-    clearTimeout(old.wait); window.removeEventListener("message", old.hear);
+    clearTimeout(old.wait); clearTimeout(old.back); window.removeEventListener("message", old.hear);
     old.el.remove(); box.classList.remove("song");
     if (live) idle(live);
+  }
+  function resume() {
+    if (!song) return;
+    clearTimeout(song.back); song.listen = song.paused = false; song.heard = ""; song.cmd("playVideo"); if (live) idle(live);
+  }
+  // pause / abar chalu / porer gaan. ek kotha dui dik theke ele ekbar-i hobe
+  function control(act: string) {
+    if (!song) return "no song is loaded";
+    if (song.last === act && Date.now() - song.lastAt < 4000) return "done";
+    song.last = act; song.lastAt = Date.now(); song.heard = "";
+    if (act === "resume") { resume(); return "playing again"; }
+    clearTimeout(song.back);
+    if (act === "pause") { song.paused = song.listen = true; song.cmd("pauseVideo"); }
+    else {
+      var n = song.queue.shift();
+      if (!n) { resume(); return "there is no next song"; }
+      song.paused = song.listen = false; song.title(n.title); song.cmd("loadVideoById", [n.id]);
+    }
+    if (live) idle(live);
+    return "done, stay silent";
   }
   function playSong(me: any, q: string, reply: (r: string) => void) {
     // khoja cholar somoy-o AI chup, jate majhpothe kotha kete na jay
     quiet(me); me.hold = true;
-    var fail = function (why: string) { me.hold = me.drop = false; if (live === me) reply(why); };
+    var fail = function (why: string) { me.hold = me.drop = false; if (song) resume(); if (live === me) reply(why); };
     fetch("/api/yt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: q }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (live !== me) return;
@@ -647,22 +667,33 @@
         f.src = "https://www.youtube.com/embed/" + encodeURIComponent(j.id) + "?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
         f.onload = function () { f.contentWindow!.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "https://www.youtube.com"); };
         x.type = "button"; x.textContent = "গান বন্ধ করুন"; x.onclick = stopSong;
-        var cur: any = { el: el, heard: "" };
+        var cur: any = { el: el, heard: "", queue: j.more || [] };
+        cur.title = function (t: string) { name.textContent = new DOMParser().parseFromString(t, "text/html").body.textContent || "গান"; };
+        var nx = document.createElement("button"); nx.type = "button"; nx.textContent = "পরের গান ⏭"; nx.onclick = function () { control("next"); };
+        cur.cmd = function (func: string, args?: any[]) { if (f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "https://www.youtube.com"); };
+        var ask = document.createElement("button"); ask.type = "button"; ask.textContent = "🎤 বলুন";
+        // gaan thamiye porishkar bhabe shune; kichu na bolle abar chalu
+        ask.onclick = function () {
+          if (live && live.muted) mute.click();
+          if (cur.paused) return;
+          cur.listen = true; cur.heard = ""; cur.cmd("pauseVideo"); if (live) idle(live);
+          clearTimeout(cur.back); cur.back = setTimeout(resume, 8000);
+        };
         // gaan shesh hole card nije sore jay
         cur.hear = function (ev: any) {
           if (ev.source !== f.contentWindow) return;
           var d: any; try { d = JSON.parse(ev.data); } catch (e) { return; }
           var st = d.event === "onStateChange" ? d.info : d.info && d.info.playerState;
-          if (st === 1) { clearTimeout(cur.wait); el.classList.remove("show"); }
+          if (st === 1) { clearTimeout(cur.wait); el.classList.remove("show"); if (!cur.quiet) { cur.quiet = true; cur.cmd("setVolume", [50]); } }
           if (st === 0) stopSong();
         };
         window.addEventListener("message", cur.hear);
         // phone autoplay atkale player ta dekhay, jate hate chalu kora jay
         cur.wait = setTimeout(function () { el.classList.add("show"); }, 6000);
-        el.appendChild(disc); el.appendChild(name); el.appendChild(eq); el.appendChild(f); el.appendChild(x);
+        el.appendChild(disc); el.appendChild(name); el.appendChild(eq); el.appendChild(f); el.appendChild(ask); el.appendChild(nx); el.appendChild(x);
         box.insertBefore(el, words);
         quiet(me); song = cur; idle(me);
-        reply("the song is now playing. Stay completely silent and ignore the lyrics you hear. Only if the user says stop, bondho koro, thamo or similar, call stop_song.");
+        reply("the song is now playing. Stay completely silent and ignore the lyrics you hear. If the user says stop, bondho koro, thamo or similar, call stop_song. For next song, pause or continue, call song_control. If the user names a different song, call play_song with it.");
       }).catch(function () { fail("could not play the song"); });
   }
   function showAnswer(q: string) {
@@ -873,7 +904,12 @@
           me.timer = setInterval(tick, 1000); tick();
         }
         ((m.toolCall && m.toolCall.functionCalls) || []).forEach(function (x: any) {
-          if (x.name === "stop_song" || song) {
+          if (x.name === "song_control") {
+            me.shown = true;
+            ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: control(String((x.args || {}).action || "")) } }] } }));
+            return;
+          }
+          if (x.name === "stop_song" || (song && !(x.name === "play_song" && (song.listen || /চালাও|বাজাও|প্লে|অন্য|\bplay\b|chalao|bajao/i.test(song.heard))))) {
             // gaan er lyrics shune onno kono kaj jeno na hoy
             if (x.name === "stop_song") stopSong();
             me.shown = true;
@@ -903,6 +939,9 @@
           if (sc.inputTranscription && sc.inputTranscription.text) {
             song.heard = (song.heard + sc.inputTranscription.text).slice(-60);
             if (/গান\s*(টা\s*)?(বন্ধ|থামা|থামো)|স্টপ|\bstop\b|\b(gan|gaan)\s*(ta\s*)?(bondho|bondo|thamao|thamo)/i.test(song.heard)) stopSong();
+            else if (/পরের\s*গান|নেক্সট|\bnext\b|porer\s*(gan|gaan)/i.test(song.heard)) control("next");
+            else if (/পজ|একটু\s*থাম|\bpause\b/i.test(song.heard)) control("pause");
+            else if (song.paused && /(আবার|গান)\s*(টা\s*)?(চালাও|চালু)|\bresume\b|\b(gan|gaan|abar)\s*(calao|chalao|calu|chalu)/i.test(song.heard)) control("resume");
           }
           if (sc.turnComplete) me.drop = me.gen = false;
           return;
@@ -952,10 +991,10 @@
         if (me.loud >= 4) quiet(me);
       } else me.loud = 0;
       for (var i = 0; i < n; i++) {
-        if (!i && song) { var pw = 0; for (var g = 0; g < a.length; g++) pw += a[g] * a[g]; if (Math.sqrt(pw / a.length) > 0.08) song.open = Date.now() + 900; }
+        if (!i && song) { var pw = 0; for (var g = 0; g < a.length; g++) pw += a[g] * a[g]; if (Math.sqrt(pw / a.length) > 0.04) song.open = Date.now() + 900; }
         var from = Math.floor(i * step), to = Math.max(from + 1, Math.min(a.length, Math.floor((i + 1) * step))), add = 0;
         for (var j = from; j < to; j++) add += a[j];
-        v.setInt16(i * 2, me.muted || me.hold || (song && !(song.open > Date.now())) ? 0 : Math.max(-1, Math.min(1, add / (to - from))) * 32767, true);
+        v.setInt16(i * 2, me.muted || me.hold || (song && !song.listen && !(song.open > Date.now())) ? 0 : Math.max(-1, Math.min(1, add / (to - from))) * 32767, true);
       }
       new Uint8Array(v.buffer).forEach(function (b) { s += String.fromCharCode(b); });
       me.ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(s), mimeType: "audio/pcm;rate=16000" } } }));
