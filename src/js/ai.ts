@@ -588,6 +588,38 @@
     return [];
   }
   (window as any).__crIntent = intent;
+  // voice diye click / scroll. Pathano, muche fela, logout jatiyo button AI chape na.
+  var RISKY = /delete|remove|logout|log out|sign out|submit|send|pay|reset|মুছ|ডিলিট|পাঠা|জমা|লগ ?আউট/i;
+  function targets() {
+    var out: { el: any; label: string }[] = [];
+    Array.prototype.forEach.call(document.body.querySelectorAll("*"), function (el: any) {
+      if (el.closest("#aip,#aib") || !el.getClientRects().length || el.disabled) return;
+      var st = getComputedStyle(el);
+      if (st.visibility === "hidden") return;
+      var hit = el.matches("button,a[href],summary,select,input[type=checkbox],input[type=radio],[role=button],[role=tab],[onclick]") ||
+        (st.cursor === "pointer" && getComputedStyle(el.parentElement).cursor !== "pointer");
+      if (!hit || (el.form && el.type === "submit")) return;
+      var label = String(el.getAttribute("aria-label") || el.innerText || el.title || el.value || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      if (label && !RISKY.test(label)) out.push({ el: el, label: label });
+    });
+    return out;
+  }
+  function pageAct(action: string, label: string) {
+    mini(true);
+    if (action === "scroll_down" || action === "scroll_up") {
+      window.scrollBy({ top: (action === "scroll_up" ? -1 : 1) * window.innerHeight * 0.7, behavior: "smooth" });
+      return "scrolled";
+    }
+    var all = targets(), names = all.map(function (t) { return t.label; }).slice(0, 80);
+    if (action !== "click") return "items on screen: " + names.join(" | ");
+    var norm = function (s: string) { return s.normalize("NFC").toLowerCase().trim(); }, want = norm(label);
+    var found = all.filter(function (t) { return norm(t.label) === want; });
+    if (!found.length && want) found = all.filter(function (t) { return norm(t.label).indexOf(want) >= 0; });
+    if (!found.length) return "not found. items on screen: " + names.join(" | ");
+    found[0].el.scrollIntoView({ block: "center" }); found[0].el.click();
+    return "clicked " + found[0].label;
+  }
+  (window as any).__crAct = pageAct;
   function showAnswer(q: string) {
     showScreen("home");
     var d = $("aians");
@@ -787,6 +819,11 @@
           if (x.name === "show_answer") {
             me.shown = true; showAnswer(String((x.args || {}).question || "") + " (চিত্রসহ বুঝিয়ে দাও)");
             ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: "the written answer with a diagram is loading on screen; now explain the topic aloud in simple steps and tell the user to look at the diagram" } }] } }));
+          }
+          if (x.name === "page_action") {
+            me.shown = true;
+            var done = pageAct(String((x.args || {}).action || "list"), String((x.args || {}).label || ""));
+            ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: done } }] } }));
           }
           if (x.name !== "show_screen") return;
           me.shown = true;
