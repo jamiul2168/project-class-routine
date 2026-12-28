@@ -732,7 +732,7 @@
       me.tries = (keep && keep.tries) || 0;
       if (keep) { me.mic = keep.mic; me.muted = keep.muted; if (me.muted) mute.setAttribute("aria-pressed", "true"); }
       me.ac.resume();
-      var opt = { audio: { echoCancellation: true, noiseSuppression: true } }, first = false;
+      var opt = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }, first = false;
       if (!keep) try { first = (await (navigator as any).permissions.query({ name: "microphone" })).state === "prompt"; } catch (e) {}
       var mic = keep && micOn(keep.mic) ? keep.mic : await navigator.mediaDevices.getUserMedia(opt);
       if (first) {
@@ -785,8 +785,8 @@
         }
         ((m.toolCall && m.toolCall.functionCalls) || []).forEach(function (x: any) {
           if (x.name === "show_answer") {
-            me.shown = true; showAnswer(String((x.args || {}).question || ""));
-            ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: "the written answer is loading on screen; say briefly that it is shown there" } }] } }));
+            me.shown = true; showAnswer(String((x.args || {}).question || "") + " (চিত্রসহ বুঝিয়ে দাও)");
+            ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: "the written answer with a diagram is loading on screen; now explain the topic aloud in simple steps and tell the user to look at the diagram" } }] } }));
           }
           if (x.name !== "show_screen") return;
           me.shown = true;
@@ -837,7 +837,11 @@
         me.loud = Math.sqrt(sum / a.length) > 0.12 ? (me.loud || 0) + 1 : 0;
         if (me.loud >= 4) quiet(me);
       } else me.loud = 0;
-      for (var i = 0; i < n; i++) v.setInt16(i * 2, me.muted ? 0 : Math.max(-1, Math.min(1, a[Math.floor(i * step)])) * 32767, true);
+      for (var i = 0; i < n; i++) {
+        var from = Math.floor(i * step), to = Math.max(from + 1, Math.min(a.length, Math.floor((i + 1) * step))), add = 0;
+        for (var j = from; j < to; j++) add += a[j];
+        v.setInt16(i * 2, me.muted ? 0 : Math.max(-1, Math.min(1, add / (to - from))) * 32767, true);
+      }
       new Uint8Array(v.buffer).forEach(function (b) { s += String.fromCharCode(b); });
       me.ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(s), mimeType: "audio/pcm;rate=16000" } } }));
     };
