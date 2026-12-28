@@ -520,7 +520,7 @@
   p.appendChild(box);
   var state = box.querySelector("h3")!, words = box.querySelector(".cc")!, clock = box.querySelector(".hd span")!;
   var btn3 = box.querySelectorAll("nav button"), mute = btn3[0] as HTMLElement, cap = btn3[2] as HTMLElement;
-  function mode(c: string, t: string) { box.className = c; state.textContent = t; }
+  function mode(c: string, t: string) { box.className = song ? c + " song" : c; state.textContent = song ? "গান চলছে · বলুন “গান বন্ধ করো”" : t; }
   // AI-er kotha sathe sathe thamano; baki audio o fele dewa hoy
   function quiet(me: any) {
     me.drop = me.gen; me.loud = 0;
@@ -624,28 +624,46 @@
   var song: any = null;
   function stopSong() {
     if (!song) return;
-    song.el.remove(); box.classList.remove("song");
-    if (live === song.me) { live.muted = mute.getAttribute("aria-pressed") === "true"; idle(live); }
-    song = null;
+    var old = song; song = null;
+    clearTimeout(old.wait); window.removeEventListener("message", old.hear);
+    old.el.remove(); box.classList.remove("song");
+    if (live) idle(live);
   }
   function playSong(me: any, q: string, reply: (r: string) => void) {
+    // khoja cholar somoy-o AI chup, jate majhpothe kotha kete na jay
+    quiet(me); me.hold = true;
+    var fail = function (why: string) { me.hold = me.drop = false; if (live === me) reply(why); };
     fetch("/api/yt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: q }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (live !== me) return;
-        if (!j.id) return reply("could not play: " + j.error);
-        stopSong(); mini(false);
-        var el = document.createElement("div"), f = document.createElement("iframe"), x = document.createElement("button");
-        el.style.cssText = "flex:none;width:100%;max-width:420px;margin:8px auto;display:flex;flex-direction:column;gap:8px;align-items:center";
-        f.referrerPolicy = "strict-origin-when-cross-origin"; f.allow = "autoplay; encrypted-media"; f.title = "YouTube";
-        f.src = "https://www.youtube.com/embed/" + encodeURIComponent(j.id) + "?autoplay=1&playsinline=1&rel=0";
-        f.style.cssText = "width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:14px";
-        x.type = "button"; x.textContent = "গান বন্ধ করুন";
-        x.style.cssText = "padding:10px 20px;border-radius:20px;border:1px solid #2a6f86;background:#08202c;color:#d9f8ff;font-weight:600";
-        x.onclick = stopSong; el.appendChild(f); el.appendChild(x);
-        box.insertBefore(el, words); box.classList.add("song");
-        me.muted = true; song = { el: el, me: me };
-        reply("the song is now playing on screen; stay silent");
-      }).catch(function () { if (live === me) reply("could not play the song"); });
+        if (!j.id) return fail("could not play: " + j.error);
+        stopSong(); mini(false); me.hold = false;
+        var el = document.createElement("div"), eq = document.createElement("div"), name = document.createElement("b"), f = document.createElement("iframe"), x = document.createElement("button");
+        el.className = "np";
+        eq.className = "eq"; for (var n = 0; n < 17; n++) eq.innerHTML += '<s style="animation-delay:-' + ((n * 5) % 9) / 10 + 's"></s>';
+        var disc = document.createElement("div"); disc.className = "disc"; disc.innerHTML = "<i></i><i></i><em>♫</em>";
+        name.textContent = new DOMParser().parseFromString(String(j.title || q), "text/html").body.textContent || "গান";
+        f.referrerPolicy = "strict-origin-when-cross-origin"; f.allow = "autoplay; encrypted-media"; f.title = "YouTube"; f.tabIndex = -1;
+        f.src = "https://www.youtube.com/embed/" + encodeURIComponent(j.id) + "?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+        f.onload = function () { f.contentWindow!.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "https://www.youtube.com"); };
+        x.type = "button"; x.textContent = "গান বন্ধ করুন"; x.onclick = stopSong;
+        var cur: any = { el: el, heard: "" };
+        // gaan shesh hole card nije sore jay
+        cur.hear = function (ev: any) {
+          if (ev.source !== f.contentWindow) return;
+          var d: any; try { d = JSON.parse(ev.data); } catch (e) { return; }
+          var st = d.event === "onStateChange" ? d.info : d.info && d.info.playerState;
+          if (st === 1) { clearTimeout(cur.wait); el.classList.remove("show"); }
+          if (st === 0) stopSong();
+        };
+        window.addEventListener("message", cur.hear);
+        // phone autoplay atkale player ta dekhay, jate hate chalu kora jay
+        cur.wait = setTimeout(function () { el.classList.add("show"); }, 6000);
+        el.appendChild(disc); el.appendChild(name); el.appendChild(eq); el.appendChild(f); el.appendChild(x);
+        box.insertBefore(el, words);
+        quiet(me); song = cur; idle(me);
+        reply("the song is now playing. Stay completely silent and ignore the lyrics you hear. Only if the user says stop, bondho koro, thamo or similar, call stop_song.");
+      }).catch(function () { fail("could not play the song"); });
   }
   function showAnswer(q: string) {
     showScreen("home");
@@ -700,12 +718,23 @@
     C + " .orb{margin:2vh 0 8px;width:min(270px,32vh)}" + C + " .orb svg{position:absolute;inset:0;width:100%;height:100%}",
     C + " .orb .a," + C + " .orb .b{transform-origin:150px 150px;animation:jvs 18s linear infinite}" + C + " .orb .b{animation:jvs 30s linear infinite reverse}@keyframes jvs{to{transform:rotate(360deg)}}",
     C + " .orb em{position:relative;width:40%;height:40%;background:#0d3d52!important;border:2px solid #bff4ff;animation:none;transform:scale(calc(1 + var(--lv)*.35));box-shadow:0 0 calc(20px + var(--lv)*60px) rgba(79,227,255,.8)!important;transition:transform .1s,box-shadow .1s}",
-    C + " h3{font-size:19px;color:#bff4ff}", C + ".song .orb," + C + ".song .wv{display:none}", "#aip.mini #ailv iframe{min-height:0}",
+    C + " h3{font-size:19px;color:#bff4ff}", C + ".song .orb," + C + ".song .wv," + C + ".song .cc{display:none}", "#aip.mini #ailv iframe{min-height:0}",
     C + " .wv{gap:5px;transform:scaleY(calc(.4 + var(--lv)*.9));transition:transform .1s}" + C + " .wv s{width:4px;border-radius:2px;background:#4fe3ff}",
     C + " .cc div{background:#071d28;border:1px solid #1d5468;border-radius:4px 18px 4px 18px}" + C + " .cc div.me{color:#8fbccb}",
     C + " .vg{display:flex;gap:8px;flex:none;margin-bottom:12px}" + C + " .vg button{height:40px;padding:0 22px;border-radius:20px;border:1px solid #2a6f86;background:transparent;color:#d9f8ff;font-weight:600;cursor:pointer}" + C + " .vg button[aria-pressed=true]{background:#4fe3ff;color:#04131c}",
     C + " nav button{border:1px solid #2a6f86;background:#08202c}" + C + " nav button svg{stroke:#bff4ff;fill:none}" + C + " nav button.end{background:#e11d48;border:0}" + C + " nav button[aria-pressed=true]{background:#4fe3ff}" + C + " nav button[aria-pressed=true] svg{stroke:#04131c}",
     "#aip.mini #ailv .vg{display:none}#aip.mini #ailv nav{gap:16px}#aip.mini #ailv nav button,#aip.mini #ailv nav button.end{width:44px;height:44px}",
+    C + " .np{position:relative;overflow:hidden;flex:none;width:100%;max-width:420px;margin:auto;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;background:#071d28;border:1px solid #1d5468;border-radius:20px}",
+    C + " .np b{max-width:100%;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
+    C + " .np .disc{position:relative;width:min(150px,22vh);aspect-ratio:1;flex:none;margin:12px}" + C + " .np .disc i{position:absolute;inset:0;border-radius:50%;border:2px solid #4fe3ff;opacity:0;animation:npring 2.4s ease-out infinite}" + C + " .np .disc i+i{animation-delay:1.2s}",
+    C + " .np .disc em{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;font-style:normal;font-size:34px;color:#fff;background:radial-gradient(circle,#4f46e5 0 27%,#4fe3ff 28% 30%,transparent 31%),conic-gradient(#06141c,#24556b,#06141c 25%,#06141c 50%,#24556b 62%,#06141c 75%);box-shadow:0 0 34px rgba(79,227,255,.45);animation:jvs 4s linear infinite}",
+    C + " .np .eq{height:44px;flex:none;display:flex;align-items:center;gap:4px}" + C + " .np .eq s{width:5px;height:8px;border-radius:3px;background:linear-gradient(#4fe3ff,#c026d3);animation:ailvw .9s ease-in-out infinite}" + C + " .np .eq s:nth-child(even){animation-duration:.65s}",
+    "@keyframes npring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.35);opacity:0}}",
+    C + " .np.show .disc{display:none}",
+    C + " .np iframe{position:absolute;left:0;top:0;width:200px;height:200px;border:0;opacity:0;pointer-events:none}",
+    C + " .np.show iframe{position:static;width:100%;opacity:1;pointer-events:auto;border-radius:12px}",
+    C + " .np button{padding:10px 22px;border-radius:99px;border:1px solid #2a6f86;background:#08202c;color:#d9f8ff;font-weight:600;cursor:pointer}",
+    "#aip.mini #ailv .np{padding:6px;gap:6px}#aip.mini #ailv .np .eq,#aip.mini #ailv .np .disc{display:none}#aip.mini #ailv .np button{padding:5px 14px}",
     "@media(prefers-reduced-motion:reduce){#aip #ailv *{animation:none!important;transition:none!important}}",
     C + "," + C + " *{font-family:" + F + "!important}",
   ].join("");
@@ -765,7 +794,7 @@
     } else deviceSay(t);
   }
   function deviceSay(t: string) {
-    var sp = window.speechSynthesis; if (!sp) return;
+    var sp = window.speechSynthesis; if (!sp || song) return;
     var v = sp.getVoices().filter(function (x) { return /^bn/i.test(x.lang); })[0];
     var u = new SpeechSynthesisUtterance(t); u.lang = "bn-BD"; if (v) u.voice = v;
     sp.cancel(); sp.speak(u);
@@ -838,12 +867,19 @@
             clock.textContent = "বাকি " + (Math.floor(all / 60) + ":" + ("0" + (all % 60)).slice(-2)).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[+d]; });
             if (n && n % 10 === 0) { saveLive(me); beat(me); }
             if (me.ac.state !== "running") me.ac.resume();
-            if (left && (!micOn(me.mic) || (me.renew && !me.gen && !me.out.length))) return reconnect("আবার যুক্ত হয়েছি, বলুন");
+            if (left && (!micOn(me.mic) || (me.renew && !song && !me.gen && !me.out.length))) return reconnect("আবার যুক্ত হয়েছি, বলুন");
             if (!left) { if (me.more) reconnect("আবার যুক্ত হয়েছি, বলুন"); else { endLive("আজকের কথা বলার সময় শেষ"); deviceSay("আজকের কথা বলার সময় শেষ"); } }
           };
           me.timer = setInterval(tick, 1000); tick();
         }
         ((m.toolCall && m.toolCall.functionCalls) || []).forEach(function (x: any) {
+          if (x.name === "stop_song" || song) {
+            // gaan er lyrics shune onno kono kaj jeno na hoy
+            if (x.name === "stop_song") stopSong();
+            me.shown = true;
+            ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: x.name === "stop_song" ? "stopped" : "ignored, a song is playing" } }] } }));
+            return;
+          }
           if (x.name === "show_answer") {
             me.shown = true; showAnswer(String((x.args || {}).question || "") + " (চিত্রসহ বুঝিয়ে দাও)");
             ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: "the written answer with a diagram is loading on screen; now explain the topic aloud in simple steps and tell the user to look at the diagram" } }] } }));
@@ -862,6 +898,15 @@
           var ok = showScreen((x.args || {}).screen, (x.args || {}).date);
           ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: ok ? "shown on screen" : "could not open it" } }] } }));
         });
+        if (song) {
+          var sc = m.serverContent; if (!sc) return;
+          if (sc.inputTranscription && sc.inputTranscription.text) {
+            song.heard = (song.heard + sc.inputTranscription.text).slice(-60);
+            if (/গান\s*(টা\s*)?(বন্ধ|থামা|থামো)|স্টপ|\bstop\b|\b(gan|gaan)\s*(ta\s*)?(bondho|bondo|thamao|thamo)/i.test(song.heard)) stopSong();
+          }
+          if (sc.turnComplete) me.drop = me.gen = false;
+          return;
+        }
         var f = m.toolCall && (m.toolCall.functionCalls || []).filter(function (x: any) { return x.name === "set_voice"; })[0];
         if (f) {
           var g = f.args && f.args.gender;
@@ -881,7 +926,7 @@
         if (want && want !== me.voice) return switchVoice(want);
         if (c.turnComplete) {
           var last = me.turns.filter(function (t: any) { return t.me; }).pop();
-          if (!me.shown && last && !last.done) { var w = intent(last.t); if (/কাকে বলে|সংজ্ঞা|সূত্র|চিত্র|ম্যাথমেটিক্যাল|ব্যাখ্যা|kake bole|definition|diagram/i.test(last.t)) showAnswer(last.t); else if (w.length) showScreen(w[0], w[1]); }
+          if (!song && !me.shown && last && !last.done) { var w = intent(last.t); if (/কাকে বলে|সংজ্ঞা|সূত্র|চিত্র|ম্যাথমেটিক্যাল|ব্যাখ্যা|kake bole|definition|diagram/i.test(last.t)) showAnswer(last.t); else if (w.length) showScreen(w[0], w[1]); }
           if (last) last.done = true;
           me.shown = false;
         }
@@ -907,9 +952,10 @@
         if (me.loud >= 4) quiet(me);
       } else me.loud = 0;
       for (var i = 0; i < n; i++) {
+        if (!i && song) { var pw = 0; for (var g = 0; g < a.length; g++) pw += a[g] * a[g]; if (Math.sqrt(pw / a.length) > 0.08) song.open = Date.now() + 900; }
         var from = Math.floor(i * step), to = Math.max(from + 1, Math.min(a.length, Math.floor((i + 1) * step))), add = 0;
         for (var j = from; j < to; j++) add += a[j];
-        v.setInt16(i * 2, me.muted ? 0 : Math.max(-1, Math.min(1, add / (to - from))) * 32767, true);
+        v.setInt16(i * 2, me.muted || me.hold || (song && !(song.open > Date.now())) ? 0 : Math.max(-1, Math.min(1, add / (to - from))) * 32767, true);
       }
       new Uint8Array(v.buffer).forEach(function (b) { s += String.fromCharCode(b); });
       me.ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(s), mimeType: "audio/pcm;rate=16000" } } }));
@@ -918,6 +964,7 @@
   }
   // AI-er awaz (24kHz PCM) porpor bajano
   function play(me: any, data: string) {
+    if (song || me.hold) return;
     var s = atob(data), buf = me.ac.createBuffer(1, s.length >> 1, 24000), a = buf.getChannelData(0);
     for (var i = 0; i < a.length; i++) { var n = s.charCodeAt(i * 2) | (s.charCodeAt(i * 2 + 1) << 8); a[i] = (n > 32767 ? n - 65536 : n) / 32768; }
     var x = me.ac.createBufferSource(); x.buffer = buf; x.connect(me.ac.destination);
