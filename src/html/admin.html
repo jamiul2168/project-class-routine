@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https://class-routine-backend.jhbd.workers.dev; connect-src https://cloudflareinsights.com 'self' https://api.class-routine.jhbd.dev.cv https://class-routine-backend.jhbd.workers.dev https://res.cloudinary.com blob: data:; frame-src https://api.class-routine.jhbd.dev.cv https://class-routine-backend.jhbd.workers.dev blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><style>html{touch-action:pan-x pan-y}</style><script>(function(){var s=function(e){e.preventDefault()},o={passive:false};["gesturestart","gesturechange","dblclick"].forEach(function(n){document.addEventListener(n,s,o)});document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault()},o);window.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},o);window.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].indexOf(e.key)>-1)e.preventDefault()})})()</script><meta name="theme-color" content="#ffffff"><script>try{localStorage.removeItem("cr_theme")}catch(e){}</script><title>Class Routine · Admin</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https://class-routine-backend.jhbd.workers.dev; connect-src https://cloudflareinsights.com wss://generativelanguage.googleapis.com 'self' https://api.class-routine.jhbd.dev.cv https://class-routine-backend.jhbd.workers.dev https://res.cloudinary.com blob: data:; frame-src https://api.class-routine.jhbd.dev.cv https://class-routine-backend.jhbd.workers.dev blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><style>html{touch-action:pan-x pan-y}</style><script>(function(){var s=function(e){e.preventDefault()},o={passive:false};["gesturestart","gesturechange","dblclick"].forEach(function(n){document.addEventListener(n,s,o)});document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault()},o);window.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},o);window.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].indexOf(e.key)>-1)e.preventDefault()})})()</script><meta name="theme-color" content="#ffffff"><script>try{localStorage.removeItem("cr_theme")}catch(e){}</script><title>Class Routine · Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 
@@ -1313,7 +1313,45 @@ async function aiKey(){
  c.onchange=()=>run({cf:c.checked});g.onchange=()=>run({gemini:g.checked});
  run();
 }
-async function voicelog(stale){const r=await fetch("/api/voicelog",{headers:{Authorization:"Bearer "+TK},cache:"no-store"}),L=await r.json().catch(()=>null);if(!r.ok||!Array.isArray(L))throw Error((L&&L.error)||"Could not load voice talks");if(stale())return;
+const VTONE=Object.fromEntries("Achernar:Soft,Aoede:Breezy,Autonoe:Bright,Callirrhoe:Easy-going,Despina:Smooth,Erinome:Clear,Gacrux:Mature,Kore:Firm,Laomedeia:Upbeat,Leda:Youthful,Pulcherrima:Forward,Sulafat:Warm,Vindemiatrix:Gentle,Zephyr:Bright,Achird:Friendly,Algenib:Gravelly,Algieba:Smooth,Alnilam:Firm,Charon:Informative,Enceladus:Breathy,Fenrir:Excitable,Iapetus:Clear,Orus:Firm,Puck:Upbeat,Rasalgethi:Informative,Sadachbia:Lively,Sadaltager:Knowledgeable,Schedar:Even,Umbriel:Easy-going,Zubenelgenubi:Casual".split(",").map(x=>x.split(":")));
+let vStop=null;
+function voiceCard(card,el){
+ el("b","","Voices",card);
+ el("small","","Pick one female and one male voice. Students get only these two.",card);
+ const st=el("small","","Loading\u2026",card);st.setAttribute("role","status");
+ const call=async b=>{const r=await fetch("/api/aikey",{method:b?"POST":"GET",headers:{Authorization:"Bearer "+TK,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined,cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Request failed");return j};
+ const play=async(name,btn)=>{const was=btn.textContent==="Stop";if(vStop)vStop();if(was)return;
+  const ac=new (window.AudioContext||window.webkitAudioContext)();let ws,at=0,got=false,done=false;
+  const stop=msg=>{if(done)return;done=true;clearTimeout(t);if(ws)ws.close();ac.close();btn.textContent="Preview";vStop=null;st.textContent=msg||""};
+  const t=setTimeout(()=>stop("Preview timed out. Try again."),20000);
+  vStop=stop;btn.textContent="Stop";st.textContent="Loading "+name+"\u2026";ac.resume();
+  try{const j=await call({preview:name});if(done)return;
+   ws=new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token="+encodeURIComponent(j.token));
+   ws.binaryType="arraybuffer";
+   ws.onopen=()=>ws.send(JSON.stringify({setup:{model:j.model}}));
+   ws.onclose=()=>{if(!got)stop("Preview failed. Try again.")};
+   ws.onmessage=e=>{if(done)return;const m=JSON.parse(typeof e.data==="string"?e.data:new TextDecoder().decode(e.data));
+    if(m.setupComplete)ws.send(JSON.stringify({realtimeInput:{text:"আসসালামু আলাইকুম, আমি তোমার ক্লাস রুটিন সহকারী। আজ কী জানতে চাও?"}}));
+    const c=m.serverContent;if(!c)return;
+    ((c.modelTurn&&c.modelTurn.parts)||[]).forEach(p=>{if(!p.inlineData)return;const s=atob(p.inlineData.data),n=s.length>>1;if(!n)return;
+     const b=ac.createBuffer(1,n,24000),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=((s.charCodeAt(2*i)|s.charCodeAt(2*i+1)<<8)<<16>>16)/32768;
+     const src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);at=Math.max(at,ac.currentTime);src.start(at);at+=b.duration;got=true;st.textContent="Playing "+name});
+    if(c.turnComplete){clearTimeout(t);setTimeout(()=>stop(got?"":"No sound received. Try again."),Math.max(0,at-ac.currentTime)*1000+200)}};
+  }catch(e){stop("Preview failed: "+e.message)}
+ };
+ call().then(j=>{if(!j.voices)throw Error("Update the Worker first");st.textContent="";
+  const pick={voiceF:j.voiceF,voiceM:j.voiceM};
+  const grid=el("div","vg","",card);
+  [["female","voiceF","Female"],["male","voiceM","Male"]].forEach(([g,k,label])=>{const col=el("fieldset","","",grid);el("legend","",label,col);
+   j.voices[g].forEach(name=>{const row=el("div","vr","",col),lab=el("label","","",row),r=el("input","","",lab);r.type="radio";r.name=k;r.checked=pick[k]===name;r.onchange=()=>{pick[k]=name;ok.disabled=false};
+    const tx=el("span","",name,lab);el("small","",VTONE[name]||"",tx);
+    const b=el("button","btn","Preview",row);b.type="button";b.setAttribute("aria-label","Preview "+name);b.onclick=()=>play(name,b)})});
+  card.appendChild(st);
+  const ok=el("button","btn","Save voices",card);ok.type="button";ok.disabled=true;
+  ok.onclick=async()=>{ok.disabled=true;st.textContent="Saving\u2026";try{await call(pick);st.textContent="Saved"}catch(e){st.textContent="Not saved: "+e.message;ok.disabled=false}};
+ }).catch(e=>st.textContent="Could not load voices: "+e.message);
+}
+async function voicelog(stale){if(vStop)vStop();const r=await fetch("/api/voicelog",{headers:{Authorization:"Bearer "+TK},cache:"no-store"}),L=await r.json().catch(()=>null);if(!r.ok||!Array.isArray(L))throw Error((L&&L.error)||"Could not load voice talks");if(stale())return;
  const V=$("#main");V.textContent="";
  const el=(tag,cls,text,to)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;to.appendChild(e);return e};
  const day=t=>new Date(t).toLocaleDateString("en-GB",{timeZone:"Asia/Dhaka"}),today=day(Date.now()),W=el("div","vt","",V);
@@ -1322,6 +1360,8 @@ async function voicelog(stale){const r=await fetch("/api/voicelog",{headers:{Aut
 .vt .cd{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:var(--surf);box-shadow:0 2px 10px rgba(0,0,0,.05)}.vt .cd b{display:block}.vt .cd small{display:block;color:var(--mut);margin-top:2px}
 .vt .row{display:flex;gap:8px;margin-top:12px}.vt input{font:inherit;font-size:16px;min-width:0;height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:var(--surf);color:var(--ink);outline:0}.vt input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accs)}.vt input[type=search]{flex:1}.vt input[type=number]{width:110px;font-weight:700}.vt .row .btn{height:44px}.vt .row .go{background:var(--acc);border-color:var(--acc);color:#fff}
 .vt>.row{margin:0 0 12px}
+.vt .vg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:12px 0}.vt fieldset{border:0;padding:0;margin:0;min-width:0;max-height:360px;overflow:auto}.vt legend{font-weight:700;margin-bottom:6px}
+.vt .vr{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px}.vt .vr:has(:checked){background:var(--accs)}.vt .vr label{flex:1;display:flex;align-items:center;gap:10px;cursor:pointer}.vt .vr input{width:18px;height:18px;flex:none}
 .vt details{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--surf);overflow:hidden}.vt details[open]{border-color:var(--acc)}.vt details{padding:0}.vt summary{margin:0;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none;text-decoration:none}.vt summary::-webkit-details-marker{display:none}.vt summary:hover{background:var(--hov)}.vt summary::after{content:"\\203A";margin-left:auto;font-size:22px;color:var(--mut);transition:transform .15s}.vt details[open] summary::after{transform:rotate(90deg)}
 .vt .av{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-style:normal;background:var(--accs);color:var(--acc)}.vt .nm{min-width:0}.vt .nm b,.vt .nm small{display:block}.vt .nm small{font-size:12px;color:var(--mut)}
 .vt .chat{display:flex;flex-direction:column;gap:8px;padding:14px;border-top:1px solid var(--line);background:var(--hov)}.vt .m{color:var(--ink);max-width:84%;align-self:flex-start;padding:9px 13px;border-radius:14px 14px 14px 4px;background:var(--surf);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.vt .m.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:var(--acc);border-color:var(--acc);color:#fff}.vt details[hidden]{display:none}`,W);
@@ -1336,6 +1376,7 @@ async function voicelog(stale){const r=await fetch("/api/voicelog",{headers:{Aut
  const lim=async b=>{const r=await fetch("/api/aikey",{method:b?"POST":"GET",headers:{Authorization:"Bearer "+TK,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined,cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok||!Number.isInteger(j.liveMin))throw Error(j.error||"Request failed");num.value=j.liveMin;ok.disabled=false};
  lim().catch(e=>st.textContent="Could not load the limit: "+e.message);
  ok.onclick=async()=>{const n=Number(num.value);if(num.value===""||!Number.isInteger(n)||n<0||n>300){st.textContent="Enter a number from 0 to 300.";return}ok.disabled=true;st.textContent="Saving\u2026";try{await lim({liveMin:n});st.textContent="Saved"}catch(e){st.textContent="Not saved: "+e.message;ok.disabled=false}};
+ voiceCard(el("div","cd","",W),el);
  const bar=el("div","row","",W),find=el("input","","",bar),re=el("button","btn","Refresh",bar);
  find.type="search";find.placeholder="Search name, roll or words";re.type="button";re.onclick=()=>nav("voicelog");
  if(!L.length)el("p","","No voice talks yet.",W);

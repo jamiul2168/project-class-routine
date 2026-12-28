@@ -254,7 +254,7 @@
       list.appendChild(row);
     });
   }
-  function plain(t) { return t.replace(/\[\[[A-Z]+\]\]/g, "").replace(/\*\*|```|^#{1,4} +/gm, "").replace(/\[([^\]]*)\]\(\/#[^)]*\)/g, "$1").trim(); }
+  function plain(t) { return t.replace(/(^|[^\u0980-\u09ff])(?:মোঃ|মো[:.])/g, "$1মোহাম্মদ ").replace(/\b(?:MD|Md)\b[.:]?(?=\s*[A-Z])/g, "Mohammad ").replace(/\[\[[A-Z]+\]\]/g, "").replace(/\*\*|```|^#{1,4} +/gm, "").replace(/\[([^\]]*)\]\(\/#[^)]*\)/g, "$1").trim(); }
   // ---- pore shonano ----
   var speaking = null;
   if (window.speechSynthesis) speechSynthesis.getVoices(); // voice list age theke load
@@ -524,7 +524,7 @@
   // AI-er kotha sathe sathe thamano; baki audio o fele dewa hoy
   function quiet(me: any) {
     me.drop = me.gen; me.loud = 0;
-    me.out.forEach(function (s: any) { s.onended = null; s.stop(); }); me.out = []; me.at = 0; idle(me);
+    me.out.forEach(function (s: any) { s.onended = null; s.stop(); }); me.out = []; me.at = 0; level(0); idle(me);
   }
   (box.querySelector(".hush") as HTMLElement).onclick = function () { if (live) quiet(live); };
   function idle(me: any) { if (me.muted) mode("off", "মাইক বন্ধ আছে"); else mode("", "শুনছি…"); }
@@ -633,41 +633,36 @@
   var small = document.createElement("style");
   small.textContent = "body.aimini .show:not(#aip){padding-bottom:210px!important}#ailv .big{display:none}#aip #ailv .hd{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0}#aip #ailv .hd::before,#aip #ailv .hd::after{display:none}#aip.mini{top:auto!important;left:8px!important;right:8px!important;bottom:8px!important;width:auto!important;max-width:440px;margin-left:auto;height:196px!important;padding:0!important;border-radius:22px!important;z-index:100000!important}#aip.mini #ailv{padding:10px 14px}#aip.mini #ailv .orb,#aip.mini #ailv .wv,#aip.mini #ailv .hush{display:none}#aip.mini #ailv h3{font-size:15px;margin:2px 0}#aip.mini #ailv .cc{margin:4px 0 8px;font-size:13px}#aip.mini #ailv nav{gap:18px}#aip.mini #ailv nav button,#aip.mini #ailv nav button.end{width:42px;height:42px}#aip.mini #ailv .big{display:block;position:absolute;right:10px;bottom:16px;border:0;border-radius:99px;padding:7px 12px;background:rgba(255,255,255,.16);color:#fff;font-size:12px}";
   document.head.appendChild(small);
-  // cyberpunk voice page, site er font-e
-  var cyber = document.createElement("style");
-  cyber.textContent = [
-    "#aip #ailv{background:linear-gradient(rgba(34,211,238,.07) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(34,211,238,.07) 1px,transparent 1px) 0 0/28px 28px,radial-gradient(ellipse 90% 45% at 50% 30%,rgba(124,58,237,.38),transparent 70%),radial-gradient(ellipse 80% 30% at 50% 105%,rgba(236,72,153,.30),transparent 70%),#05060f !important;color:#e6fbff}",
-    "#aip #ailv::before{content:\"\";position:absolute;inset:10px;pointer-events:none;background:linear-gradient(#22d3ee,#22d3ee) 0 0/34px 2px,linear-gradient(#22d3ee,#22d3ee) 0 0/2px 34px,linear-gradient(#f0f,#f0f) 100% 0/34px 2px,linear-gradient(#f0f,#f0f) 100% 0/2px 34px,linear-gradient(#f0f,#f0f) 0 100%/34px 2px,linear-gradient(#f0f,#f0f) 0 100%/2px 34px,linear-gradient(#22d3ee,#22d3ee) 100% 100%/34px 2px,linear-gradient(#22d3ee,#22d3ee) 100% 100%/2px 34px;background-repeat:no-repeat}",
-    "#aip #ailv .hd{padding:8px 10px 0 !important;align-items:center}",
-    "#aip #ailv .hd b{font-size:17px;letter-spacing:.5px;color:#fff;text-shadow:0 0 12px #22d3ee}",
-    "#aip #ailv .hd b::before{content:\"// AI VOICE LINK\";display:block;font:700 10px ui-monospace,monospace;letter-spacing:3px;color:#22d3ee;text-shadow:none}",
-    "#aip #ailv .hd span{font:700 12px ui-monospace,monospace;color:#f5d0fe;padding:5px 10px;border:1px solid rgba(232,121,249,.6);background:rgba(232,121,249,.10);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}",
-    "#aip #ailv .orb i{border:2px solid transparent !important;background:conic-gradient(from 0deg,#22d3ee,transparent 25%,transparent 50%,#e879f9 62%,transparent 80%) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:cyspin 6s linear infinite}",
-    "#aip #ailv .orb i+i{inset:10%;animation:cyspin 4s linear infinite reverse}",
-    "#aip #ailv .orb::after{content:\"\";position:absolute;inset:-7%;border-radius:50%;background:repeating-conic-gradient(rgba(34,211,238,.75) 0 1deg,transparent 1deg 9deg);-webkit-mask:radial-gradient(closest-side,transparent 93%,#000 94%);mask:radial-gradient(closest-side,transparent 93%,#000 94%)}",
-    "#aip #ailv .orb em{width:56%;height:56%;background:radial-gradient(circle at 50% 50%,#fff 0 4%,#67e8f9 14%,#2563eb 42%,#1e0b4b 72%) !important;box-shadow:0 0 0 1px #67e8f9,0 0 34px 6px rgba(34,211,238,.6),0 0 90px 24px rgba(124,58,237,.5),inset 0 0 28px #e879f9 !important}",
-    "#aip #ailv h3{font-size:19px;color:#a5f3fc;text-shadow:0 0 14px rgba(34,211,238,.9);letter-spacing:.5px}",
-    "#aip #ailv h3::before{content:\"▸ \"}#aip #ailv h3::after{content:\" ◂\"}",
-    "#aip #ailv .wv{gap:4px}#aip #ailv .wv s{width:4px;border-radius:0;background:linear-gradient(#22d3ee,#e879f9);box-shadow:0 0 8px rgba(34,211,238,.8)}",
-    "#aip #ailv .cc div{border-radius:0;background:rgba(8,20,44,.82);border:1px solid rgba(34,211,238,.45);border-left:3px solid #22d3ee;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);color:#e6fbff;font-size:14.5px}",
-    "#aip #ailv .cc div.me{background:rgba(60,8,62,.8);border-color:rgba(232,121,249,.5);border-left-width:1px;border-right:3px solid #e879f9}",
-    "#aip #ailv .cc div::before{content:\"AI\";display:block;font:700 9.5px ui-monospace,monospace;letter-spacing:2px;color:#22d3ee}",
-    "#aip #ailv .cc div.me::before{content:\"YOU\";color:#f0abfc}",
-    "#aip #ailv nav{padding:10px 20px;border:1px solid rgba(34,211,238,.35);background:rgba(10,16,38,.85);clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%);gap:24px}",
-    "#aip #ailv nav button{border-radius:0;width:54px;height:54px;background:rgba(34,211,238,.16);color:#67e8f9;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}",
-    "#aip #ailv nav button svg{stroke:#a5f3fc;fill:none}",
-    "#aip #ailv nav button.end{width:68px;height:64px;background:linear-gradient(135deg,#ff2d75,#b5179e)}#aip #ailv nav button.end svg{stroke:#fff}",
-    "#aip #ailv nav button[aria-pressed=true]{background:#67e8f9}#aip #ailv nav button[aria-pressed=true] svg{stroke:#05060f}",
-    "@keyframes cyspin{to{transform:rotate(360deg)}}",
-    "#aip.mini #ailv::before{display:none}",
-    "#aip.mini #ailv .hd b::before{display:none}",
-    "#aip.mini #ailv nav{padding:4px 22px;gap:16px}",
-    "#aip.mini #ailv nav button,#aip.mini #ailv nav button.end{width:44px;height:40px}",
-    "@media(max-height:620px){#aip #ailv .hd b::before{display:none}#aip #ailv nav{padding:5px 20px}}",
-    "@media(prefers-reduced-motion:reduce){#aip #ailv *{animation:none!important}}",
-    "#aip #ailv,#aip #ailv *{font-family:" + F + "!important}",
+  // Jarvis voice page: cyan reactor ring ar wave, awaz er sathe nore (--lv)
+  var jv = document.createElement("style"), C = "#aip #ailv";
+  jv.textContent = [
+    C + "{background:#04131c!important;color:#d9f8ff;--lv:0}",
+    C + " .hd{padding:6px 2px 0!important;align-items:center}" + C + " .hd b{font-size:19px;letter-spacing:.5px;color:#d9f8ff}" + C + " .hd span{color:#7fe9a8;font-size:13px}",
+    C + " .orb{margin:2vh 0 8px;width:min(270px,32vh)}" + C + " .orb svg{position:absolute;inset:0;width:100%;height:100%}",
+    C + " .orb .a," + C + " .orb .b{transform-origin:150px 150px;animation:jvs 18s linear infinite}" + C + " .orb .b{animation:jvs 30s linear infinite reverse}@keyframes jvs{to{transform:rotate(360deg)}}",
+    C + " .orb em{position:relative;width:40%;height:40%;background:#0d3d52!important;border:2px solid #bff4ff;animation:none;transform:scale(calc(1 + var(--lv)*.35));box-shadow:0 0 calc(20px + var(--lv)*60px) rgba(79,227,255,.8)!important;transition:transform .1s,box-shadow .1s}",
+    C + " h3{font-size:19px;color:#bff4ff}",
+    C + " .wv{gap:5px;transform:scaleY(calc(.4 + var(--lv)*.9));transition:transform .1s}" + C + " .wv s{width:4px;border-radius:2px;background:#4fe3ff}",
+    C + " .cc div{background:#071d28;border:1px solid #1d5468;border-radius:4px 18px 4px 18px}" + C + " .cc div.me{color:#8fbccb}",
+    C + " .vg{display:flex;gap:8px;flex:none;margin-bottom:12px}" + C + " .vg button{height:40px;padding:0 22px;border-radius:20px;border:1px solid #2a6f86;background:transparent;color:#d9f8ff;font-weight:600;cursor:pointer}" + C + " .vg button[aria-pressed=true]{background:#4fe3ff;color:#04131c}",
+    C + " nav button{border:1px solid #2a6f86;background:#08202c}" + C + " nav button svg{stroke:#bff4ff;fill:none}" + C + " nav button.end{background:#e11d48;border:0}" + C + " nav button[aria-pressed=true]{background:#4fe3ff}" + C + " nav button[aria-pressed=true] svg{stroke:#04131c}",
+    "#aip.mini #ailv .vg{display:none}#aip.mini #ailv nav{gap:16px}#aip.mini #ailv nav button,#aip.mini #ailv nav button.end{width:44px;height:44px}",
+    "@media(prefers-reduced-motion:reduce){#aip #ailv *{animation:none!important;transition:none!important}}",
+    C + "," + C + " *{font-family:" + F + "!important}",
   ].join("");
-  document.head.appendChild(cyber);
+  document.head.appendChild(jv);
+  var ring = function (r: number, w: number, dash: string, op: number, c?: string) { return '<circle cx="150" cy="150" r="' + r + '" fill="none" stroke="#4fe3ff" stroke-width="' + w + '" stroke-dasharray="' + dash + '" opacity="' + op + '"' + (c ? ' class="' + c + '"' : "") + "/>"; };
+  box.querySelector(".orb")!.innerHTML = '<svg viewBox="0 0 300 300" aria-hidden="true">' + ring(144, 1, "2 8", .6) + ring(130, 3, "180 40 60 40", .9, "a") + ring(112, 10, "3 9", .45, "b") + ring(92, 1, "none", .5) + ring(78, 6, "90 32", .8, "a") + "</svg><em></em>";
+  box.querySelector(".hd b")!.textContent = "Class AI Assistant";
+  var vg = document.createElement("div"); vg.className = "vg";
+  ["female", "male"].forEach(function (g) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = g === "female" ? "Female" : "Male"; b.setAttribute("data-g", g);
+    b.onclick = function () { if (live && live.upAt && live.ws && g !== live.voice) { pick(g); switchVoice(g); } };
+    vg.appendChild(b);
+  });
+  box.insertBefore(vg, box.querySelector("nav"));
+  function pick(g: string) { Array.prototype.forEach.call(vg.children, function (b: any) { b.setAttribute("aria-pressed", String(b.getAttribute("data-g") === g)); }); }
+  function level(v: number) { box.style.setProperty("--lv", String(Math.min(1, v * 5).toFixed(2))); }
   function endLive(msg?: string) {
     var l = live; live = null;
     mini(false);
@@ -748,7 +743,7 @@
         mic = await navigator.mediaDevices.getUserMedia(opt);
       }
       var voice = ""; try { voice = localStorage.getItem("cr_voice") || ""; } catch (e) {}
-      me.voice = voice === "female" ? "female" : "male";
+      me.voice = voice === "female" ? "female" : "male"; pick(me.voice);
       if (live !== me) { mic.getTracks().forEach(function (t) { t.stop(); }); return; }
       me.mic = mic;
       var r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: myGroup(), who: who(), d: dev(), voice: me.voice }) });
@@ -835,11 +830,12 @@
     node.onaudioprocess = function (e: any) {
       if (live !== me || me.ws.readyState !== 1) return;
       var a = e.inputBuffer.getChannelData(0), n = Math.floor(a.length / step), v = new DataView(new ArrayBuffer(n * 2)), s = "";
+      if (!me.out.length) { var q = 0; for (var h = 0; h < a.length; h++) q += a[h] * a[h]; level(me.muted ? 0 : Math.sqrt(q / a.length)); }
       // AI bolar somoy user jore kotha bolle (porpor 3 tukro) nijei thame
       if (!me.muted && me.out.length) {
         var sum = 0; for (var k = 0; k < a.length; k++) sum += a[k] * a[k];
-        me.loud = Math.sqrt(sum / a.length) > 0.06 ? (me.loud || 0) + 1 : 0;
-        if (me.loud >= 3) quiet(me);
+        me.loud = Math.sqrt(sum / a.length) > 0.12 ? (me.loud || 0) + 1 : 0;
+        if (me.loud >= 4) quiet(me);
       } else me.loud = 0;
       for (var i = 0; i < n; i++) v.setInt16(i * 2, me.muted ? 0 : Math.max(-1, Math.min(1, a[Math.floor(i * step)])) * 32767, true);
       new Uint8Array(v.buffer).forEach(function (b) { s += String.fromCharCode(b); });
@@ -852,8 +848,9 @@
     var s = atob(data), buf = me.ac.createBuffer(1, s.length >> 1, 24000), a = buf.getChannelData(0);
     for (var i = 0; i < a.length; i++) { var n = s.charCodeAt(i * 2) | (s.charCodeAt(i * 2 + 1) << 8); a[i] = (n > 32767 ? n - 65536 : n) / 32768; }
     var x = me.ac.createBufferSource(); x.buffer = buf; x.connect(me.ac.destination);
-    me.at = Math.max(me.at, me.ac.currentTime); x.start(me.at); me.at += buf.duration;
+    if (me.at < me.ac.currentTime) me.at = me.ac.currentTime + 0.2; x.start(me.at); me.at += buf.duration;
     me.out.push(x); mode("sp", "বলছি…");
+    for (var p0 = 0; p0 < a.length; p0 += 2400) (function (from: number) { var q = 0, to = Math.min(a.length, from + 2400); for (var k = from; k < to; k++) q += a[k] * a[k]; var v = Math.sqrt(q / (to - from)); setTimeout(function () { if (live === me && me.out.indexOf(x) >= 0) level(v); }, (me.at - buf.duration - me.ac.currentTime) * 1000 + from / 24); })(p0);
     x.onended = function () { me.out = me.out.filter(function (o: any) { return o !== x; }); if (live === me && !me.out.length) idle(me); };
   }
   // keyboard khulle chat box ta keyboard er upore thake
