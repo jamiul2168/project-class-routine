@@ -1349,6 +1349,12 @@ function voiceCard(card,el){
   card.appendChild(st);
   const ok=el("button","btn","Save voices",card);ok.type="button";ok.disabled=true;
   ok.onclick=async()=>{ok.disabled=true;st.textContent="Saving\u2026";try{await call(pick);st.textContent="Saved"}catch(e){st.textContent="Not saved: "+e.message;ok.disabled=false}};
+  el("b","","YouTube songs",card);
+  const ys=el("small","",j.ytSet?"A key is saved. Songs are on.":"No key yet. Songs are off.",card);ys.setAttribute("role","status");
+  const inp=el("input","","",card);inp.type="password";inp.placeholder="YouTube Data API v3 key";inp.autocomplete="new-password";inp.setAttribute("aria-label","YouTube API key");inp.style.cssText="width:100%;box-sizing:border-box;margin:8px 0";
+  const put=async v=>{ys.textContent="Saving\u2026";try{await call({ytKey:v});inp.value="";ys.textContent=v?"Saved. Songs are on.":"Removed."}catch(e){ys.textContent="Not saved: "+e.message}};
+  const sv=el("button","btn","Save key",card);sv.type="button";sv.onclick=()=>{const v=inp.value.trim();if(v)put(v)};
+  const rm=el("button","btn","Remove key",card);rm.type="button";rm.onclick=()=>put("");
  }).catch(e=>st.textContent="Could not load voices: "+e.message);
 }
 async function voicelog(stale){if(vStop)vStop();const r=await fetch("/api/voicelog",{headers:{Authorization:"Bearer "+TK},cache:"no-store"}),L=await r.json().catch(()=>null);if(!r.ok||!Array.isArray(L))throw Error((L&&L.error)||"Could not load voice talks");if(stale())return;

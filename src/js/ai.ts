@@ -620,6 +620,33 @@
     return "clicked " + found[0].label;
   }
   (window as any).__crAct = pageAct;
+  // gaan: voice screen er bhitorei YouTube player, tokhon mic bondho thake
+  var song: any = null;
+  function stopSong() {
+    if (!song) return;
+    song.el.remove(); box.classList.remove("song");
+    if (live === song.me) { live.muted = mute.getAttribute("aria-pressed") === "true"; idle(live); }
+    song = null;
+  }
+  function playSong(me: any, q: string, reply: (r: string) => void) {
+    fetch("/api/yt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: q }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (live !== me) return;
+        if (!j.id) return reply("could not play: " + j.error);
+        stopSong(); mini(false);
+        var el = document.createElement("div"), f = document.createElement("iframe"), x = document.createElement("button");
+        el.style.cssText = "flex:none;width:100%;max-width:420px;margin:8px auto;display:flex;flex-direction:column;gap:8px;align-items:center";
+        f.referrerPolicy = "strict-origin-when-cross-origin"; f.allow = "autoplay; encrypted-media"; f.title = "YouTube";
+        f.src = "https://www.youtube.com/embed/" + encodeURIComponent(j.id) + "?autoplay=1&playsinline=1&rel=0";
+        f.style.cssText = "width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:14px";
+        x.type = "button"; x.textContent = "গান বন্ধ করুন";
+        x.style.cssText = "padding:10px 20px;border-radius:20px;border:1px solid #2a6f86;background:#08202c;color:#d9f8ff;font-weight:600";
+        x.onclick = stopSong; el.appendChild(f); el.appendChild(x);
+        box.insertBefore(el, words); box.classList.add("song");
+        me.muted = true; song = { el: el, me: me };
+        reply("the song is now playing on screen; stay silent");
+      }).catch(function () { if (live === me) reply("could not play the song"); });
+  }
   function showAnswer(q: string) {
     showScreen("home");
     var d = $("aians");
@@ -673,7 +700,7 @@
     C + " .orb{margin:2vh 0 8px;width:min(270px,32vh)}" + C + " .orb svg{position:absolute;inset:0;width:100%;height:100%}",
     C + " .orb .a," + C + " .orb .b{transform-origin:150px 150px;animation:jvs 18s linear infinite}" + C + " .orb .b{animation:jvs 30s linear infinite reverse}@keyframes jvs{to{transform:rotate(360deg)}}",
     C + " .orb em{position:relative;width:40%;height:40%;background:#0d3d52!important;border:2px solid #bff4ff;animation:none;transform:scale(calc(1 + var(--lv)*.35));box-shadow:0 0 calc(20px + var(--lv)*60px) rgba(79,227,255,.8)!important;transition:transform .1s,box-shadow .1s}",
-    C + " h3{font-size:19px;color:#bff4ff}",
+    C + " h3{font-size:19px;color:#bff4ff}", C + ".song .orb," + C + ".song .wv{display:none}", "#aip.mini #ailv iframe{min-height:0}",
     C + " .wv{gap:5px;transform:scaleY(calc(.4 + var(--lv)*.9));transition:transform .1s}" + C + " .wv s{width:4px;border-radius:2px;background:#4fe3ff}",
     C + " .cc div{background:#071d28;border:1px solid #1d5468;border-radius:4px 18px 4px 18px}" + C + " .cc div.me{color:#8fbccb}",
     C + " .vg{display:flex;gap:8px;flex:none;margin-bottom:12px}" + C + " .vg button{height:40px;padding:0 22px;border-radius:20px;border:1px solid #2a6f86;background:transparent;color:#d9f8ff;font-weight:600;cursor:pointer}" + C + " .vg button[aria-pressed=true]{background:#4fe3ff;color:#04131c}",
@@ -697,6 +724,7 @@
   function level(v: number) { box.style.setProperty("--lv", String(Math.min(1, v * 5).toFixed(2))); }
   function endLive(msg?: string) {
     var l = live; live = null;
+    stopSong();
     mini(false);
     saveLive(l); beat(l, 1);
     if (l) {
@@ -824,6 +852,10 @@
             me.shown = true;
             var done = pageAct(String((x.args || {}).action || "list"), String((x.args || {}).label || ""));
             ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: done } }] } }));
+          }
+          if (x.name === "play_song") {
+            me.shown = true;
+            playSong(me, String((x.args || {}).query || ""), function (result) { ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: result } }] } })); });
           }
           if (x.name !== "show_screen") return;
           me.shown = true;

@@ -585,7 +585,11 @@ crBorder(x,W,H,S);const blob=await new Promise(r=>cv.toBlob(r,"image/png"));if(!
 const shareBlob=async(blob,fn,title)=>{
   try{const f=new File([blob],fn,{type:blob.type});
    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:title||""});return}}
-  catch(e){if(e&&e.name==="AbortError")return}
+  catch(e){if(e&&e.name==="AbortError")return;
+    // chobi banate deri hole browser "tap" vule jay: abar ekta tap niye share kori
+    if(e&&e.name==="NotAllowedError"){const b=document.createElement("button");b.type="button";b.textContent="📤 শেয়ার করতে চাপুন";
+      b.style.cssText="position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100001;padding:14px 24px;border:0;border-radius:99px;background:#4f46e5;color:#fff;font-weight:700;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)";
+      b.onclick=()=>{b.remove();shareBlob(blob,fn,title)};document.body.appendChild(b);setTimeout(()=>b.remove(),15000);return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   toast("এই ডিভাইসে সরাসরি শেয়ার হয় না, ছবি ডাউনলোড হয়েছে")};
 const b64ToBlob=(b,t)=>{const r=atob(b),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new Blob([u],{type:t})};

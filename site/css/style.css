@@ -2459,3 +2459,6 @@ html body .hol.hol .hol-act button .i{width:15px;height:15px}
 
 /* heading-er dag jeno nicher lekhay na lage */
 html body .hol.hol h3{margin-bottom:12px;line-height:1.35}
+
+/* toast jeno kono karone lomba hoye na jay */
+html body .toast{bottom:auto!important;height:max-content!important;min-height:0!important;align-items:center!important}
