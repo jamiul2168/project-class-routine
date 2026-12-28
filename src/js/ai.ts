@@ -6,6 +6,7 @@
   // shada card + halka border + norom chaya
   var card = "background:#fff;border:1px solid " + L + ";box-shadow:0 2px 10px rgba(30,41,90,.06)";
   var btn = card + ";color:" + A + ";font-weight:700;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s";
+  var S = 'system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif';
   var css = document.createElement("style");
   css.textContent = [
     "#aib,#aip,#aip *{box-sizing:border-box;font-family:" + F + "}",
@@ -57,6 +58,21 @@
     "#aib{position:fixed}#aib .lv svg{width:11px;height:11px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}#aib .lv{display:flex;align-items:center;gap:4px;line-height:1.3;position:absolute;top:-9px;right:-4px;border-radius:99px;padding:3px 9px;font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:#e11d48;animation:ailp 1.8s infinite}",
     "#aip #aif #aibox button#ailb{width:auto;display:flex;align-items:center;gap:5px;padding:0 12px;border-radius:99px;color:#fff;font-weight:800;font-size:13px;background:linear-gradient(135deg,#4f46e5,#c026d3);animation:ailp 1.8s infinite}",
     "#ail .lvc{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:13px 14px;border:0;border-radius:14px;text-align:left;white-space:normal;cursor:pointer;color:#fff;background:linear-gradient(135deg,#4f46e5,#c026d3);box-shadow:0 10px 24px rgba(99,62,230,.35)}#ail .lvc i{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);animation:ailp 1.8s infinite}#ail .lvc b,#ail .lvc small{display:block;line-height:1.4}#ail .lvc b{font-size:15.5px}#ail .lvc small{font-size:12px;opacity:.9}",
+    // ---- porishkar font, sajano lekha, spasto close button ----
+    "#aip,#aip *:not(pre):not(pre *),#aians,#aians *:not(pre):not(pre *){font-family:" + S + "!important}",
+    "#aip #ail .m:not(.alert){font-size:15px;line-height:1.65}",
+    "#ail h4,#aians h4{margin:12px 0 4px;font-size:16px;line-height:1.4;font-weight:700;color:#3730a3}",
+    "#ail .m h4:first-child,#aians .abd h4:first-child{margin-top:0}",
+    "#ail .li,#aians .li{display:block;position:relative;padding-left:20px;margin:3px 0}#ail .li::before,#aians .li::before{content:attr(data-b);position:absolute;left:2px;color:#4f46e5;font-weight:700}",
+    "#ail hr,#aians hr{border:0;border-top:1px solid #e5e7f0;margin:10px 0}",
+    "#ail code,#aians code{padding:1px 6px;border-radius:6px;background:#eef0ff;font-size:.92em}",
+    "#ail .tb,#aians .tb{overflow-x:auto;margin:8px 0;white-space:normal}#ail table,#aians table{border-collapse:collapse;width:100%;font-size:13px}#ail td,#aians td{border:1px solid #e0e3ef;padding:6px 8px;text-align:left}#ail tr:first-child td,#aians tr:first-child td{background:#eef0ff;font-weight:700}",
+    "#ail img[alt='চিত্র'],#aians img[alt='চিত্র']{box-sizing:border-box;padding:8px;border:1px solid #e0e3ef}",
+    "#aians{position:fixed;left:8px;right:8px;top:8px;bottom:212px;max-width:640px;margin:auto;z-index:99999;overflow:auto;border-radius:20px;background:#fff;color:#171a35;box-shadow:0 18px 44px -12px rgba(0,0,0,.5)}",
+    "#aians .ah{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;background:#fff;border-bottom:1px solid #e8eaf2}#aians .ah b{font-size:15px;font-weight:700;color:#3730a3}",
+    "#aians .close{display:flex!important;position:static!important;margin:0!important;transform:none!important;flex:none;align-items:center;gap:6px;width:auto!important;height:40px!important;white-space:nowrap;padding:0 16px 0 12px!important;border:1px solid #fecdd3!important;border-radius:99px!important;background:#fff1f2!important;box-shadow:none!important;color:#be123c!important;font-size:14px;font-weight:700;cursor:pointer}#aians .close svg{width:18px;height:18px}",
+    "#aians .abd{padding:14px 16px 18px;font-size:15.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}#aians pre{overflow-x:auto;padding:11px;border-radius:12px;border:1px solid #e0e3ef;font:12.5px/1.5 ui-monospace,monospace}",
+    "#aip header #aix{border:1px solid #fecdd3;border-radius:50%;background:#fff1f2;color:#be123c}#aip header #aix:hover{background:#ffe4e6}#aip header #aix svg{width:22px;height:22px;stroke-width:2.4}",
     "@keyframes ailp{0%{box-shadow:0 0 0 0 rgba(192,38,211,.55)}70%,100%{box-shadow:0 0 0 9px rgba(192,38,211,0)}}@media(prefers-reduced-motion:reduce){#aib .lv,#ailb,#ail .lvc i{animation:none!important}}",
   ].join("");
   document.head.appendChild(css);
@@ -112,11 +128,25 @@
             v += "</svg>";
           }
           if (v.indexOf("xmlns=") < 0) v = v.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+          v = v.replace(/<svg\b[^>]*>/, function (o) { return o + "<style>text{font-family:sans-serif}</style>"; });
           return '<img alt="চিত্র" style="display:block;width:100%;height:auto;margin:8px 0;background:#fff;border-radius:12px" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(v) + '">';
         }
         return "<pre>" + s.replace(/^\w*\n/, "") + "</pre>";
       }
-      return s.replace(/^#{1,4} +(.*)$/gm, "<b>$1</b>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/^\s*[-*] +/gm, "• ");
+      return s.replace(/(?:^[ \t]*\|.*\|[ \t]*(?:\n|$))+/gm, function (tb) {
+          return '<div class="tb"><table>' + tb.trim().split("\n").filter(function (r) { return !/^[\s|:-]+$/.test(r); }).map(function (r) {
+            return "<tr><td>" + r.trim().slice(1, -1).split("|").join("</td><td>") + "</td></tr>";
+          }).join("") + "</table></div>";
+        })
+        .replace(/^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$/gm, "<hr>")
+        .replace(/^#{1,4} +(.*)$/gm, "<h4>$1</h4>")
+        .replace(/^[ \t]*[-*•] +(.*)$/gm, '<span class="li" data-b="•">$1</span>')
+        .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+        .replace(/(^|[\s(])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?=$|[\s).,!?।:])/gm, "$1<i>$2</i>")
+        .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+        .replace(/\n*(<\/?h4>|<hr>|<div class="tb">|<\/table><\/div>)\n*/g, "$1")
+        .replace(/<\/span>\n(?=<span class="li")/g, "</span>")
+        .replace(/<\/span>\n/g, "</span>");
     }).join("");
     // notice/homework er link ke chapar button banano (code block er vitore noy)
     return html.split(/(<pre>[\s\S]*?<\/pre>)/).map(function (s, i) {
@@ -503,9 +533,10 @@
   mute.onclick = function () {
     if (!live || !live.node) return;
     var me = live; me.muted = press(mute);
-    if (!me.out.length) idle(me);
+    if (me.muted) quiet(me); else if (!me.out.length) idle(me);
+    say(me.muted ? "মাইক বন্ধ করা হলো" : "মাইক চালু হয়েছে, বলুন, শুনছি");
   };
-  cap.onclick = function () { words.classList.toggle("no", press(cap)); };
+  cap.onclick = function () { var off = press(cap); words.classList.toggle("no", off); say(off ? "লেখা লুকানো হলো" : "লেখা দেখানো হলো"); };
   // kotha admin panel er jonno joma
   // notun/bodlano line gulo tukro kore pathay (keepalive er 64KB simar modhye)
   function saveLive(l: any) {
@@ -563,9 +594,9 @@
     var d = $("aians");
     if (!d) {
       d = document.createElement("div"); d.id = "aians";
-      d.style.cssText = "position:fixed;left:8px;right:8px;top:8px;bottom:212px;max-width:640px;margin:auto;z-index:99999;overflow:auto;padding:14px 16px;border-radius:20px;background:#fff;color:#171a35;box-shadow:0 18px 44px -12px rgba(0,0,0,.5);line-height:1.65;white-space:pre-wrap;display:none";
-      d.innerHTML = '<button type="button" class="close" style="float:right;border:0;border-radius:99px;padding:6px 14px;background:#eceefa;color:#171a35">বন্ধ</button><div></div>';
-      (d.firstChild as HTMLElement).onclick = function () { d!.style.display = "none"; d!.classList.remove("show"); };
+      d.style.display = "none";
+      d.innerHTML = '<div class="ah"><b>লিখিত উত্তর</b><button type="button" class="close">' + svg("M6 6l12 12M18 6L6 18") + 'বন্ধ করুন</button></div><div class="abd"></div>';
+      (d.querySelector(".close") as HTMLElement).onclick = function () { d!.style.display = "none"; d!.classList.remove("show"); };
       document.body.appendChild(d);
     }
     var body = d.lastChild as HTMLElement;
@@ -575,9 +606,7 @@
     function paint(end?: boolean) {
       if (box2.dataset.job !== my || (!end && Date.now() - last < 120)) return;
       last = Date.now();
-      var near = box2.scrollHeight - box2.scrollTop - box2.clientHeight < 80;
       body.innerHTML = fmt((got || "উত্তর পাওয়া যায়নি").replace(/\s*\[\[[A-Z]*\]?\]?/g, ""));
-      if (near && got) box2.scrollTop = box2.scrollHeight;
     }
     function line(t: string) {
       if (t.indexOf("data:") !== 0) return;
@@ -617,7 +646,7 @@
     }
     if (msg) mode("off", msg); else box.hidden = true;
   }
-  (box.querySelector(".end") as HTMLElement).onclick = function () { endLive(); };
+  (box.querySelector(".end") as HTMLElement).onclick = function () { endLive(); deviceSay("কথা শেষ হলো, ভালো থাকবেন"); };
   new MutationObserver(function () { if (p.hidden && !box.hidden) endLive(); }).observe(p, { attributes: true, attributeFilter: ["hidden"] });
   talk.onclick = function () { startLive(); };
   // kontho bodlate notun songjog lage; mic ager tai thake, tai abar permission chay na
@@ -629,9 +658,32 @@
   }
   function reconnect(hello: string) {
     var l = live; live = null;
-    saveLive(l); beat(l, 1); clearInterval(l.timer); quiet(l); l.ws.close(); if (l.node) l.node.disconnect();
-    startLive({ mic: l.mic, ac: l.ac, hello: hello });
+    saveLive(l); beat(l, 1); clearInterval(l.timer); quiet(l); if (l.ws) l.ws.close(); if (l.node) l.node.disconnect();
+    startLive({ mic: l.mic, ac: l.ac, hello: hello, tries: l.tries, muted: l.muted });
   }
+  // songjog hothat kete gele nije nije abar jora lage (porpor 5 bar porjonto)
+  function again(me: any, why: string) {
+    if (me.tries >= 5) { endLive(why); return deviceSay("সংযোগ শেষ হয়েছে। ইন্টারনেট দেখে আবার চালু করুন"); }
+    if (!me.tries) deviceSay("সংযোগ কেটে গেছে, আবার যুক্ত হচ্ছি");
+    me.tries++; clearInterval(me.timer); if (me.node) me.node.disconnect(); quiet(me);
+    mode("off", "সংযোগ কেটে গেছে, আবার যুক্ত হচ্ছি…");
+    setTimeout(function () { if (live === me) reconnect("আবার যুক্ত হয়েছি, বলুন"); }, 1500 * me.tries);
+  }
+  // obosthar kotha mukhe bola: songjog thakle AI-er konthe, na thakle phone-er Bangla konthe
+  function say(t: string) {
+    if (live && live.upAt && live.ws && live.ws.readyState === 1) {
+      live.ws.send(JSON.stringify({ realtimeInput: { text: '(অ্যাপের ঘোষণা। শুধু এই কথাটা বলো, আর কিছু না: "' + t + '")' } }));
+    } else deviceSay(t);
+  }
+  function deviceSay(t: string) {
+    var sp = window.speechSynthesis; if (!sp) return;
+    var v = sp.getVoices().filter(function (x) { return /^bn/i.test(x.lang); })[0];
+    var u = new SpeechSynthesisUtterance(t); u.lang = "bn-BD"; if (v) u.voice = v;
+    sp.cancel(); sp.speak(u);
+  }
+  function micOn(m: any) { return !!m && m.getAudioTracks().some(function (t: any) { return t.readyState === "live"; }); }
+  // onno app ba lock screen theke fire ele awaz abar chalu
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && live && live.ac) live.ac.resume(); });
   // "female voice e zao" / "ছেলে ভয়েসে বলো": voice shobdo na thakle kichu hoy na
   function wanted(text: string) {
     var s = text.toLowerCase().normalize("NFC");
@@ -642,17 +694,18 @@
   }
   async function startLive(keep?: any) {
     if (live) return;
-    hush();
+    if (!keep) hush();
     box.hidden = false; if (!keep) { words.textContent = ""; words.classList.remove("no"); cap.setAttribute("aria-pressed", "false"); }
     clock.textContent = ""; mute.setAttribute("aria-pressed", "false"); mode("off", keep ? "কণ্ঠ বদলাচ্ছি…" : "সংযোগ হচ্ছে…");
     var me: any;
     try {
       me = live = { ac: keep ? keep.ac : new ((window as any).AudioContext || (window as any).webkitAudioContext)(), at: 0, out: [], who: "" };
-      if (keep) me.mic = keep.mic;
+      me.tries = (keep && keep.tries) || 0;
+      if (keep) { me.mic = keep.mic; me.muted = keep.muted; if (me.muted) mute.setAttribute("aria-pressed", "true"); }
       me.ac.resume();
       var opt = { audio: { echoCancellation: true, noiseSuppression: true } }, first = false;
       if (!keep) try { first = (await (navigator as any).permissions.query({ name: "microphone" })).state === "prompt"; } catch (e) {}
-      var mic = keep ? keep.mic : await navigator.mediaDevices.getUserMedia(opt);
+      var mic = keep && micOn(keep.mic) ? keep.mic : await navigator.mediaDevices.getUserMedia(opt);
       if (first) {
         mic.getTracks().forEach(function (t: any) { t.stop(); }); me.ac.close();
         await new Promise(function (ok) { setTimeout(ok, 500); });
@@ -674,18 +727,30 @@
       ws.onopen = function () { ws.send(JSON.stringify({ setup: { model: j.model } })); };
       ws.onclose = function (ev: any) {
         console.warn("live closed", ev.code, ev.reason);
-        if (live === me) endLive("সংযোগ শেষ হয়েছে (" + ev.code + (ev.reason ? ": " + String(ev.reason).slice(0, 90) : "") + ")");
+        if (live !== me) return;
+        var why = "সংযোগ শেষ হয়েছে (" + ev.code + (ev.reason ? ": " + String(ev.reason).slice(0, 90) : "") + ")";
+        if (!me.upAt && !keep) return endLive(why); // ekbar-o chalu hoy ni
+        if (me.upAt && Date.now() - me.upAt > 30000) me.tries = 0;
+        again(me, why);
       };
       ws.onmessage = function (e) {
         if (live !== me) return;
         var m = JSON.parse(typeof e.data === "string" ? e.data : new TextDecoder().decode(e.data));
+        // server songjog bondho korar age janay: kotha shesh holei notun songjog
+        if (m.goAway) me.renew = true;
         if (m.setupComplete) {
+          me.upAt = Date.now();
           mode("", keep ? keep.hello : "বলুন, শুনছি…"); listen(me);
+          // prothom bar chalu holei AI nije salam/hello bole (reconnect-e noy)
+          if (keep) say(keep.hello);
+          else ws.send(JSON.stringify({ realtimeInput: { text: "(কথা শুরু হলো। তুমি আগে ছোট এক-দুই বাক্যে হাই-হ্যালো বলো, আর বলো যে তুমি শুনছ, আর জিজ্ঞেস করো কীভাবে সাহায্য করতে পারো। এখন কোনো টুল ডাকবে না।)" } }));
           var t0 = Date.now(), tick = function () {
             var left = Math.max(0, Math.ceil((me.end - Date.now()) / 1000)), all = Math.max(0, Math.ceil((me.total - Date.now()) / 1000)), n = Math.floor((Date.now() - t0) / 1000);
             clock.textContent = "বাকি " + (Math.floor(all / 60) + ":" + ("0" + (all % 60)).slice(-2)).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[+d]; });
             if (n && n % 10 === 0) { saveLive(me); beat(me); }
-            if (!left) { if (me.more) reconnect("আবার যুক্ত হয়েছি, বলুন"); else endLive("আজকের কথা বলার সময় শেষ"); }
+            if (me.ac.state !== "running") me.ac.resume();
+            if (left && (!micOn(me.mic) || (me.renew && !me.gen && !me.out.length))) return reconnect("আবার যুক্ত হয়েছি, বলুন");
+            if (!left) { if (me.more) reconnect("আবার যুক্ত হয়েছি, বলুন"); else { endLive("আজকের কথা বলার সময় শেষ"); deviceSay("আজকের কথা বলার সময় শেষ"); } }
           };
           me.timer = setInterval(tick, 1000); tick();
         }
@@ -726,6 +791,7 @@
         if (c.turnComplete || c.interrupted) saveLive(me);
       };
     } catch (e: any) {
+      if (live === me && keep && !(e && e.name === "NotAllowedError")) return again(me, "চালু করা গেল না, ইন্টারনেট দেখুন");
       if (live === me) endLive(e && e.name === "NotAllowedError" ? "মাইক বন্ধ করা আছে। ব্রাউজারের ঠিকানার পাশের আইকনে চাপ দিয়ে Microphone → Allow করুন" : "চালু করা গেল না");
     }
   };
