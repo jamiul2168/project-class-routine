@@ -665,7 +665,10 @@
         name.textContent = new DOMParser().parseFromString(String(j.title || q), "text/html").body.textContent || "গান";
         f.referrerPolicy = "strict-origin-when-cross-origin"; f.allow = "autoplay; encrypted-media"; f.title = "YouTube"; f.tabIndex = -1;
         f.src = "https://www.youtube.com/embed/" + encodeURIComponent(j.id) + "?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
-        f.onload = function () { f.contentWindow!.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "https://www.youtube.com"); };
+        f.onload = function () {
+          f.contentWindow!.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "https://www.youtube.com");
+          cur.cmd("addEventListener", ["onError"]);
+        };
         x.type = "button"; x.textContent = "গান বন্ধ করুন"; x.onclick = stopSong;
         var cur: any = { el: el, heard: "", queue: j.more || [] };
         cur.title = function (t: string) { name.textContent = new DOMParser().parseFromString(t, "text/html").body.textContent || "গান"; };
@@ -686,12 +689,19 @@
           var st = d.event === "onStateChange" ? d.info : d.info && d.info.playerState;
           if (st === 1) { clearTimeout(cur.wait); el.classList.remove("show"); if (!cur.quiet) { cur.quiet = true; cur.cmd("setVolume", [50]); } }
           if (st === 0) stopSong();
+          // kichu video baire bajte dey na: porer ta chalay
+          if (d.event === "onError") {
+            var n = cur.queue.shift();
+            if (n) { cur.title(n.title); cur.cmd("loadVideoById", [n.id]); }
+            else { el.classList.add("show"); name.textContent = "এই গানটা এখানে চালানো যাচ্ছে না, অন্য গান বলুন"; }
+          }
         };
         window.addEventListener("message", cur.hear);
         // phone autoplay atkale player ta dekhay, jate hate chalu kora jay
         cur.wait = setTimeout(function () { el.classList.add("show"); }, 6000);
         var hear = document.createElement("small"); hear.className = "hear"; hear.textContent = "শুনলাম: —";
-        el.appendChild(hear); el.appendChild(disc); el.appendChild(name); el.appendChild(eq); el.appendChild(f); el.appendChild(ask); el.appendChild(nx); el.appendChild(x);
+        el.appendChild(hear); el.appendChild(disc); el.appendChild(name); el.appendChild(eq); el.appendChild(f);
+        var acts = document.createElement("div"); acts.className = "acts"; acts.appendChild(ask); acts.appendChild(nx); acts.appendChild(x); el.appendChild(acts);
         box.insertBefore(el, words);
         quiet(me); song = cur; idle(me);
         reply("the song is now playing. Stay completely silent and ignore the lyrics you hear. If the user says stop, bondho koro, thamo or similar, call stop_song. For next song, pause or continue, call song_control. If the user names a different song, call play_song with it.");
@@ -756,9 +766,11 @@
     C + " .vg{display:flex;gap:8px;flex:none;margin-bottom:12px}" + C + " .vg button{height:40px;padding:0 22px;border-radius:20px;border:1px solid #2a6f86;background:transparent;color:#d9f8ff;font-weight:600;cursor:pointer}" + C + " .vg button[aria-pressed=true]{background:#4fe3ff;color:#04131c}",
     C + " nav button{border:1px solid #2a6f86;background:#08202c}" + C + " nav button svg{stroke:#bff4ff;fill:none}" + C + " nav button.end{background:#e11d48;border:0}" + C + " nav button[aria-pressed=true]{background:#4fe3ff}" + C + " nav button[aria-pressed=true] svg{stroke:#04131c}",
     "#aip.mini #ailv .vg{display:none}#aip.mini #ailv nav{gap:16px}#aip.mini #ailv nav button,#aip.mini #ailv nav button.end{width:44px;height:44px}",
-    C + " .np{position:relative;overflow:hidden;flex:none;width:100%;max-width:420px;margin:auto;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;background:#071d28;border:1px solid #1d5468;border-radius:20px}",
+    C + " .hd," + C + " h3," + C + " .vg," + C + " nav{flex:none}",
+    C + " .np{position:relative;overflow-x:hidden;overflow-y:auto;flex:0 1 auto;min-height:0;width:100%;max-width:420px;margin:auto;padding:16px 16px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;background:#071d28;border:1px solid #1d5468;border-radius:20px}",
     C + " .np b{max-width:100%;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
-    C + " .np .disc{position:relative;width:min(150px,22vh);aspect-ratio:1;flex:none;margin:12px}" + C + " .np .disc i{position:absolute;inset:0;border-radius:50%;border:2px solid #4fe3ff;opacity:0;animation:npring 2.4s ease-out infinite}" + C + " .np .disc i+i{animation-delay:1.2s}",
+    C + " .np>*{flex-shrink:0}" + C + " .np .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}",
+    C + " .np .disc{position:relative;width:min(150px,18vh);aspect-ratio:1;flex:none;margin:12px}" + C + " .np .disc i{position:absolute;inset:0;border-radius:50%;border:2px solid #4fe3ff;opacity:0;animation:npring 2.4s ease-out infinite}" + C + " .np .disc i+i{animation-delay:1.2s}",
     C + " .np .disc em{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;font-style:normal;font-size:34px;color:#fff;background:radial-gradient(circle,#4f46e5 0 27%,#4fe3ff 28% 30%,transparent 31%),conic-gradient(#06141c,#24556b,#06141c 25%,#06141c 50%,#24556b 62%,#06141c 75%);box-shadow:0 0 34px rgba(79,227,255,.45);animation:jvs 4s linear infinite}",
     C + " .np .eq{height:44px;flex:none;display:flex;align-items:center;gap:4px}" + C + " .np .eq s{width:5px;height:8px;border-radius:3px;background:linear-gradient(#4fe3ff,#c026d3);animation:ailvw .9s ease-in-out infinite}" + C + " .np .eq s:nth-child(even){animation-duration:.65s}",
     "@keyframes npring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.35);opacity:0}}",
@@ -767,6 +779,7 @@
     C + " .np.show iframe{position:static;width:100%;opacity:1;pointer-events:auto;border-radius:12px}",
     C + " .np button{padding:10px 22px;border-radius:99px;border:1px solid #2a6f86;background:#08202c;color:#d9f8ff;font-weight:600;cursor:pointer}",
     "#aip.mini #ailv .np{padding:6px;gap:6px}#aip.mini #ailv .np .eq,#aip.mini #ailv .np .disc{display:none}#aip.mini #ailv .np button{padding:5px 14px}",
+    "@media(max-height:760px){#aip:not(.mini) #ailv .np{gap:8px;padding:10px}#aip:not(.mini) #ailv .np .disc{width:84px;margin:8px}#aip:not(.mini) #ailv .np .eq{height:28px}#aip:not(.mini) #ailv .np button{padding:8px 14px}}",
     "@media(prefers-reduced-motion:reduce){#aip #ailv *{animation:none!important;transition:none!important}}",
     C + "," + C + " *{font-family:" + F + "!important}",
   ].join("");
