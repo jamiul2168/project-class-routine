@@ -1,6 +1,6 @@
 /* Class Routine service worker. Offline support.
    Deploy korle VERSION number baran (cr-v63, cr-v62 ...) jate purono cache muche jay. */
-const VERSION = "cr-v228";
+const VERSION = "cr-v229";
 const SHELL = VERSION + "-shell";   // app files
 const RUNTIME = VERSION + "-rt";    // api data, files, images, fonts
 
@@ -180,6 +180,7 @@ self.addEventListener("fetch", e => {
   }
 
   if (url.origin !== location.origin) return;
+  if (url.pathname.indexOf("/api/") === 0) return;         // gaan / admin data: never cached
 
   // --- pages: network first, saved copy when offline
   if (req.mode === "navigate") {

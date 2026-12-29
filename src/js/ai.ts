@@ -625,7 +625,7 @@
   function stopSong() {
     if (!song) return;
     var old = song; song = null;
-    clearTimeout(old.wait); clearTimeout(old.back); window.removeEventListener("message", old.hear);
+    clearTimeout(old.wait); clearTimeout(old.back); if (old.end) old.end(); window.removeEventListener("message", old.hear);
     old.el.remove(); box.classList.remove("song");
     if (live) idle(live);
   }
@@ -706,6 +706,62 @@
         quiet(me); song = cur; idle(me);
         reply("the song is now playing. Stay completely silent and ignore the lyrics you hear. If the user says stop, bondho koro, thamo or similar, call stop_song. For next song, pause or continue, call song_control. If the user names a different song, call play_song with it.");
       }).catch(function () { fail("could not play the song"); });
+  }
+  // admin-er upload kora gaan theke random ekta
+  function playMine(me: any, reply: (r: string) => void) {
+    me.hold = true;
+    var fail = function (why: string) { me.hold = false; if (live === me) reply(why); };
+    fetch("/api/songs").then(function (r) { return r.json(); }).then(function (list: any[]) {
+      if (live !== me) return;
+      if (!list.length) return fail("no songs have been uploaded yet, tell the user");
+      for (var i = list.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = list[i]; list[i] = list[k]; list[k] = t; }
+      // AI-er ghoshona shesh holei gaan shuru hobe
+      var from = Date.now();
+      (function wait() {
+        if (live !== me) return;
+        if ((Date.now() - from < 1500 || me.out.length) && Date.now() - from < 10000) return void setTimeout(wait, 300);
+        start();
+      })();
+      function start() {
+        stopSong(); mini(false); quiet(me); me.hold = false;
+        var el = document.createElement("div"), eq = document.createElement("div"), note = document.createElement("small"), disc = document.createElement("div"), name = document.createElement("b"), au = new Audio(), acts = document.createElement("div");
+        el.className = "np"; eq.className = "eq"; acts.className = "acts"; disc.className = "disc"; disc.innerHTML = "<i></i><i></i><em>♫</em>";
+        note.className = "hear"; note.textContent = "এলোমেলোভাবে বাছা গান";
+        for (var n = 0; n < 17; n++) eq.innerHTML += '<s style="animation-delay:-' + ((n * 5) % 9) / 10 + 's"></s>';
+        var cur: any = { el: el, heard: "", queue: list.slice(1) };
+        var button = function (text: string, run: () => void) { var b = document.createElement("button"); b.type = "button"; b.textContent = text; b.onclick = run; acts.appendChild(b); };
+        var go = function () { au.play().catch(function () { note.textContent = "শুনতে ▶ চাপুন"; }); };
+        var load = function (s: any) {
+          cur.id = s.id; name.textContent = s.title; au.pause(); au.removeAttribute("src");
+          fetch("/api/songs?id=" + encodeURIComponent(s.id)).then(function (r) { if (!r.ok) throw r; return r.blob(); }).then(function (b) {
+            if (song !== cur || cur.id !== s.id) return;
+            URL.revokeObjectURL(cur.url); au.src = cur.url = URL.createObjectURL(b); if (!cur.paused) go();
+          }).catch(function () { if (cur.id === s.id) note.textContent = "গানটা আনা যায়নি, পরের গান চাপুন"; });
+        };
+        cur.title = function () {};
+        // control() YouTube-er moto ei command gulo pathay
+        cur.cmd = function (func: string, args?: any[]) {
+          if (func === "pauseVideo") au.pause();
+          else if (func === "playVideo") go();
+          else if (func === "loadVideoById") load(list.filter(function (s) { return s.id === args![0]; })[0]);
+        };
+        cur.end = function () { au.pause(); URL.revokeObjectURL(cur.url); };
+        au.onended = stopSong;
+        button("▶", function () { cur.paused = cur.listen = false; go(); });
+        button("🎤 বলুন", function () {
+          if (live && live.muted) mute.click();
+          if (cur.paused) return;
+          cur.listen = true; cur.heard = ""; au.pause(); if (live) idle(live);
+          clearTimeout(cur.back); cur.back = setTimeout(resume, 8000);
+        });
+        button("পরের গান ⏭", function () { control("next"); });
+        button("গান বন্ধ করুন", stopSong);
+        el.appendChild(note); el.appendChild(disc); el.appendChild(name); el.appendChild(eq); el.appendChild(acts);
+        box.insertBefore(el, words);
+        song = cur; idle(me); load(list[0]);
+        reply("the song is now playing. Stay completely silent and ignore the lyrics you hear. If the user says stop, call stop_song. For next song, pause or continue, call song_control.");
+      }
+    }).catch(function () { fail("could not load the songs"); });
   }
   function showAnswer(q: string) {
     showScreen("home");
@@ -923,7 +979,7 @@
             ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: control(String((x.args || {}).action || "")) } }] } }));
             return;
           }
-          if (x.name === "stop_song" || (song && !(x.name === "play_song" && (song.listen || /চালাও|বাজাও|প্লে|অন্য|\bplay\b|chalao|bajao/i.test(song.heard))))) {
+          if (x.name === "stop_song" || (song && !(/^play_(my_)?song$/.test(x.name) && (song.listen || /চালাও|বাজাও|প্লে|অন্য|\bplay\b|chalao|bajao/i.test(song.heard))))) {
             // gaan er lyrics shune onno kono kaj jeno na hoy
             if (x.name === "stop_song") stopSong();
             me.shown = true;
@@ -942,6 +998,10 @@
           if (x.name === "play_song") {
             me.shown = true;
             playSong(me, String((x.args || {}).query || ""), function (result) { ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: result } }] } })); });
+          }
+          if (x.name === "play_my_song") {
+            me.shown = true;
+            playMine(me, function (result) { ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: result } }] } })); });
           }
           if (x.name !== "show_screen") return;
           me.shown = true;

@@ -1315,6 +1315,17 @@ async function aiKey(){
 }
 const VTONE=Object.fromEntries("Achernar:Soft,Aoede:Breezy,Autonoe:Bright,Callirrhoe:Easy-going,Despina:Smooth,Erinome:Clear,Gacrux:Mature,Kore:Firm,Laomedeia:Upbeat,Leda:Youthful,Pulcherrima:Forward,Sulafat:Warm,Vindemiatrix:Gentle,Zephyr:Bright,Achird:Friendly,Algenib:Gravelly,Algieba:Smooth,Alnilam:Firm,Charon:Informative,Enceladus:Breathy,Fenrir:Excitable,Iapetus:Clear,Orus:Firm,Puck:Upbeat,Rasalgethi:Informative,Sadachbia:Lively,Sadaltager:Knowledgeable,Schedar:Even,Umbriel:Easy-going,Zubenelgenubi:Casual".split(",").map(x=>x.split(":")));
 let vStop=null;
+function songCard(card,el){
+ el("b","","My songs (MP3)",card);
+ el("small","","The AI plays one of these at random. Up to 8 MB each, 50 songs.",card);
+ const inp=el("input","","",card);inp.type="file";inp.accept=".mp3,audio/mpeg";inp.multiple=true;inp.setAttribute("aria-label","Upload MP3 songs");
+ const st=el("small","","",card);st.setAttribute("role","status");
+ const box=el("div","","",card);
+ const call=async(q,o={})=>{const r=await fetch("/api/songs"+q,{...o,headers:{Authorization:"Bearer "+TK},cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Request failed");return j};
+ const load=async()=>{const list=await call("");box.textContent="";list.forEach(s=>{const row=el("div","row","",box);el("span","",s.title,row);const d=el("button","btn","Delete",row);d.type="button";d.onclick=async()=>{if(!await confirmBox("Delete this song?",s.title,"Delete",1))return;try{await call("?id="+s.id,{method:"DELETE"});await load()}catch(e){st.textContent=e.message}}})};
+ inp.onchange=async()=>{inp.disabled=true;const bad=[];for(const f of inp.files){st.textContent="Uploading "+f.name+"\u2026";try{await call("?title="+encodeURIComponent(f.name.replace(/\.mp3$/i,"")),{method:"POST",body:f})}catch(e){bad.push(f.name+": "+e.message)}}inp.value="";inp.disabled=false;st.textContent=bad.length?"Not uploaded. "+bad.join("; "):"Uploaded.";load().catch(e=>st.textContent=e.message)};
+ load().catch(e=>st.textContent="Could not load songs: "+e.message);
+}
 function voiceCard(card,el){
  el("b","","Voices",card);
  el("small","","Pick one female and one male voice. Students get only these two.",card);
@@ -1355,6 +1366,7 @@ function voiceCard(card,el){
   const put=async v=>{ys.textContent="Saving\u2026";try{await call({ytKey:v});inp.value="";ys.textContent=v?"Saved. Songs are on.":"Removed."}catch(e){ys.textContent="Not saved: "+e.message}};
   const sv=el("button","btn","Save key",card);sv.type="button";sv.onclick=()=>{const v=inp.value.trim();if(v)put(v)};
   const rm=el("button","btn","Remove key",card);rm.type="button";rm.onclick=()=>put("");
+  songCard(card,el);
  }).catch(e=>st.textContent="Could not load voices: "+e.message);
 }
 async function voicelog(stale){if(vStop)vStop();const r=await fetch("/api/voicelog",{headers:{Authorization:"Bearer "+TK},cache:"no-store"}),L=await r.json().catch(()=>null);if(!r.ok||!Array.isArray(L))throw Error((L&&L.error)||"Could not load voice talks");if(stale())return;
