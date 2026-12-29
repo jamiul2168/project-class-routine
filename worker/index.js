@@ -427,25 +427,41 @@ export class AskCounter {
   constructor(state) { this.store = state.storage; }
   // gaan: 1MB kore tukro kore rakha (ek value-r sima 2MB)
   async songs(request, url) {
-    const list = (await this.store.get("sng:list")) || [], id = url.searchParams.get("id");
+    const list = (await this.store.get("sng:list")) || [], q = url.searchParams, id = q.get("id");
+    const pending = id ? await this.store.get("sng:up:" + id) : null;
     if (request.method === "POST") {
-      if (list.length >= 50) return Response.json({ error: "50 songs is the limit. Delete one first." }, { status: 400 });
-      const data = new Uint8Array(await request.arrayBuffer()), row = { id: crypto.randomUUID(), title: (url.searchParams.get("title") || "Song").slice(0, 100), size: data.length, n: Math.ceil(data.length / 1048576) };
-      for (let i = 0; i < row.n; i++) await this.store.put("sng:" + row.id + ":" + i, data.slice(i * 1048576, (i + 1) * 1048576));
-      await this.store.put("sng:list", [...list, row]);
-      return Response.json({ ok: true });
+      if (id && !pending) return Response.json({ error: "Upload was lost. Try again." }, { status: 400 });
+      const data = new Uint8Array(await request.arrayBuffer());
+      const row = pending || { id: crypto.randomUUID(), title: (q.get("title") || "Song").slice(0, 100), size: 0, n: 0 };
+      for (let at = 0; at < data.length; at += 1048576) await this.store.put("sng:" + row.id + ":" + row.n++, data.slice(at, at + 1048576));
+      row.size += data.length;
+      if (q.get("last") === "1") {
+        await this.store.put("sng:list", [...list, row]);
+        await this.store.delete("sng:up:" + row.id);
+      } else await this.store.put("sng:up:" + row.id, row);
+      return Response.json({ ok: true, id: row.id });
     }
     const row = list.find(x => x.id === id);
-    if (id && !row) return Response.json({ error: "Not found" }, { status: 404 });
-    if (request.method === "DELETE" && row) {
-      for (let i = 0; i < row.n; i++) await this.store.delete("sng:" + id + ":" + i);
+    if (request.method === "DELETE") {
+      const old = row || pending;
+      if (!old) return Response.json({ error: "Not found" }, { status: 404 });
+      for (let i = 0; i < old.n; i++) await this.store.delete("sng:" + id + ":" + i);
+      await this.store.delete("sng:up:" + id);
       await this.store.put("sng:list", list.filter(x => x.id !== id));
       return Response.json({ ok: true });
     }
+    if (id && !row) return Response.json({ error: "Not found" }, { status: 404 });
     if (row) {
-      const parts = [];
-      for (let i = 0; i < row.n; i++) parts.push(await this.store.get("sng:" + id + ":" + i));
-      return new Response(new Blob(parts), { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
+      // ek tukro kore pathay, puro gaan memory te tole na
+      let i = 0;
+      const store = this.store;
+      const stream = new ReadableStream({
+        async pull(c) {
+          if (i >= row.n) return c.close();
+          c.enqueue(new Uint8Array(await store.get("sng:" + id + ":" + i++)));
+        }
+      });
+      return new Response(stream, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
     }
     return Response.json(list.map(x => ({ id: x.id, title: x.title, size: x.size })), { headers: { "Cache-Control": "no-store" } });
   }
@@ -1144,7 +1160,7 @@ async function blocked(request, env) {
 }
 
 // admin-er upload kora gaan. GET: list / ?id= gaan, POST & DELETE: shudhu main admin
-const SONG_MAX = 8 * 1024 * 1024;
+const SONG_PART = 4 * 1024 * 1024; // boro file tukro tukro hoye ashe, tai gaaner size-er sima nei
 async function songs(request, env) {
   if (!env.COUNTER) return json({ error: "No storage" }, 503);
   const url = new URL(request.url);
@@ -1153,9 +1169,8 @@ async function songs(request, env) {
     const res = await adminCheck(request, env);
     if (!res.ok) return json({ error: "Only the main admin can do this. Sign in again." }, res.status === 401 ? 401 : 403);
     if (request.method === "POST") {
-      if (+request.headers.get("content-length") > SONG_MAX) return json({ error: "File is bigger than 8 MB" }, 413);
       body = await request.arrayBuffer();
-      if (!body.byteLength || body.byteLength > SONG_MAX) return json({ error: "File is empty or bigger than 8 MB" }, 413);
+      if (!body.byteLength || body.byteLength > SONG_PART) return json({ error: "Bad upload part. Refresh the page and try again." }, 400);
     }
   }
   return env.COUNTER.get(env.COUNTER.idFromName("all")).fetch("https://counter/songs" + url.search, { method: request.method, body });
