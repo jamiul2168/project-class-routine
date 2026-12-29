@@ -494,8 +494,8 @@
   };
   // ---- live kotha (Gemini Live API) ----
   var live: any = null, talk = document.createElement("button"), box = document.createElement("div");
-  talk.type = "button"; talk.id = "ailb"; talk.setAttribute("aria-label", "Live কথা"); talk.title = "Live কথা";
-  talk.innerHTML = svg("M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3") + "<span>Live</span>";
+  talk.type = "button"; talk.id = "ailb"; talk.setAttribute("aria-label", "AI-কে কল দিন"); talk.title = "AI-কে কল দিন";
+  talk.innerHTML = svg("M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3.1-8.7A2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z") + "<span>Call</span>";
   $("aibox").insertBefore(talk, q);
   box.hidden = true; box.id = "ailv";
   var css = document.createElement("style");
@@ -516,7 +516,7 @@
   document.head.appendChild(css);
   var bars = ""; for (var k = 0; k < 13; k++) bars += '<s style="animation-delay:-' + ((k * 7) % 11) / 10 + 's"></s>';
   box.innerHTML = '<div class="hd"><b>ক্লাস সহায়ক</b><span></span></div><div class="orb"><i></i><i></i><em></em></div><h3 role="status"></h3><div class="wv">' + bars + '</div><div class="cc"></div><button type="button" class="hush">থামুন</button><nav>' +
-    '<button type="button" aria-label="মাইক বন্ধ করুন" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><button type="button" class="end" aria-label="কথা শেষ করুন"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" aria-label="লেখা লুকান" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button></nav>';
+    '<button type="button" aria-label="মাইক বন্ধ করুন" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><button type="button" class="end" aria-label="কল কাটুন" title="End call"><svg viewBox="0 0 24 24"><path transform="rotate(135 12 12)" d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3.1-8.7A2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg></button><button type="button" aria-label="লেখা লুকান" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button></nav>';
   p.appendChild(box);
   var state = box.querySelector("h3")!, words = box.querySelector(".cc")!, clock = box.querySelector(".hd span")!;
   var btn3 = box.querySelectorAll("nav button"), mute = btn3[0] as HTMLElement, cap = btn3[2] as HTMLElement;
@@ -838,6 +838,10 @@
     "@media(max-height:760px){#aip:not(.mini) #ailv .np{gap:8px;padding:10px}#aip:not(.mini) #ailv .np .disc{width:84px;margin:8px}#aip:not(.mini) #ailv .np .eq{height:28px}#aip:not(.mini) #ailv .np button{padding:8px 14px}}",
     "@media(prefers-reduced-motion:reduce){#aip #ailv *{animation:none!important;transition:none!important}}",
     C + "," + C + " *{font-family:" + F + "!important}",
+    C + "[data-call=ring] .vg," + C + "[data-call=ring] .wv," + C + "[data-call=ring] .cc," + C + "[data-call=ring] .hush," + C + "[data-call=ring] nav button:not(.end)," + C + "[data-call=done] .vg," + C + "[data-call=done] nav," + C + "[data-call=done] .hush{display:none}",
+    C + "[data-call=ring] .orb," + C + "[data-call=done] .orb{margin-top:10vh}" + C + "[data-call=ring] nav{margin-top:auto}",
+    C + "[data-call=ring] .orb::before," + C + "[data-call=ring] .orb::after{content:'';position:absolute;inset:28%;border-radius:50%;border:2px solid #4fe3ff;animation:npring 1.5s ease-out infinite}" + C + "[data-call=ring] .orb::after{animation-delay:.75s}",
+    C + " nav button.end svg{stroke:#fff}",
   ].join("");
   document.head.appendChild(jv);
   var ring = function (r: number, w: number, dash: string, op: number, c?: string) { return '<circle cx="150" cy="150" r="' + r + '" fill="none" stroke="#4fe3ff" stroke-width="' + w + '" stroke-dasharray="' + dash + '" opacity="' + op + '"' + (c ? ' class="' + c + '"' : "") + "/>"; };
@@ -852,20 +856,45 @@
   box.insertBefore(vg, box.querySelector("nav"));
   function pick(g: string) { Array.prototype.forEach.call(vg.children, function (b: any) { b.setAttribute("aria-pressed", String(b.getAttribute("data-g") === g)); }); }
   function level(v: number) { box.style.setProperty("--lv", String(Math.min(1, v * 5).toFixed(2))); }
-  function endLive(msg?: string) {
+  // phone er moto tone: ringback (tring-tring) ar call kete gele tut-tut
+  function tone(ac: any, out: any, hz: number[], at: number, dur: number) {
+    hz.forEach(function (f) { var o = ac.createOscillator(); o.frequency.value = f; o.connect(out); o.start(at); o.stop(at + dur); });
+  }
+  function gain(ac: any) { var g = ac.createGain(); g.gain.value = 0.08; g.connect(ac.destination); return g; }
+  function ringStart(me: any) {
+    var out = gain(me.ac), burst = function () { var t = me.ac.currentTime + 0.05; tone(me.ac, out, [400, 450], t, 0.4); tone(me.ac, out, [400, 450], t + 0.6, 0.4); };
+    burst();
+    var timer = setInterval(burst, 2400);
+    me.ringAt = Date.now();
+    me.ringStop = function () { clearInterval(timer); out.disconnect(); };
+  }
+  function unring(me: any) { clearTimeout(me.noAnswer); if (me.ringStop) me.ringStop(); me.ringStop = null; }
+  function mmss(ms: number) { var n = Math.max(0, Math.floor(ms / 1000)); return (("0" + Math.floor(n / 60)).slice(-2) + ":" + ("0" + (n % 60)).slice(-2)).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[+d]; }); }
+  var doneTimer: any;
+  function endLive(msg?: string, hangup?: boolean) {
     var l = live; live = null;
+    box.removeAttribute("data-call");
+    if (l) unring(l);
     stopSong();
     mini(false);
     saveLive(l); beat(l, 1);
     if (l) {
       if (l.ws) l.ws.close();
       if (l.mic) l.mic.getTracks().forEach(function (t: any) { t.stop(); });
-      l.ac.close();
       clearInterval(l.timer);
     }
+    if (l && hangup && l.ac.state !== "closed") {
+      var out = gain(l.ac), t = l.ac.currentTime + 0.05;
+      for (var i = 0; i < 3; i++) tone(l.ac, out, [425], t + i * 0.35, 0.2);
+      box.setAttribute("data-call", "done"); level(0);
+      mode("off", l.t0 ? "কল শেষ · " + mmss(Date.now() - l.t0) : "কল কেটে দেওয়া হলো");
+      doneTimer = setTimeout(function () { l.ac.close(); if (!live) { box.removeAttribute("data-call"); box.hidden = true; } }, 1400);
+      return;
+    }
+    if (l) l.ac.close();
     if (msg) mode("off", msg); else box.hidden = true;
   }
-  (box.querySelector(".end") as HTMLElement).onclick = function () { endLive(); deviceSay("কথা শেষ হলো, ভালো থাকবেন"); };
+  (box.querySelector(".end") as HTMLElement).onclick = function () { endLive("", true); };
   new MutationObserver(function () { if (p.hidden && !box.hidden) endLive(); }).observe(p, { attributes: true, attributeFilter: ["hidden"] });
   talk.onclick = function () { startLive(); };
   // kontho bodlate notun songjog lage; mic ager tai thake, tai abar permission chay na
@@ -873,12 +902,12 @@
     var l = live; live = null;
     saveLive(l); beat(l, 1); clearInterval(l.timer); quiet(l); l.ws.close(); if (l.node) l.node.disconnect();
     try { localStorage.setItem("cr_voice", g); } catch (e) {}
-    startLive({ mic: l.mic, ac: l.ac, hello: g === "female" ? "মেয়ে কণ্ঠে বলছি, বলুন" : "ছেলে কণ্ঠে বলছি, বলুন" });
+    startLive({ mic: l.mic, ac: l.ac, t0: l.t0, hello: g === "female" ? "মেয়ে কণ্ঠে বলছি, বলুন" : "ছেলে কণ্ঠে বলছি, বলুন" });
   }
   function reconnect(hello: string) {
     var l = live; live = null;
     saveLive(l); beat(l, 1); clearInterval(l.timer); quiet(l); if (l.ws) l.ws.close(); if (l.node) l.node.disconnect();
-    startLive({ mic: l.mic, ac: l.ac, hello: hello, tries: l.tries, muted: l.muted });
+    startLive({ mic: l.mic, ac: l.ac, hello: hello, tries: l.tries, muted: l.muted, t0: l.t0 });
   }
   // songjog hothat kete gele nije nije abar jora lage (porpor 5 bar porjonto)
   function again(me: any, why: string) {
@@ -913,13 +942,13 @@
   }
   async function startLive(keep?: any) {
     if (live) return;
-    if (!keep) hush();
+    if (!keep) { hush(); clearTimeout(doneTimer); box.setAttribute("data-call", "ring"); }
     box.hidden = false; if (!keep) { words.textContent = ""; words.classList.remove("no"); cap.setAttribute("aria-pressed", "false"); }
-    clock.textContent = ""; mute.setAttribute("aria-pressed", "false"); mode("off", keep ? "কণ্ঠ বদলাচ্ছি…" : "সংযোগ হচ্ছে…");
+    clock.textContent = ""; mute.setAttribute("aria-pressed", "false"); mode("off", keep ? "কণ্ঠ বদলাচ্ছি…" : "কল হচ্ছে…");
     var me: any;
     try {
       me = live = { ac: keep ? keep.ac : new ((window as any).AudioContext || (window as any).webkitAudioContext)(), at: 0, out: [], who: "" };
-      me.tries = (keep && keep.tries) || 0;
+      me.tries = (keep && keep.tries) || 0; me.t0 = keep && keep.t0;
       if (keep) { me.mic = keep.mic; me.muted = keep.muted; if (me.muted) mute.setAttribute("aria-pressed", "true"); }
       me.ac.resume();
       var opt = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }, first = false;
@@ -936,6 +965,10 @@
       me.voice = voice === "female" ? "female" : "male"; pick(me.voice);
       if (live !== me) { mic.getTracks().forEach(function (t) { t.stop(); }); return; }
       me.mic = mic;
+      if (!keep) {
+        ringStart(me); mode("off", "রিং হচ্ছে…");
+        me.noAnswer = setTimeout(function () { if (live === me) endLive("কল ধরা গেল না, আবার কল দিন"); }, 30000);
+      }
       var r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: myGroup(), who: who(), d: dev(), voice: me.voice }) });
       var j = await r.json();
       if (live !== me) return;
@@ -958,20 +991,25 @@
         // server songjog bondho korar age janay: kotha shesh holei notun songjog
         if (m.goAway) me.renew = true;
         if (m.setupComplete) {
-          me.upAt = Date.now();
+          var answer = function () {
+          if (live !== me || ws.readyState !== 1) return;
+          unring(me); box.setAttribute("data-call", "on");
+          me.upAt = Date.now(); if (!me.t0) me.t0 = me.upAt;
           mode("", keep ? keep.hello : "বলুন, শুনছি…"); listen(me);
           // prothom bar chalu holei AI nije salam/hello bole (reconnect-e noy)
           if (keep) say(keep.hello);
           else ws.send(JSON.stringify({ realtimeInput: { text: "(কথা শুরু হলো। তুমি আগে ছোট এক-দুই বাক্যে হাই-হ্যালো বলো, আর বলো যে তুমি শুনছ, আর জিজ্ঞেস করো কীভাবে সাহায্য করতে পারো। এখন কোনো টুল ডাকবে না।)" } }));
           var t0 = Date.now(), tick = function () {
             var left = Math.max(0, Math.ceil((me.end - Date.now()) / 1000)), all = Math.max(0, Math.ceil((me.total - Date.now()) / 1000)), n = Math.floor((Date.now() - t0) / 1000);
-            clock.textContent = "বাকি " + (Math.floor(all / 60) + ":" + ("0" + (all % 60)).slice(-2)).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[+d]; });
+            clock.textContent = mmss(Date.now() - me.t0) + " · বাকি " + mmss(all * 1000);
             if (n && n % 10 === 0) { saveLive(me); beat(me); }
             if (me.ac.state !== "running") me.ac.resume();
             if (left && (!micOn(me.mic) || (me.renew && !song && !me.gen && !me.out.length))) return reconnect("আবার যুক্ত হয়েছি, বলুন");
             if (!left) { if (me.more) reconnect("আবার যুক্ত হয়েছি, বলুন"); else { endLive("আজকের কথা বলার সময় শেষ"); deviceSay("আজকের কথা বলার সময় শেষ"); } }
           };
           me.timer = setInterval(tick, 1000); tick();
+          };
+          if (keep) answer(); else setTimeout(answer, Math.max(0, me.ringAt + 4200 - Date.now()));
         }
         ((m.toolCall && m.toolCall.functionCalls) || []).forEach(function (x: any) {
           if (x.name === "song_control") {
