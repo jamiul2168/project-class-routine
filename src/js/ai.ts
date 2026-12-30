@@ -97,6 +97,24 @@
   function myGroup() {
     try { return localStorage.getItem("cr_defgrp") || (who() || {}).g || ""; } catch (e) { return ""; }
   }
+  // screen-e ekhon je group khola ache; user nije kichu na bachle "" (A1 dhore neoa hobe na)
+  var tapped = false;
+  document.addEventListener("click", function (e: any) { if (e.target.closest && e.target.closest(".g,.gpo")) tapped = true; }, true);
+  function curGroup() {
+    var on = document.querySelector(".g.on") as HTMLElement | null;
+    return ((tapped || myGroup()) && on && on.dataset.g) || myGroup();
+  }
+  // kothar modhye bola group: "B1", "b 1", "বি ওয়ান"
+  function spokenGroup(text: string) {
+    var m = String(text || "").normalize("NFC").toUpperCase().match(new RegExp("(\\b[AB]|(?<![\\u0980-\\u09ff])(?:এ|বি))[\\s-]*([12১২]|ওয়ান|টু)(?![A-Z0-9০-৯])".normalize("NFC"), "g"));
+    if (!m) return "";
+    var last = m[m.length - 1];
+    return (/^(A|এ)/.test(last) ? "A" : "B") + (/(1|১|ওয়ান)$/.test(last) ? "1" : "2");
+  }
+  function setGroup(g?: string) {
+    var b = g ? document.querySelector('.g[data-g="' + g + '"]') as HTMLElement | null : null;
+    if (b && !b.classList.contains("on")) b.click();
+  }
   function who() {
     try { var u = JSON.parse(localStorage.getItem("cr_mem_u")); return u && u.r ? { g: u.g, r: u.r } : null; } catch (e) { return null; }
   }
@@ -247,7 +265,8 @@
     a.forEach(function (x) {
       var row = document.createElement("div"); row.className = x.id === cur ? "hi on" : "hi";
       row.innerHTML = '<button type="button"><b></b><small></small></button><button type="button" aria-label="Delete">' + svg("M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13") + "</button>";
-      row.querySelector("b").textContent = x.m[0] ? x.m[0].t : "Chat";
+      var first = x.m.filter(function (v) { return v.me; })[0] || x.m[0];
+      row.querySelector("b").textContent = (x.voice ? "🎙 " : "") + (first ? first.t : "Chat");
       row.querySelector("small").textContent = new Date(x.at).toLocaleString("bn-BD", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
       row.firstChild.onclick = function () { side(false); show(x); };
       row.lastChild.onclick = function () { store(chats().filter(function (v) { return v.id !== x.id; })); if (x.id === cur) reset(); side(true); };
@@ -538,8 +557,16 @@
   cap.onclick = function () { var off = press(cap); words.classList.toggle("no", off); say(off ? "লেখা লুকানো হলো" : "লেখা দেখানো হলো"); };
   // kotha admin panel er jonno joma
   // notun/bodlano line gulo tukro kore pathay (keepalive er 64KB simar modhye)
+  // ei call-er sob kotha ar screen note; chat list-e joma hoy
+  var vlog: any[] = [], vid = "";
+  function saveChat() {
+    if (!vid || !vlog.some(function (v) { return v.me || v.note; })) return;
+    var m = vlog.filter(function (v) { return v.t.trim(); }).map(function (v) { return { me: v.me, t: v.t.trim() }; }).slice(-100);
+    store([{ id: vid, at: Date.now(), voice: 1, m: m } as any].concat(chats().filter(function (v) { return v.id !== vid; })));
+  }
   function saveLive(l: any) {
     if (!l || !l.sid) return;
+    saveChat();
     var i = 0, max = Math.min(l.turns.length, 300);
     while (i < max && l.kept[i] === l.turns[i].t.length) i++;
     while (i < max) {
@@ -566,10 +593,11 @@
     p.classList.toggle("mini", on);
     document.body.classList.toggle("aimini", on);
   }
-  function showScreen(name: string, date?: string) {
+  function showScreen(name: string, date?: string, group?: string) {
     var open: any = { routine: "go", weekly_routine: "wkd", main_routine: "mro", exam: "exo", homework: "hwo", notices: "nto", teachers: "tco", numbers: "sto", group_links: "glo", memories: "mmo", files: "flo", cover_page: "cvo", feedback: "fbo", prayer: "nzo", gpa: "gpo", joke: "jko", developer: "dvo" };
     if (name !== "home" && !(open[name] && $(open[name]))) return false;
     document.querySelectorAll(".show").forEach(function (o) { var x = o.querySelector('button.close,button[id$="x"],button[id$="x2"]') as HTMLElement | null; if (x) x.click(); });
+    setGroup(group);
     mini(true);
     if (name === "home") return true;
     var day = $("d") as HTMLInputElement;
@@ -775,18 +803,25 @@
     }
     var body = d.lastChild as HTMLElement;
     body.textContent = "লিখছি…"; d.style.display = "block"; d.classList.add("show"); d.scrollTop = 0;
-    var box2 = d, my = String(Date.now()) + Math.random(), got = "", last = 0;
+    var box2 = d, my = String(Date.now()) + Math.random(), got = "", last = 0, sess = live ? vid : "";
     box2.dataset.job = my;
     function paint(end?: boolean) {
       if (box2.dataset.job !== my || (!end && Date.now() - last < 120)) return;
       last = Date.now();
       body.innerHTML = fmt((got || "উত্তর পাওয়া যায়নি").replace(/\s*\[\[[A-Z]*\]?\]?/g, ""));
+      if (end && got && sess && sess === vid) {
+        vlog.push({ me: 0, note: 1, t: "📝 স্ক্রিন নোট\n" + got });
+        saveChat();
+        var x = chats().filter(function (v) { return v.id === vid; })[0];
+        if (!live && x && cur === vid && !busy) show(x);
+        sess = "";
+      }
     }
     function line(t: string) {
       if (t.indexOf("data:") !== 0) return;
       try { var j = JSON.parse(t.slice(5)); got += (((j.choices || [])[0] || {}).delta || {}).content || j.response || ""; } catch (e) {}
     }
-    fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: q, s: 1 }) })
+    fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: q, s: 1, g: curGroup(), who: who(), d: dev() }) })
       .then(function (r: any) {
         if (String(r.headers.get("Content-Type")).indexOf("event-stream") < 0)
           return r.json().then(function (j: any) { got = j.a || j.error || ""; paint(true); });
@@ -889,6 +924,8 @@
     stopSong();
     mini(false);
     saveLive(l); beat(l, 1);
+    var done = chats().filter(function (v) { return v.id === vid; })[0];
+    if (l && done && !busy) show(done);
     if (l) {
       if (l.ws) l.ws.close();
       if (l.mic) l.mic.getTracks().forEach(function (t: any) { t.stop(); });
@@ -979,8 +1016,13 @@
       else if ((navigator as any).wakeLock && (!awake || awake.released)) awake = await (navigator as any).wakeLock.request("screen");
     } catch (e) {}
   }
+  function lastGroup(me: any) {
+    var u = me.turns.filter(function (t: any) { return t.me; }).pop();
+    return u ? spokenGroup(u.t) : "";
+  }
   async function startLive(keep?: any) {
     if (live) return;
+    if (!keep) { vlog = []; vid = "v" + Date.now(); }
     if (!keep) { hush(); clearTimeout(doneTimer); box.setAttribute("data-call", "ring"); }
     box.hidden = false; if (!keep) { words.textContent = ""; words.classList.remove("no"); cap.setAttribute("aria-pressed", "false"); }
     clock.textContent = ""; mute.setAttribute("aria-pressed", "false"); mode("off", keep ? "কণ্ঠ বদলাচ্ছি…" : "কল হচ্ছে…");
@@ -1008,7 +1050,7 @@
         ringStart(me); mode("off", "রিং হচ্ছে…");
         me.noAnswer = setTimeout(function () { if (live === me) endLive("কল ধরা গেল না, আবার কল দিন"); }, 30000);
       }
-      var r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: myGroup(), who: who(), d: dev(), voice: me.voice }) });
+      var r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: curGroup(), who: who(), d: dev(), voice: me.voice }) });
       var j = await r.json();
       if (live !== me) return;
       if (!j.token) return endLive(j.error || "চালু করা গেল না");
@@ -1038,7 +1080,7 @@
           mode("", keep ? keep.hello : "বলুন, শুনছি…"); listen(me);
           // prothom bar chalu holei AI nije salam/hello bole (reconnect-e noy)
           if (keep) say(keep.hello);
-          else ws.send(JSON.stringify({ realtimeInput: { text: "(কথা শুরু হলো। তুমি আগে ছোট এক-দুই বাক্যে হাই-হ্যালো বলো, আর বলো যে তুমি শুনছ, আর জিজ্ঞেস করো কীভাবে সাহায্য করতে পারো। এখন কোনো টুল ডাকবে না।)" } }));
+          else ws.send(JSON.stringify({ realtimeInput: { text: "(কথা শুরু হলো। বন্ধুর ফোন ধরার মতো ছোট করে বলো, যেমন হ্যালো, হ্যাঁ বলো, কী খবর। এক বাক্যের বেশি না। এখন কোনো টুল ডাকবে না।)" } }));
           var t0 = Date.now(), tick = function () {
             var left = Math.max(0, Math.ceil((me.end - Date.now()) / 1000)), all = Math.max(0, Math.ceil((me.total - Date.now()) / 1000)), n = Math.floor((Date.now() - t0) / 1000);
             clock.textContent = mmss(Date.now() - me.t0) + (all <= 60 ? " · বাকি " + mmss(all * 1000) : "");
@@ -1087,10 +1129,24 @@
             me.shown = true;
             playMine(me, function (result) { ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: result } }] } })); });
           }
+          if (x.name === "hack_warning") {
+            me.shown = true; scare();
+            ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: "warning is on screen; now scold and warn as instructed" } }] } }));
+          }
+          if (x.name === "class_info") {
+            me.shown = true;
+            var reply = function (result: string) { if (live === me && ws.readyState === 1) ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: result } }] } })); };
+            var want1 = (x.args || {}).group || lastGroup(me) || curGroup();
+            if (!want1) return reply("group unknown: ask the user which group (A1, B1, A2 or B2)");
+            fetch("/api/liveinfo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: want1, date: (x.args || {}).date || "" }) })
+              .then(function (r) { return r.json(); }).then(function (j) { reply(j.info || "could not load: " + j.error); })
+              .catch(function () { reply("could not load the latest data; tell the user to check the internet"); });
+          }
           if (x.name !== "show_screen") return;
           me.shown = true;
-          var ok = showScreen((x.args || {}).screen, (x.args || {}).date);
-          ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: ok ? "shown on screen" : "could not open it" } }] } }));
+          var grp = (x.args || {}).group || lastGroup(me) || curGroup();
+          var ok = showScreen((x.args || {}).screen, (x.args || {}).date, grp);
+          ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: ok ? "shown on screen" + (grp ? " for group " + grp : "") : "could not open it" } }] } }));
         });
         if (song) {
           var sc = m.serverContent; if (!sc || live !== me) return;
@@ -1117,7 +1173,7 @@
         ((c.modelTurn && c.modelTurn.parts) || []).forEach(function (x: any) { if (x.inlineData) { me.gen = true; if (me.bye) me.byeSpoke = true; if (!me.drop) play(me, x.inlineData.data); } });
         [["me", c.inputTranscription], ["ai", c.outputTranscription]].forEach(function (t: any) {
           if (!t[1] || !t[1].text) return;
-          if (me.who !== t[0]) { me.who = t[0]; words.appendChild(document.createElement("div")).className = t[0]; me.turns.push({ me: t[0] === "me" ? 1 : 0, t: "" }); }
+          if (me.who !== t[0]) { me.who = t[0]; words.appendChild(document.createElement("div")).className = t[0]; var turn = { me: t[0] === "me" ? 1 : 0, t: "" }; me.turns.push(turn); vlog.push(turn); }
           words.lastElementChild!.textContent += t[1].text; me.turns[me.turns.length - 1].t += t[1].text; words.scrollTop = words.scrollHeight;
           if (t[0] === "me" && me.out.length && /থাম|চুপ|থাক|\b(stop|thamo|thamen|chup)\b/i.test(me.turns[me.turns.length - 1].t)) quiet(me);
         });
@@ -1125,7 +1181,7 @@
         if (want && want !== me.voice) return switchVoice(want);
         if (c.turnComplete) {
           var last = me.turns.filter(function (t: any) { return t.me; }).pop();
-          if (!song && !me.shown && last && !last.done) { var w = intent(last.t); if (/কাকে বলে|সংজ্ঞা|সূত্র|চিত্র|ম্যাথমেটিক্যাল|ব্যাখ্যা|kake bole|definition|diagram/i.test(last.t)) showAnswer(last.t); else if (w.length) showScreen(w[0], w[1]); }
+          if (!song && !me.shown && last && !last.done) { var w = intent(last.t); if (/কাকে বলে|সংজ্ঞা|সূত্র|চিত্র|ম্যাথমেটিক্যাল|ব্যাখ্যা|kake bole|definition|diagram/i.test(last.t)) showAnswer(last.t); else if (w.length) showScreen(w[0], w[1], spokenGroup(last.t) || curGroup()); }
           if (last && !last.done && hangWords(last.t)) goodbye(me);
           if (last) last.done = true;
           me.shown = false;
