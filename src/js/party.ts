@@ -22,7 +22,7 @@
   const id = () => "cr_party_off:" + cfg.at + cfg.greet;
 
   function stop() { cancelAnimationFrame(raf); raf = 0; parts = []; mode = ""; root?.remove(); root = null; }
-  function close() { if (!test) set(id(), "1"); stop(); }
+  function close() { done = id(); if (cfg.once && !test) set(id(), "1"); stop(); }
   function build() {
     root = document.createElement("div"); root.id = "pty";
     root.innerHTML = `<style>
@@ -30,21 +30,21 @@
 #pty .pt-g{position:absolute;left:0;right:0;top:2%;display:flex;flex-direction:column;align-items:center;gap:6px}
 #pty .pt-w{align-items:flex-start;display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
 #pty .pt-b{position:relative;width:clamp(48px,17vw,84px);aspect-ratio:100/192;margin:0 -2px;animation:pb 3s ease-in-out infinite alternate}
-#pty .pt-b svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 10px #0003)}
-#pty .pt-o{position:absolute;left:0;right:0;top:2%;height:58%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:clamp(26px,9vw,46px);text-shadow:0 2px 0 #0002,0 3px 8px #0004}
+#pty .pt-b svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#pty .pt-o{position:absolute;left:0;right:0;top:2%;height:58%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:clamp(26px,9vw,46px)}
 #pty .pt-b.pt-long{width:auto;min-width:62%;aspect-ratio:auto;padding:14px 24px;border-radius:99px;background:var(--c);color:#fff;font-size:28px;font-weight:700}
-#pty .pt-s i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff3b0;box-shadow:0 0 6px 3px #ffc400bb;animation:tw 1s ease-in-out infinite alternate}
+#pty .pt-s i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff3b0;animation:tw 1s ease-in-out infinite alternate}
 #pty .pt-w:nth-child(n+2){margin-top:-34px}#pty .pt-w:nth-child(odd) .pt-b:nth-child(even),#pty .pt-w:nth-child(even) .pt-b:nth-child(odd){margin-top:16px}
 #pty .pt-grp .pt-b{animation:none}#pty .pt-grp{position:relative;width:100%;display:flex;flex-direction:column;align-items:center}#pty .pt-grp .pt-tie{height:46px}
 #pty .pt-grp .pt-y{margin-top:0;position:relative}#pty .pt-y+.pt-n{position:relative;margin-top:18px}#pty .pt-y+.pt-n::before{content:"";position:absolute;left:50%;bottom:100%;height:19px;border-left:1.5px solid #a66a00}
-#pty .pt-d{position:absolute;left:46%;top:97%;transform:translateX(-50%);width:40px;height:44px;border-radius:12px;background:#fff;color:#111;border:3px solid;display:grid;place-items:center;font-size:27px;font-weight:700;box-shadow:0 4px 12px #0003,0 0 12px #ffc40088}
-#pty .pt-n{max-width:80vw;padding:8px 18px;border-radius:14px;background:#fffe;color:#222;font-weight:700;text-align:center;border:1px solid #ffc400;box-shadow:0 0 16px #ffc40088}
-#pty .pt-air{position:absolute;left:45%;top:66%;width:10%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 8px 4px #fffa;opacity:0}
+#pty .pt-d{position:absolute;left:46%;top:97%;transform:translateX(-50%);width:40px;height:44px;border-radius:12px;background:#fff;color:#111;border:3px solid;display:grid;place-items:center;font-size:27px;font-weight:700}
+#pty .pt-n{max-width:80vw;padding:8px 18px;border-radius:14px;background:#fffe;color:#222;font-weight:700;text-align:center;border:1px solid #ffc400}
+#pty .pt-air{position:absolute;left:45%;top:66%;width:10%;aspect-ratio:1;border-radius:50%;background:#fff;opacity:0}
 @keyframes tw{from{opacity:.25}to{opacity:1}}
 #pty .pt-y{margin-top:8px;padding:2px 26px;border-radius:99px;background:#178a1f;color:#fff;font-weight:700;font-size:34px;border-bottom:4px solid #ffc400}
 #pty .pt-p{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;white-space:nowrap}
 #pty .pt-t{background:#111c;color:#fff;border-radius:18px;padding:8px 18px;text-align:center;font-size:13px}#pty .pt-t b{display:block;font-size:28px;font-variant-numeric:tabular-nums}
-#pty button{pointer-events:auto;border:0;border-radius:99px;background:#fff;color:#111;padding:10px 20px;font:inherit;font-weight:700;box-shadow:0 4px 16px #0004}
+#pty button{pointer-events:auto;border:0;border-radius:99px;background:#fff;color:#111;padding:10px 20px;font:inherit;font-weight:700}
 @keyframes pb{from{transform:translateY(-6px) rotate(-3deg)}to{transform:translateY(8px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){#pty .pt-b{animation:none}}
 </style><canvas></canvas><div class=pt-g></div><div class=pt-p><div class=pt-t hidden></div><button type=button>বন্ধ করুন ✕</button></div>`;
@@ -120,8 +120,6 @@
     const W = innerWidth * Math.min(devicePixelRatio, 2), H = innerHeight * Math.min(devicePixelRatio, 2), s = Math.min(devicePixelRatio, 2);
     if (cv.width !== (W | 0) || cv.height !== (H | 0)) { cv.width = W; cv.height = H; }
     cx.clearRect(0, 0, W, H);
-    // রাতের আকাশ, যাতে আতশবাজি স্পষ্ট দেখা যায় (রুটিনও দেখা যায়)
-    if (mode === "greet" && cfg.fireworks) { cx.globalAlpha = 0.62; cx.fillStyle = "#070b2a"; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1; }
     const t = now(), live = t < until;
     if (live && !document.hidden) {
       const party = mode === "greet";
@@ -129,7 +127,7 @@
       if (cfg.balloons && !party && parts.filter(p => p.k === "b").length < cfg.count && Math.random() < (party ? 0.08 : 0.02)) parts.push({ k: "b", x: R(0, W), y: H + 60 * s, vx: 0, vy: -R(1, 2) * s, c: col(), r: R(18, 28) * s, a: R(0, 6) });
       if (party && cfg.fireworks) {
         if (t > born + 800 && t > nextRocket) { parts.push({ k: "r", x: R(0.15, 0.85) * W, y: H, vx: 0, vy: -H / 55, c: "#ffd66b", top: R(0.08, 0.45) * H }); nextRocket = t + R(350, 800); }
-        for (const x of [0.07, 0.93]) for (let i = 0; i < 3; i++) parts.push({ k: "f", x: x * W, y: H * 0.8, vx: R(-3, 3) * s, vy: R(-6, 1) * s, c: Math.random() < 0.5 ? "#ffd23f" : "#fff6c2", life: R(12, 28), r: 1.4 * s });
+        for (const x of [0.07, 0.93]) for (let i = 0; i < 3; i++) parts.push({ k: "f", x: x * W, y: H * 0.8, vx: R(-3, 3) * s, vy: R(-6, 1) * s, c: Math.random() < 0.5 ? "#ffd23f" : "#ff8a00", life: R(12, 28), r: 1.4 * s });
       }
     }
     const booms: [number, number][] = []; // filter শেষ হলে ফাটবে, নাহলে কণাগুলো হারিয়ে যায়
@@ -143,7 +141,7 @@
         p.a += 0.03; p.x += Math.sin(p.a * 3) * 2 * s; p.r *= 0.998; cx.globalAlpha = cfg.op / 100;
         const im = pic(p.c); if (im.complete) cx.drawImage(im, p.x - p.r, p.y - p.r * 1.2, p.r * 2, p.r * 3.84);
         if (cfg.lights) for (let i = 1; i <= 3; i++) {
-          cx.save(); cx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t / 300 + p.a * 3 + i)); cx.fillStyle = "#ffd84a"; cx.shadowColor = "#ffc400"; cx.shadowBlur = 10 * s;
+          cx.save(); cx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t / 300 + p.a * 3 + i)); cx.fillStyle = "#ffd84a"; 
           const u = i / 4; cx.beginPath(); cx.arc(p.x + 20 * s * Math.sin(p.a) * u * (1 - u), p.y + p.r * (1.3 + 1.8 * u), 2.2 * s, 0, 6.283); cx.fill(); cx.restore();
         }
         cx.fillStyle = "#fff8"; cx.beginPath(); cx.ellipse(p.x - p.r * 0.35, p.y - p.r * 0.45, p.r * 0.18, p.r * 0.3, 0.5, 0, 6.283); cx.fill();
@@ -164,7 +162,7 @@
   function tick() {
     if (!cfg) return;
     const t = now(), at = ms(cfg.at);
-    if (!cfg.on || done === id() || (!test && (get(id()) || t < ms(cfg.from) || t > ms(cfg.to)))) return stop();
+    if (!cfg.on || done === id() || (!test && ((cfg.once && get(id())) || t < ms(cfg.from) || t > ms(cfg.to)))) return stop();
     const want = t < at ? "wait" : "greet";
     if (want === "wait" && !cfg.countdown) return stop();
     if (!root) build();
