@@ -474,6 +474,11 @@ export class AskCounter {
     return Response.json(list.map(x => ({ id: x.id, title: x.title, size: x.size })), { headers: { "Cache-Control": "no-store" } });
   }
   async fetch(request) {
+    // utshob animation-er setting
+    if (new URL(request.url).pathname === "/party") {
+      if (request.method === "POST") await this.store.put("party", await request.json());
+      return Response.json({ cfg: (await this.store.get("party")) || null });
+    }
     // admin panel theke deya Gemini key (shudhu Worker-er bhitor theke pora jay)
     if (new URL(request.url).pathname === "/key") {
       if (request.method === "POST") {
@@ -758,6 +763,26 @@ async function aiKey(request, env) {
   }
   const v = await keyStore(env);
   return json({ keys: v.keys.map(k => k.slice(-4)), secret: secretKeys(env).length, cf: !v.cfOff, gemini: !v.gmOff, imgMax: v.imgMax ?? (+env.IMG_DAILY || 5), liveMin: v.liveMin ?? 10, ...voicePick(env, v), ytSet: !!(v.ytKey || env.YOUTUBE_KEY), voices: VOICES, use: { cf: await usage(env), gm: await gemCounter(env) } });
+}
+
+// GET /api/party: shobar jonno. POST: shudhu main admin.
+async function party(request, env) {
+  if (!env.COUNTER) return json({ error: "No storage" }, 503);
+  let init;
+  if (request.method === "POST") {
+    const res = await adminCheck(request, env);
+    if (!res.ok) return json({ error: "Only the main admin can do this. Sign in again." }, res.status === 401 ? 401 : 403);
+    const b = await request.json().catch(() => null);
+    const time = v => typeof v === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v);
+    if (!b || ![b.from, b.at, b.to].every(time) || !(b.from <= b.at && b.at < b.to)) return json({ error: "সময়গুলো ঠিক করে দিন: শুরু ≤ মূল সময় < শেষ" }, 400);
+    const cfg = { from: b.from, at: b.at, to: b.to, greet: String(b.greet || "").slice(0, 60), sub: String(b.sub || "").slice(0, 30) };
+    const num = (v, lo, hi, d) => Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : d;
+    Object.assign(cfg, { op: num(b.op, 30, 100, 100), count: num(b.count, 0, 30, 8), dur: num(b.dur, 15, 600, 40), once: !!b.once, note: String(b.note || "").slice(0, 80), lights: !!b.lights });
+    for (const k of ["on", "confetti", "balloons", "countdown", "fireworks"]) cfg[k] = !!b[k];
+    init = { method: "POST", body: JSON.stringify(cfg) };
+  }
+  const v = await env.COUNTER.get(env.COUNTER.idFromName("all")).fetch("https://counter/party", init).then(r => r.json());
+  return json({ cfg: v.cfg, now: Date.now() });
 }
 
 // GET /api/ailog: shudhu main admin. Backend er super-only endpoint diye token jachai.
@@ -1222,6 +1247,7 @@ export default {
     if (path === "/api/liveinfo") return liveInfo(request, env);
     if (path === "/api/yt") return ytSearch(request, env);
     if (path === "/api/songs") return songs(request, env);
+    if (path === "/api/party") return party(request, env);
     return path === "/api/ask" ? ask(request, env, ctx) : env.ASSETS.fetch(request);
   },
 };

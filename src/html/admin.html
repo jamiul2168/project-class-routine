@@ -449,7 +449,7 @@ async function start(){restore();refresh.p=null;await refresh();shell();nav(init
 
 /* ---------- shell and navigation ---------- */
 const su=()=>ME.role==="super";
-const NAVL=()=>[["overview","Overview","home",0],["progress","Progress","layers",0],["feedback","Feedback","bell",0],...(su()?[["voicelog","Voice talks","mic",0]]:[]),...(su()?[["idcards","ID Cards","shield",0],["users","Users & block","off",0]]:[]),["routine","Class routine","cal",0],["notices","Notices","bell",0],["notices:subject","Subject notices","bell",0],["homework","Homework","book",0],["exams","Exam routine","edit",0],["memories","Memories","img",0],...(su()?[["memsub","Student photos","img",0]]:[]),["share","Share card","share",0],["subjects","Subjects","book",1],["teachers","Teachers","users",1],["students","Student list","users",1],["groups","Groups & guides","layers",1],["links","Group links","link",1],["files:tools","Tools","file",1],["files:files","Files","img",1],["files:main","Main Routine","cal",1],["holidays","Holidays","lock",1],["timings","Time changes","clock",1],["settings","Settings","cog",1],["review",su()?"Review":"My submissions","check",2],...(su()?[["admins","Sub admins","shield",2],["ailog","AI questions","bell",2],["log","Activity","clock",2]]:[])];
+const NAVL=()=>[["overview","Overview","home",0],["progress","Progress","layers",0],["feedback","Feedback","bell",0],...(su()?[["voicelog","Voice talks","mic",0]]:[]),...(su()?[["idcards","ID Cards","shield",0],["users","Users & block","off",0]]:[]),["routine","Class routine","cal",0],["notices","Notices","bell",0],["notices:subject","Subject notices","bell",0],["homework","Homework","book",0],["exams","Exam routine","edit",0],["memories","Memories","img",0],...(su()?[["memsub","Student photos","img",0]]:[]),["share","Share card","share",0],["subjects","Subjects","book",1],["teachers","Teachers","users",1],["students","Student list","users",1],["groups","Groups & guides","layers",1],["links","Group links","link",1],["files:tools","Tools","file",1],["files:files","Files","img",1],["files:main","Main Routine","cal",1],["holidays","Holidays","lock",1],["timings","Time changes","clock",1],["settings","Settings","cog",1],["review",su()?"Review":"My submissions","check",2],...(su()?[["party","Celebration","img",2],["admins","Sub admins","shield",2],["ailog","AI questions","bell",2],["log","Activity","clock",2]]:[])];
 const MAIN4=["overview","routine","notices","review"];
 function shell(){const L=NAVL(),GN=["Daily work","Setup","Administration"];
  let side="",last=-1;L.forEach(n=>{if(n[3]!==last){last=n[3];side+=`<div class=gl>${GN[n[3]]}</div>`}side+=`<button class=nv data-v=${n[0]}>${ic(n[2],18)}<span>${n[1]}</span><span data-b=${n[0]}></span></button>`});
@@ -896,7 +896,7 @@ const exWk=x=>DAYS[exDt(x.d).getDay()];
  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));if(!blob){toast("Could not save",1);return null}
  return{blob,fn:"exam-routine-"+(SELK||"all")+".png"}}
 
-const VIEWS={progress:o=>progress(o),feedback:o=>feedback(o),memsub:o=>memsub(o),rolls:o=>rolls(o),idcards:o=>idcards(o),users:o=>users(o),share:o=>shiftShare(o),overview:o=>overview(o),review:o=>review(o),admins:o=>admins(o),log:o=>log(o),ailog:async o=>{await ailog(o);aiKey()},voicelog:o=>voicelog(o)};
+const VIEWS={party:o=>partyView(o),progress:o=>progress(o),feedback:o=>feedback(o),memsub:o=>memsub(o),rolls:o=>rolls(o),idcards:o=>idcards(o),users:o=>users(o),share:o=>shiftShare(o),overview:o=>overview(o),review:o=>review(o),admins:o=>admins(o),log:o=>log(o),ailog:async o=>{await ailog(o);aiKey()},voicelog:o=>voicelog(o)};
 function nav(v){if(v==="notices:subject"){F.ns="subject";v="notices"}else if(v==="notices")F.ns="";if(String(v).startsWith("files:")){F.fc=FK[v.slice(6)]||"Tools";v="files"}V=v;try{const hk=NK().replace(":","-");history.replaceState(null,"","#"+hk);ss.set("cr_v",hk)}catch(e){}const tok=++NAVT;badges();syncDirty();scrollTo(0,0);const m=$("#main");
  if(VIEWS[v]){m.innerHTML=skel();Promise.resolve(VIEWS[v](()=>tok!==NAVT)).catch(e=>{if(tok===NAVT)toast(e.message,1)})}else editor(v)}
 const render=()=>{if(VIEWS[V])return nav(V);editor(V);badges();syncDirty()};
@@ -1293,6 +1293,26 @@ async function adminOp(t){const d=t.dataset,b={op:d.op,id:+d.id};
  if(d.op==="active")b.active=+d.on;
  if(d.op==="del"&&!await confirmBox("Delete this sub admin?","They will be signed out and can no longer log in.","Delete",1))return;
  await spin(t,async()=>{try{await api("/api/admin",b);toast("Done");nav("admins")}catch(x){toast(x.message,1)}})}
+async function partyView(){
+  const call=async b=>{const r=await fetch("/api/party",{method:b?"POST":"GET",headers:{Authorization:"Bearer "+TK,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined,cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Request failed");return j};
+  const m=$("#main");m.innerHTML="<p class=m>Loading…</p>";
+  let c;try{c=(await call()).cfg}catch(e){m.textContent=e.message;return}
+  c=c||{on:true,greet:"শুভ নববর্ষ",sub:"২০২৭",from:"2026-12-31T18:00",at:"2027-01-01T00:00",to:"2027-01-02T00:00",confetti:true,balloons:true,countdown:true,fireworks:true};
+  c={lights:true,op:100,dur:40,once:true,count:8,note:"",...c};
+  const chk=(k,t)=>`<label style="display:flex;gap:10px;align-items:center;padding:8px 0"><input type=checkbox id=py_${k}>${t}</label>`,
+   fld=(k,t,type)=>`<label style="display:block;margin:10px 0">${t}<input class=inp id=py_${k} type=${type} style="width:100%"></label>`;
+  m.innerHTML=`<section class=sec style="max-width:520px"><h2>Celebration animation</h2>${chk("on","<b>চালু</b> (টিক তুলে Save দিলে সবার জন্য বন্ধ)")}
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${["নববর্ষ|শুভ নববর্ষ|২০২৭","পহেলা বৈশাখ|শুভ নববর্ষ|১৪৩৪","ঈদ|ঈদ মোবারক|","বিজয় দিবস|বিজয় দিবস|১৬ ডিসেম্বর","জন্মদিন|শুভ জন্মদিন|"].map(p=>{const[n,g,s]=p.split("|");return`<button type=button class=btn data-g="${g}" data-s="${s}">${n}</button>`}).join("")}</div>
+   ${fld("greet","বেলুনের লেখা","text")}${fld("sub","নিচের ছোট লেখা","text")}${fld("note","জরুরি লেখা (বেলুনের নিচে, খালি রাখলে দেখাবে না)","text")}${fld("op","বেলুনের গাঢ়ত্ব % (৩০ = হালকা, ১০০ = গাঢ়)",'range min=30 max=100')}${fld("count","উড়ন্ত বেলুনের সংখ্যা (০–৩০)",'number min=0 max=30')}${fld("dur","রাত ১২টার পর কত সেকেন্ড দেখাবে (১৫–৬০০)",'number min=15 max=600')}${fld("from","কখন থেকে দেখাবে (বাংলাদেশ সময়)","datetime-local")}${fld("at","মূল সময় (কাউন্টডাউন শেষ)","datetime-local")}${fld("to","কখন নিজে বন্ধ হবে","datetime-local")}
+   ${chk("countdown","কাউন্টডাউন")}${chk("confetti","কনফেটি")}${chk("balloons","বেলুন")}${chk("once","সময় শেষে ওই ফোনে আর দেখাবে না")}${chk("fireworks","আতশবাজি")}${chk("lights","সুতায় ঝিকিমিকি লাইট")}
+   <div style="display:flex;gap:8px;margin-top:12px"><button type=button class="btn p" id=py_save>Save</button><button type=button class=btn id=py_test>Preview</button></div></section>`;
+  const q=k=>$("#py_"+k),K=["dur","greet","sub","note","op","count","from","at","to"],B=["once","lights","on","countdown","confetti","balloons","fireworks"];
+  K.forEach(k=>q(k).value=c[k]);B.forEach(k=>q(k).checked=c[k]);
+  m.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{q("greet").value=b.dataset.g;q("sub").value=b.dataset.s;q("on").checked=true});
+  const read=()=>{const o={};K.forEach(k=>o[k]=q(k).value);B.forEach(k=>o[k]=q(k).checked);return o};
+  q("save").onclick=async()=>{try{await call(read());toast("Saved")}catch(e){toast(e.message,1)}};
+  q("test").onclick=()=>{try{localStorage.setItem("cr_party_preview",JSON.stringify(read()))}catch(e){}window.open("/?party=preview","_blank")};
+}
 async function aiKey(){
  const call=async b=>{const r=await fetch("/api/aikey",{method:b?"POST":"GET",headers:{Authorization:"Bearer "+TK,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined,cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Request failed");return j};
  const ph=document.querySelector("#main .ph");if(!ph||document.getElementById("gk"))return;
