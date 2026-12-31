@@ -1050,6 +1050,10 @@
     C + ".sp .wv{transform:scaleY(calc(.85 + var(--lv)*.4))}" + C + ".sp .wv s:nth-child(odd){animation-duration:.5s!important}",
     C + ".sp .orb em{background:linear-gradient(145deg,#a77bff,#ff6fae)!important;animation:blob 2.4s ease-in-out infinite alternate!important}@keyframes blob{0%{border-radius:50%}50%{border-radius:44% 56% 52% 48%}100%{border-radius:55% 45% 46% 54%}}",
     C + ".sp h3{color:#ffc4e4}" + C + ":not(.sp):not(.off) h3{color:#9fe9ff}",
+    // thamun button er jayga age theke rakha, tai niche-r button ar nore na; lekha boro jayga pay
+    P + ":not([data-call=ring]):not([data-call=done]) .hush{display:block;visibility:hidden}" + P + ".sp:not([data-call=ring]):not([data-call=done]) .hush{visibility:visible}",
+    P + " nav{margin-top:auto}" + P + " .cc{flex:1 1 0;font-size:17px}" + P + " .cc div{flex-shrink:0;max-width:92%;color:#fff}",
+    P + ":has(.cc div) .orb{width:min(84px,12vh);margin:8px 0 4px}" + P + ":has(.cc div) .hd{margin-top:0!important}" + P + ":has(.cc div) .hd b{font-size:20px}" + P + ":has(.cc div) .wv{height:30px;margin:0}" + P + ":has(.cc div) .wv s{max-height:28px}",
     "@media(prefers-reduced-motion:reduce){#aip #ailv{animation:none!important}}",
   ].join("");
   var ring = function (r: number, w: number, dash: string, op: number, c?: string) { return '<circle cx="150" cy="150" r="' + r + '" fill="none" stroke="#4fe3ff" stroke-width="' + w + '" stroke-dasharray="' + dash + '" opacity="' + op + '"' + (c ? ' class="' + c + '"' : "") + "/>"; };
