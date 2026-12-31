@@ -1,6 +1,6 @@
 // উৎসব অ্যানিমেশন: কনফেটি, বেলুন, কাউন্টডাউন, আতশবাজি। সেটিং আসে /api/party থেকে।
 (() => {
-  const DEF: any = { on: true, greet: "শুভ নববর্ষ", sub: "২০২৭", from: "2026-12-31T18:00", at: "2027-01-01T00:00", to: "2027-01-02T00:00", confetti: true, balloons: true, countdown: true, fireworks: true, lights: true, op: 100, dur: 40, once: true, count: 8, note: "" };
+  const DEF: any = { on: true, greet: "শুভ নববর্ষ", sub: "২০২৭", from: "2026-12-31T18:00", at: "2027-01-01T00:00", to: "2027-01-02T00:00", confetti: true, balloons: true, countdown: false, fireworks: true, lights: true, op: 100, dur: 40, once: true, count: 8, note: "" };
   const ms = (s: string) => Date.parse(s + ":00+06:00");
   const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
   const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
@@ -162,7 +162,7 @@
   function tick() {
     if (!cfg) return;
     const t = now(), at = ms(cfg.at);
-    if (!cfg.on || done === id() || (!test && ((cfg.once && get(id())) || t < ms(cfg.from) || t > ms(cfg.to)))) return stop();
+    if (!cfg.on || done === id() || (!test && ((cfg.once && !root && get(id())) || t < ms(cfg.from) || t > ms(cfg.to)))) return stop();
     const want = t < at ? "wait" : "greet";
     if (want === "wait" && !cfg.countdown) return stop();
     if (!root) build();
@@ -174,6 +174,7 @@
     }
     const sig = want + JSON.stringify(cfg);
     if (root!.dataset.sig !== sig) {
+      if (want === "greet" && cfg.once && !test) set(id(), "1");
       root!.dataset.sig = sig; root!.querySelector(".pt-g")!.textContent = "";
       mode = want; born = t; left = false; until = want === "wait" ? at : t + cfg.dur * 1000;
       if (want === "greet" && !calm) greet();

@@ -1297,20 +1297,29 @@ async function partyView(){
   const call=async b=>{const r=await fetch("/api/party",{method:b?"POST":"GET",headers:{Authorization:"Bearer "+TK,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined,cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Request failed");return j};
   const m=$("#main");m.innerHTML="<p class=m>Loading…</p>";
   let c;try{c=(await call()).cfg}catch(e){m.textContent=e.message;return}
-  c=c||{on:true,greet:"শুভ নববর্ষ",sub:"২০২৭",from:"2026-12-31T18:00",at:"2027-01-01T00:00",to:"2027-01-02T00:00",confetti:true,balloons:true,countdown:true,fireworks:true};
-  c={lights:true,op:100,dur:40,once:true,count:8,note:"",...c};
-  const chk=(k,t)=>`<label style="display:flex;gap:10px;align-items:center;padding:8px 0"><input type=checkbox id=py_${k}>${t}</label>`,
-   fld=(k,t,type)=>`<label style="display:block;margin:10px 0">${t}<input class=inp id=py_${k} type=${type} style="width:100%"></label>`;
-  m.innerHTML=`<section class=sec style="max-width:520px"><h2>Celebration animation</h2>${chk("on","<b>চালু</b> (টিক তুলে Save দিলে সবার জন্য বন্ধ)")}
-   <div style="display:flex;gap:8px;flex-wrap:wrap">${["নববর্ষ|শুভ নববর্ষ|২০২৭","পহেলা বৈশাখ|শুভ নববর্ষ|১৪৩৪","ঈদ|ঈদ মোবারক|","বিজয় দিবস|বিজয় দিবস|১৬ ডিসেম্বর","জন্মদিন|শুভ জন্মদিন|"].map(p=>{const[n,g,s]=p.split("|");return`<button type=button class=btn data-g="${g}" data-s="${s}">${n}</button>`}).join("")}</div>
-   ${fld("greet","বেলুনের লেখা","text")}${fld("sub","নিচের ছোট লেখা","text")}${fld("note","জরুরি লেখা (বেলুনের নিচে, খালি রাখলে দেখাবে না)","text")}${fld("op","বেলুনের গাঢ়ত্ব % (৩০ = হালকা, ১০০ = গাঢ়)",'range min=30 max=100')}${fld("count","উড়ন্ত বেলুনের সংখ্যা (০–৩০)",'number min=0 max=30')}${fld("dur","রাত ১২টার পর কত সেকেন্ড দেখাবে (১৫–৬০০)",'number min=15 max=600')}${fld("from","কখন থেকে দেখাবে (বাংলাদেশ সময়)","datetime-local")}${fld("at","মূল সময় (কাউন্টডাউন শেষ)","datetime-local")}${fld("to","কখন নিজে বন্ধ হবে","datetime-local")}
-   ${chk("countdown","কাউন্টডাউন")}${chk("confetti","কনফেটি")}${chk("balloons","বেলুন")}${chk("once","সময় শেষে ওই ফোনে আর দেখাবে না")}${chk("fireworks","আতশবাজি")}${chk("lights","সুতায় ঝিকিমিকি লাইট")}
-   <div style="display:flex;gap:8px;margin-top:12px"><button type=button class="btn p" id=py_save>Save</button><button type=button class=btn id=py_test>Preview</button></div></section>`;
+  c={on:true,greet:"শুভ নববর্ষ",sub:"২০২৭",from:"2026-12-31T18:00",at:"2027-01-01T00:00",to:"2027-01-02T00:00",confetti:true,balloons:true,countdown:false,fireworks:true,lights:true,op:100,dur:40,once:true,count:8,note:"",...c};
+  const row=(k,t,h,type="checkbox",name="")=>`<label class=pr><input type=${type} id=py_${k} ${name}><span><b>${t}</b>${h?`<small>${h}</small>`:""}</span></label>`,
+   fld=(k,t,type,h="")=>`<label class=pf><span>${t}</span><input class=inp id=py_${k} type=${type}>${h?`<small>${h}</small>`:""}</label>`,
+   box=(t,x)=>`<div class="card pad pc"><h3>${t}</h3>${x}</div>`;
+  m.innerHTML=`<style>#pyw{max-width:560px}#pyw .pc{margin:0 0 14px}#pyw h3{margin:0 0 6px}#pyw small{display:block;opacity:.7;font-weight:400}#pyw .pr{display:flex;gap:12px;align-items:center;padding:10px 0;cursor:pointer}#pyw .pr input{width:22px;height:22px;flex:none}#pyw .pf{display:block;margin:12px 0}#pyw .pf .inp{width:100%}#pyw .pg{display:flex;gap:8px;flex-wrap:wrap}#pyw .pbar{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 0;background:#fff}#pyw .pbar .btn{flex:1;justify-content:center;min-height:48px}</style>
+  <div id=pyw><h2>Celebration animation</h2><p class=m id=py_state></p>
+  <div class="card pad pc"><h3>Countdown</h3><b id=py_left style="font-size:28px"></b></div>
+  ${box("New Year",`<button type=button class="btn p" id=py_ny>🎉 Fill all New Year settings</button><small>Fills the text, times and effects. Then press Save.</small>`)}
+  ${box("On / Off",row("on","Animation on","Untick and save to turn it off"))}
+  ${box("1. Pick an occasion",`<div class=pg>${["New Year|শুভ নববর্ষ|২০২৭","Pohela Boishakh|শুভ নববর্ষ|১৪৩৪","Eid|ঈদ মোবারক|","Victory Day|বিজয় দিবস|১৬ ডিসেম্বর","Birthday|শুভ জন্মদিন|"].map(p=>{const[n,g,s]=p.split("|");return`<button type=button class=btn data-g="${g}" data-s="${s}">${n}</button>`}).join("")}</div>${fld("greet","Balloon text","text")}${fld("sub","Small text below","text")}${fld("note","Important message","text","Leave empty to hide")}`)}
+  ${box("2. When to show (Bangladesh time)",`${fld("from","Start","datetime-local")}${fld("at","Main time","datetime-local","The countdown ends at this time")}${fld("to","End","datetime-local")}${fld("dur","Greeting duration (seconds)","number min=15 max=600","15 to 600")}`)}
+  ${box("3. How often",row("once","Only once","Once on each phone","radio","name=py_rep")+row("every","Every refresh","Every time the site opens during the set period","radio","name=py_rep"))}
+  ${box("4. What to include",row("balloons","Balloons")+row("countdown","Show countdown to users","If unticked, it shows only on this page")+row("confetti","Confetti")+row("fireworks","Fireworks")+row("lights","Twinkling lights on the strings")+fld("count","Number of floating balloons","number min=0 max=30","0 to 30")+fld("op","Balloon opacity","range min=30 max=100",'<span id=py_opv></span>'))}
+  <div class=pbar><button type=button class=btn id=py_test>Preview</button><button type=button class="btn p" id=py_save>Save</button></div></div>`;
   const q=k=>$("#py_"+k),K=["dur","greet","sub","note","op","count","from","at","to"],B=["once","lights","on","countdown","confetti","balloons","fireworks"];
-  K.forEach(k=>q(k).value=c[k]);B.forEach(k=>q(k).checked=c[k]);
+  K.forEach(k=>q(k).value=c[k]);B.forEach(k=>q(k).checked=c[k]);q("every").checked=!c.once;
+  const opv=()=>{q("opv").textContent=q("op").value+"%"};q("op").oninput=opv;opv();
+  const state=s=>{const t=v=>Date.parse(v+":00+06:00"),n=Date.now();q("state").textContent="Saved status: "+(!s.on?"Off":n<t(s.from)?"Not started yet":n>t(s.to)?"Ended, so not showing":"Showing now")};state(c);
+  const left=()=>{const e=q("left");if(!e)return clearInterval(tm);const s=Math.ceil((Date.parse(q("at").value+":00+06:00")-Date.now())/1000);if(!(s>0)){e.textContent="Main time has passed";return}const d=Math.floor(s/86400);e.textContent=(d?d+" days ":"")+[s/3600%24,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":")};const tm=setInterval(left,1000);left();
+  q("ny").onclick=()=>{const d=new Date(Date.now()+6*36e5),y=d.getUTCFullYear()+(d.getUTCMonth()===11?1:0);q("greet").value="শুভ নববর্ষ";q("sub").value=String(y).replace(/\d/g,n=>"০১২৩৪৫৬৭৮৯"[n]);q("from").value=(y-1)+"-12-31T18:00";q("at").value=y+"-01-01T00:00";q("to").value=y+"-01-02T00:00";["on","balloons","confetti","fireworks","lights"].forEach(k=>q(k).checked=true);left();toast("Settings filled. Now press Save")};
   m.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{q("greet").value=b.dataset.g;q("sub").value=b.dataset.s;q("on").checked=true});
   const read=()=>{const o={};K.forEach(k=>o[k]=q(k).value);B.forEach(k=>o[k]=q(k).checked);return o};
-  q("save").onclick=async()=>{try{await call(read());toast("Saved")}catch(e){toast(e.message,1)}};
+  q("save").onclick=async()=>{const o=read();if(!(o.from&&o.from<=o.at&&o.at<o.to))return toast("Fix the times: Start, then Main time, then End",1);try{await call(o);state(o);toast("Saved")}catch(e){toast(e.message,1)}};
   q("test").onclick=()=>{try{localStorage.setItem("cr_party_preview",JSON.stringify(read()))}catch(e){}window.open("/?party=preview","_blank")};
 }
 async function aiKey(){
