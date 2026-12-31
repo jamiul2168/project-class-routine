@@ -15,7 +15,7 @@
   const PIC: Record<string, HTMLImageElement> = {};
   const pic = (c: string) => { if (!PIC[c]) { PIC[c] = new Image(); PIC[c].src = "data:image/svg+xml," + encodeURIComponent(art(c)); } return PIC[c]; };
   let cfg: any = null, root: HTMLElement | null = null, cv: HTMLCanvasElement, cx: CanvasRenderingContext2D;
-  let parts: any[] = [], mode = "", until = 0, raf = 0, offset = 0, nextRocket = 0, born = 0, left = false, done = "";
+  let parts: any[] = [], mode = "", until = 0, raf = 0, offset = 0, nextRocket = 0, born = 0, left = false, done = "", fit = 1;
   const now = () => Date.now() + offset;
   const R = (a: number, b: number) => a + Math.random() * (b - a);
   const col = () => COL[(Math.random() * COL.length) | 0];
@@ -29,9 +29,9 @@
 #pty{position:fixed;inset:0;z-index:99990;pointer-events:none}#pty canvas{position:absolute;inset:0;width:100%;height:100%}
 #pty .pt-g{position:absolute;left:0;right:0;top:2%;display:flex;flex-direction:column;align-items:center;gap:6px}
 #pty .pt-w{align-items:flex-start;display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
-#pty .pt-b{position:relative;width:clamp(62px,21vw,100px);aspect-ratio:100/192;margin:0 -2px;animation:pb 3s ease-in-out infinite alternate}
+#pty .pt-b{position:relative;width:clamp(48px,17vw,84px);aspect-ratio:100/192;margin:0 -2px;animation:pb 3s ease-in-out infinite alternate}
 #pty .pt-b svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 10px #0003)}
-#pty .pt-o{position:absolute;left:0;right:0;top:2%;height:58%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:clamp(34px,11vw,54px);text-shadow:0 2px 0 #0002,0 3px 8px #0004}
+#pty .pt-o{position:absolute;left:0;right:0;top:2%;height:58%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:clamp(26px,9vw,46px);text-shadow:0 2px 0 #0002,0 3px 8px #0004}
 #pty .pt-b.pt-long{width:auto;min-width:62%;aspect-ratio:auto;padding:14px 24px;border-radius:99px;background:var(--c);color:#fff;font-size:28px;font-weight:700}
 #pty .pt-s i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff3b0;box-shadow:0 0 6px 3px #ffc400bb;animation:tw 1s ease-in-out infinite alternate}
 #pty .pt-w:nth-child(n+2){margin-top:-34px}#pty .pt-w:nth-child(odd) .pt-b:nth-child(even),#pty .pt-w:nth-child(even) .pt-b:nth-child(odd){margin-top:16px}
@@ -39,6 +39,7 @@
 #pty .pt-grp .pt-y{margin-top:0;position:relative}#pty .pt-y+.pt-n{position:relative;margin-top:18px}#pty .pt-y+.pt-n::before{content:"";position:absolute;left:50%;bottom:100%;height:19px;border-left:1.5px solid #a66a00}
 #pty .pt-d{position:absolute;left:46%;top:97%;transform:translateX(-50%);width:40px;height:44px;border-radius:12px;background:#fff;color:#111;border:3px solid;display:grid;place-items:center;font-size:27px;font-weight:700;box-shadow:0 4px 12px #0003,0 0 12px #ffc40088}
 #pty .pt-n{max-width:80vw;padding:8px 18px;border-radius:14px;background:#fffe;color:#222;font-weight:700;text-align:center;border:1px solid #ffc400;box-shadow:0 0 16px #ffc40088}
+#pty .pt-air{position:absolute;left:45%;top:66%;width:10%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 8px 4px #fffa;opacity:0}
 @keyframes tw{from{opacity:.25}to{opacity:1}}
 #pty .pt-y{margin-top:8px;padding:2px 26px;border-radius:99px;background:#178a1f;color:#fff;font-weight:700;font-size:34px;border-bottom:4px solid #ffc400}
 #pty .pt-p{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;white-space:nowrap}
@@ -91,16 +92,24 @@
       if (cfg.sub && !hang) add("div", "pt-y", cfg.sub, grp);
       if (cfg.note) add("div", "pt-n", cfg.note, grp);
     }
+    // স্ক্রিনে না ধরলে পুরোটা একসাথে ছোট হবে (নিচে কাউন্টডাউন/বোতামের জায়গা রেখে)
+    const el = g as HTMLElement;
+    fit = Math.min(1, (innerHeight - el.offsetTop - 150) / el.offsetHeight);
+    el.style.transformOrigin = "50% 0"; el.style.scale = String(fit);
     // একটা একটা করে নিচ থেকে উঠবে
-    Array.from(g.querySelectorAll<HTMLElement>(".pt-b,.pt-y,.pt-grp")).filter(e => e.matches(".pt-grp") || !e.closest(".pt-grp")).forEach((e, i) => e.animate([{ translate: "0 100vh" }, { translate: "0 -14px", offset: 0.85 }, { translate: "0 0" }], { duration: 1500, delay: i * 600, easing: "ease-out", fill: "backwards" }));
+    Array.from(g.querySelectorAll<HTMLElement>(".pt-b,.pt-y,.pt-grp")).filter(e => e.matches(".pt-grp") || !e.closest(".pt-grp")).forEach((e, i) => e.animate([{ translate: `0 ${100 / fit}vh` }, { translate: "0 -14px", offset: 0.85 }, { translate: "0 0" }], { duration: 1500, delay: i * 600, easing: "ease-out", fill: "backwards" }));
   }
-  // হাওয়া ফুরানোর মতো ছোট হতে হতে এঁকেবেঁকে ওপরে চলে যাবে
+  // প্রতিটা বেলুন আলাদা হয়ে, ফুস করে হাওয়া ছাড়তে ছাড়তে, চুপসে ওপরে উড়ে যাবে
   function fly() {
-    root?.querySelectorAll<HTMLElement>(".pt-g .pt-b, .pt-g .pt-y, .pt-grp").forEach((e, i) => {
-      if (!e.classList.contains("pt-grp") && e.closest(".pt-grp")) return;
-      const d = i % 2 ? -1 : 1, end = e.classList.contains("pt-grp") ? 0.8 : 0.3;
-      const step = (k: number) => ({ translate: `${k === 5 ? 0 : d * (k % 2 ? 46 : -46)}px ${-k * 24}vh`, rotate: `${d * (k % 2 ? 18 : -18)}deg`, scale: String(1 - (1 - end) * (k / 5)) });
-      e.animate([{ translate: "0 0", rotate: "0deg", scale: "1" }, step(1), step(2), step(3), step(4), step(5)], { duration: 3200, delay: (i % 6) * 250, easing: "ease-in", fill: "forwards" });
+    root?.querySelectorAll<HTMLElement>(".pt-tie, .pt-y, .pt-n").forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: "forwards" }));
+    root?.querySelectorAll<HTMLElement>(".pt-g .pt-b").forEach((e, i) => {
+      const d = i % 2 ? -1 : 1, delay = (i % 10) * 150;
+      const path = [[0, 0, 0, 1, 1], [0, 1, -8, 1.12, 0.9], [50, -14, 40, 0.85, 0.95], [-60, -32, -45, 0.75, 0.8], [65, -55, 60, 0.6, 0.7], [-45, -85, -50, 0.45, 0.55], [20, -135, 25, 0.3, 0.4]];
+      e.animate(path.map(([x, y, r, sx, sy]) => ({ translate: `${d * x}px ${y / fit}vh`, rotate: `${d * r}deg`, scale: `${sx} ${sy}` })), { duration: 3200, delay, easing: "ease-in", fill: "forwards" });
+      for (let k = 0; k < 3; k++) {
+        const air = document.createElement("span"); air.className = "pt-air"; e.appendChild(air);
+        air.animate([{ opacity: 0.9, translate: "0 0", scale: "1" }, { opacity: 0, translate: `${(k - 1) * 120}% 500%`, scale: "3" }], { duration: 450, delay: delay + k * 150, iterations: 5 });
+      }
     });
   }
   function burst(x: number, y: number) {
@@ -117,7 +126,7 @@
     if (live && !document.hidden) {
       const party = mode === "greet";
       if (cfg.confetti && Math.random() < (party ? 0.5 : 0.12)) parts.push({ k: "c", x: R(0, W), y: -10, vx: R(-0.6, 0.6) * s, vy: R(1, 2.5) * s, c: col(), r: R(3, 6) * s, a: R(0, 6) });
-      if (cfg.balloons && !party && parts.filter(p => p.k === "b").length < cfg.count && Math.random() < (party ? 0.08 : 0.02)) parts.push({ k: "pt-b", x: R(0, W), y: H + 60 * s, vx: 0, vy: -R(1, 2) * s, c: col(), r: R(18, 28) * s, a: R(0, 6) });
+      if (cfg.balloons && !party && parts.filter(p => p.k === "b").length < cfg.count && Math.random() < (party ? 0.08 : 0.02)) parts.push({ k: "b", x: R(0, W), y: H + 60 * s, vx: 0, vy: -R(1, 2) * s, c: col(), r: R(18, 28) * s, a: R(0, 6) });
       if (party && cfg.fireworks) {
         if (t > born + 800 && t > nextRocket) { parts.push({ k: "r", x: R(0.15, 0.85) * W, y: H, vx: 0, vy: -H / 55, c: "#ffd66b", top: R(0.08, 0.45) * H }); nextRocket = t + R(350, 800); }
         for (const x of [0.07, 0.93]) for (let i = 0; i < 3; i++) parts.push({ k: "f", x: x * W, y: H * 0.8, vx: R(-3, 3) * s, vy: R(-6, 1) * s, c: Math.random() < 0.5 ? "#ffd23f" : "#fff6c2", life: R(12, 28), r: 1.4 * s });
