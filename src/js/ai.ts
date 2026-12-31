@@ -599,14 +599,19 @@
     document.querySelectorAll(".show").forEach(function (o) { var x = o.querySelector('button.close,button[id$="x"],button[id$="x2"]') as HTMLElement | null; if (x) x.click(); });
     setGroup(group);
     mini(true);
-    if (name === "home") return true;
+    if (name === "home") { setTimeout(function () { window.scrollTo({ top: 0, behavior: "smooth" }); }, 120); return true; }
     var day = $("d") as HTMLInputElement;
     if (name === "routine" && day && /^\d{4}-\d\d-\d\d$/.test(date || "")) { day.value = date!; day.dispatchEvent(new Event("change")); }
     else $(open[name]).click();
     return true;
   }
   (window as any).__crScreen = showScreen;
+  function saysHome(text: string) {
+    var s = text.toLowerCase().normalize("NFC").replace(/[।.,!?]/g, " ");
+    return new RegExp("(^|\\s)(হোম ?পেজ|হোম ?পেইজ|হোমপেজ|হোমে|হোম|home ?page|home)(ে|এ)?(?!\\s*(work|ওয়ার্ক))(\\s|$)".normalize("NFC")).test(s);
+  }
   function intent(text: string): string[] {
+    if (saysHome(text)) return ["home", ""];
     var s = text.toLowerCase().normalize("NFC"), has = function (r: string) { return new RegExp(r.normalize("NFC")).test(s); };
     var list = [["exam", "পরীক্ষা|এক্সাম|exam|porikkha"], ["homework", "হোমওয়ার্ক|বাড়ির কাজ|homework"], ["notices", "নোটিশ|নোটিস|notice"], ["weekly_routine", "সাপ্তাহিক|পুরো সপ্তাহ|weekly"], ["main_routine", "মেইন রুটিন|main routine"], ["cover_page", "কভার পেজ|cover page|টুলস|tools"], ["group_links", "গ্রুপ লিংক|group link"], ["memories", "গ্যালারি|মেমোরি|gallery|memor"], ["teachers", "শিক্ষক|টিচার|স্যার|ম্যাডাম|teacher|(^|\\s)sir|madam"], ["numbers", "নম্বর|নাম্বার|number"], ["prayer", "নামাজ|namaz|namaj"], ["gpa", "জিপিএ|gpa"], ["joke", "জোক|joke"], ["routine", "ক্লাস|রুটিন|class|routine"]];
     for (var i = 0; i < list.length; i++) if (has(list[i][1])) {
@@ -616,36 +621,168 @@
     return [];
   }
   (window as any).__crIntent = intent;
-  // voice diye click / scroll. Pathano, muche fela, logout jatiyo button AI chape na.
-  var RISKY = /delete|remove|logout|log out|sign out|submit|send|pay|reset|মুছ|ডিলিট|পাঠা|জমা|লগ ?আউট/i;
-  function targets() {
-    var out: { el: any; label: string }[] = [];
-    Array.prototype.forEach.call(document.body.querySelectorAll("*"), function (el: any) {
-      if (el.closest("#aip,#aib") || !el.getClientRects().length || el.disabled) return;
-      var st = getComputedStyle(el);
-      if (st.visibility === "hidden") return;
-      var hit = el.matches("button,a[href],summary,select,input[type=checkbox],input[type=radio],[role=button],[role=tab],[onclick]") ||
-        (st.cursor === "pointer" && getComputedStyle(el.parentElement).cursor !== "pointer");
-      if (!hit || (el.form && el.type === "submit")) return;
-      var label = String(el.getAttribute("aria-label") || el.innerText || el.title || el.value || "").replace(/\s+/g, " ").trim().slice(0, 60);
-      if (label && !RISKY.test(label)) out.push({ el: el, label: label });
-    });
-    return out;
+  // voice diye click / scroll / lekha / bachai.
+  // BLOCK: AI kokhono chape na. ASK: user mukhe "হ্যাঁ" bolle tobei. TAP: browser hat-er chhoa chay.
+  var BLOCK = /delete|remove|logout|log out|sign out|pay|reset|মুছ|ডিলিট|সরান|লগ ?আউট/i;
+  var ASK = /submit|send|upload|পাঠা|পাঠান|জমা|আপলোড/i;
+  var FIELD = "textarea,select,input:not([type=hidden]):not([type=file]):not([type=password]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset])";
+  var pending: any = null, tapBtn: any = null, tapTimer: any;
+  function norm(s: string) { return String(s).normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim(); }
+  function shown(el: any) { return !!el.getClientRects().length && getComputedStyle(el).visibility !== "hidden"; }
+  // screen-er majhkhane kono popup thakle shudhu tar bhitorei kaj hobe
+  function topLayer(): any {
+    var el: any = document.elementFromPoint(window.innerWidth / 2, window.innerHeight * 0.45);
+    for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      if (el.id === "aip" || el.id === "aib") return null;
+      var r = el.getBoundingClientRect();
+      if (getComputedStyle(el).position === "fixed" && r.width >= window.innerWidth * 0.9 && r.height >= window.innerHeight * 0.6) return el;
+    }
+    return null;
   }
-  function pageAct(action: string, label: string) {
-    mini(true);
+  function fieldName(el: any) {
+    var l = el.labels && el.labels[0], t = el.getAttribute("aria-label") || "";
+    if (!t && l) { var c = l.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll("input,select,textarea"), function (x: any) { x.remove(); }); t = c.textContent; }
+    return String(t || el.placeholder || el.name || el.id || "field").replace(/\s+/g, " ").trim().slice(0, 60);
+  }
+  // eki naam-er ekadhik jinis thakle (1), (2) ... jora hoy
+  function numbered(list: { el: any; label: string; base: string }[]) {
+    var count: any = {}, at: any = {};
+    list.forEach(function (t) { var k = norm(t.base); count[k] = (count[k] || 0) + 1; });
+    list.forEach(function (t) { var k = norm(t.base); at[k] = (at[k] || 0) + 1; t.label = count[k] > 1 ? t.base + " (" + at[k] + ")" : t.base; });
+    return list;
+  }
+  function targets(root: any) {
+    var out: { el: any; label: string; base: string }[] = [];
+    Array.prototype.forEach.call(root.querySelectorAll("*"), function (el: any) {
+      if (el.closest("#aip,#aib,#aitap") || el.disabled || el.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,select") || !shown(el)) return;
+      var st = getComputedStyle(el);
+      var hit = el.matches("button,a[href],summary,input[type=checkbox],input[type=radio],input[type=button],input[type=submit],[role=button],[role=tab],[onclick]") ||
+        (st.cursor === "pointer" && getComputedStyle(el.parentElement).cursor !== "pointer");
+      if (!hit) return;
+      var label = String(el.getAttribute("aria-label") || el.innerText || el.title || el.value || (el.labels && el.labels[0] && el.labels[0].innerText) || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      if (label && !BLOCK.test(label)) out.push({ el: el, label: label, base: label });
+    });
+    return numbered(out);
+  }
+  function fields(root: any) {
+    var out: { el: any; label: string; base: string }[] = [];
+    Array.prototype.forEach.call(root.querySelectorAll(FIELD), function (el: any) {
+      if (el.closest("#aip,#aib") || el.disabled || el.readOnly || !shown(el)) return;
+      var n = fieldName(el); out.push({ el: el, label: n, base: n });
+    });
+    return numbered(out);
+  }
+  function about(el: any) {
+    var c = el.parentElement, h: any = null;
+    for (var i = 0; c && i < 4 && !h; i++, c = c.parentElement) h = c.querySelector("h2,h3,h4,b,strong");
+    return h ? String(h.textContent).replace(/\s+/g, " ").trim().slice(0, 30) : "";
+  }
+  function match(all: { el: any; label: string; base: string }[], label: string) {
+    var want = norm(label);
+    if (!want) return [];
+    var f = all.filter(function (t) { return norm(t.label) === want; });
+    if (!f.length) f = all.filter(function (t) { return norm(t.base) === want; });
+    if (!f.length) f = all.filter(function (t) { return norm(t.label).indexOf(want) >= 0; });
+    return f;
+  }
+  function listing(root: any) {
+    var t = targets(root), seen: any = {};
+    var names = t.slice(0, 200).map(function (x) { var a = x.label !== x.base ? about(x.el) : ""; return x.label + (a && a !== x.base ? " [" + a + "]" : ""); });
+    var boxes = fields(root).map(function (x) {
+      if (x.el.tagName === "SELECT") return x.label + " = " + (x.el.selectedOptions[0] ? x.el.selectedOptions[0].text : "") + " {options: " + Array.prototype.map.call(x.el.options, function (o: any) { return o.text; }).join(" / ") + "}";
+      return x.label + " (" + (x.el.type || "text") + ", " + (x.el.value ? "filled" : "empty") + ")";
+    });
+    return "buttons: " + names.join(" | ") + (t.length > 200 ? " | (+" + (t.length - 200) + " more)" : "") + (boxes.length ? "\nfields: " + boxes.join(" | ") : "");
+  }
+  function setValue(el: any, v: string) {
+    var proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(el, v);
+    el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function fill(el: any, value: string) {
+    el.scrollIntoView({ block: "center" });
+    if (el.tagName === "SELECT") {
+      var opts: any[] = Array.prototype.slice.call(el.options), want = norm(value);
+      var o = opts.filter(function (x) { return norm(x.text) === want || norm(x.value) === want; })[0];
+      if (!o) { var near = opts.filter(function (x) { return want && norm(x.text).indexOf(want) >= 0; }); if (near.length === 1) o = near[0]; }
+      if (!o) return "no such option. options: " + opts.map(function (x) { return x.text; }).join(" | ");
+      setValue(el, o.value); return "selected " + o.text;
+    }
+    var v = String(value);
+    // shudhu shongkha hole bangla digit ke english kora
+    if (/^[০-৯\d\s.:+\-]+$/.test(v)) v = v.replace(/[০-৯]/g, function (d) { return String("০১২৩৪৫৬৭৮৯".indexOf(d)); });
+    if (el.maxLength > 0) v = v.slice(0, el.maxLength);
+    el.focus({ preventScroll: true }); setValue(el, v); el.blur();
+    if (v && !el.value) return "the field did not accept this value" + (el.type === "time" ? "; use 24 hour HH:MM" : el.type === "date" ? "; use YYYY-MM-DD" : "");
+    return "written";
+  }
+  function needsTap(el: any) {
+    var a = el.closest("a");
+    if (a && (a.target === "_blank" || /^(tel:|https?:\/\/wa\.me)/.test(a.getAttribute("href") || ""))) return true;
+    if (el.matches("#shd,#wvsh,#ivs") || el.querySelector("input[type=file]")) return true;
+    return /share|শেয়ার|copy|কপি|upload a|upload photos|নতুন ট্যাবে/i.test(String(el.getAttribute("aria-label") || el.innerText || ""));
+  }
+  function noTap() { clearTimeout(tapTimer); if (tapBtn) tapBtn.remove(); tapBtn = null; }
+  function askTap(el: any, label: string) {
+    noTap();
+    var b = tapBtn = document.createElement("button");
+    b.type = "button"; b.id = "aitap"; b.textContent = "👆 এখানে চাপুন: " + label;
+    b.style.cssText = "position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom,0px));margin:auto;max-width:420px;z-index:2147483647;padding:18px;border:2px solid #fff;border-radius:18px;background:#4f46e5;color:#fff;font-family:inherit;font-size:17px;font-weight:700;line-height:1.4;box-shadow:0 12px 40px rgba(0,0,0,.45);cursor:pointer";
+    b.onclick = function (ev: any) { ev.stopPropagation(); noTap(); if (el.isConnected) el.click(); };
+    document.body.appendChild(b);
+    tapTimer = setTimeout(noTap, 30000);
+  }
+  // user-er mukher sob kotha (ei call-e)
+  function userSaid() { return live && live.turns ? live.turns.filter(function (t: any) { return t.me; }).map(function (t: any) { return t.t; }).join(" ") : ""; }
+  function agreed(text: string) {
+    var s = " " + text.normalize("NFC").toLowerCase().replace(/[।.,!?]/g, " ").replace(/\s+/g, " ") + " ";
+    if (/ (না|নাহ|থাক|দাঁড়াও|বাদ|no|na|nah|don'?t|cancel|wait) /.test(s)) return false;
+    return / (হ্যাঁ|হ্যা|হাঁ|জি|জ্বি|yes|yeah|ha|haa|hae|hya|ji|confirm|কনফার্ম) /.test(s.normalize("NFC"));
+  }
+  function pageAct(action: string, label: string, value?: string) {
+    mini(true); noTap();
+    var layer = topLayer(), root = layer || document.body;
     if (action === "scroll_down" || action === "scroll_up") {
-      window.scrollBy({ top: (action === "scroll_up" ? -1 : 1) * window.innerHeight * 0.7, behavior: "smooth" });
+      var dir = action === "scroll_up" ? -1 : 1, box2: any = null, best = 0;
+      if (layer) {
+        [layer].concat(Array.prototype.slice.call(layer.querySelectorAll("*"))).forEach(function (e: any) {
+          if (e.scrollHeight <= e.clientHeight + 4 || !/auto|scroll/.test(getComputedStyle(e).overflowY)) return;
+          var area = e.clientWidth * e.clientHeight; if (area > best) { best = area; box2 = e; }
+        });
+        if (!box2) return "nothing to scroll in this popup";
+      }
+      var sc: any = box2 || document.scrollingElement || document.documentElement;
+      if (dir < 0 ? sc.scrollTop <= 1 : sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1) return "already at the " + (dir < 0 ? "top" : "bottom");
+      (box2 || window).scrollBy({ top: dir * (box2 ? box2.clientHeight : window.innerHeight) * 0.7, behavior: "smooth" });
       return "scrolled";
     }
-    var all = targets(), names = all.map(function (t) { return t.label; }).slice(0, 80);
-    if (action !== "click") return "items on screen: " + names.join(" | ");
-    var norm = function (s: string) { return s.normalize("NFC").toLowerCase().trim(); }, want = norm(label);
-    var found = all.filter(function (t) { return norm(t.label) === want; });
-    if (!found.length && want) found = all.filter(function (t) { return norm(t.label).indexOf(want) >= 0; });
-    if (!found.length) return "not found. items on screen: " + names.join(" | ");
-    found[0].el.scrollIntoView({ block: "center" }); found[0].el.click();
-    return "clicked " + found[0].label;
+    if (action === "type" || action === "select") {
+      var boxes = fields(root), hit = match(boxes, label);
+      if (!hit.length) return "field not found. " + listing(root);
+      if (hit.length > 1) return "several fields match, ask which one: " + hit.map(function (t) { return t.label; }).join(" | ");
+      pending = null;
+      return fill(hit[0].el, value || "");
+    }
+    if (action !== "click") return listing(root);
+    var found = match(targets(root), label);
+    if (!found.length) {
+      var off = Array.prototype.filter.call(root.querySelectorAll("button:disabled"), function (b: any) { return shown(b) && norm(b.innerText).indexOf(norm(label)) >= 0; });
+      return (off.length ? "that button is disabled: a required field is missing or wrong (for feedback the roll must match the student list of the chosen group). " : "not found. ") + listing(root);
+    }
+    if (found.length > 1) return "several items match, ask the user which one, then click with its number: " + found.map(function (t) { return t.label + (about(t.el) ? " [" + about(t.el) + "]" : ""); }).join(" | ");
+    var el: any = found[0].el, name = found[0].label;
+    el.scrollIntoView({ block: "center" });
+    if (ASK.test(name) || (el.form && el.type === "submit")) {
+      var snap = fields(root).map(function (t) { return t.el.value; }).join("\u0001"), said = userSaid();
+      if (!pending || pending.el !== el || pending.snap !== snap || Date.now() - pending.at > 60000 || !agreed(said.slice(pending.said))) {
+        pending = { el: el, snap: snap, at: Date.now(), said: said.length };
+        return "NOT sent yet. Tell the user exactly what will be sent and ask হ্যাঁ or না. Only after they say yes, call click on the same label again.";
+      }
+      pending = null;
+    }
+    if (needsTap(el)) { askTap(el, name); return "NOT done yet: the browser needs a real finger tap. A big button is now on screen; ask the user to tap it."; }
+    el.click();
+    return "clicked " + name;
   }
   (window as any).__crAct = pageAct;
   // gaan: voice screen er bhitorei YouTube player, tokhon mic bondho thake
@@ -889,6 +1026,32 @@
     "#aip.mini #ailv .hd{flex-direction:row;justify-content:space-between;margin-top:0!important}#aip.mini #ailv .hd b{font-size:15px}#aip.mini #ailv nav{padding-bottom:0}#aip.mini #ailv nav button::after{display:none}#aip.mini #ailv nav button,#aip.mini #ailv nav button.end{width:44px;height:44px}",
   ].join("");
   document.head.appendChild(jv);
+
+  // One UI style call screen + ambient glow (awaz er sathe boro hoy)
+  var P = "#aip:not(.mini) #ailv";
+  jv.textContent += [
+    "@property --am{syntax:'<percentage>';inherits:false;initial-value:0%}@keyframes amb{to{--am:100%}}",
+    C + "{background:radial-gradient(circle at calc(10% + var(--am)*.6) 12%,rgba(62,110,255,.55),transparent 48%),radial-gradient(circle at calc(95% - var(--am)*.5) 45%,rgba(150,80,230,.42),transparent 46%),radial-gradient(circle at calc(30% + var(--am)*.4) 100%,rgba(0,170,160,.42),transparent 55%),#0b0d17!important;animation:amb 9s ease-in-out infinite alternate}",
+    C + " .hd b{font-size:32px;font-weight:600;letter-spacing:0}" + C + " .hd span{color:#c3c8dc}",
+    C + " .orb em{background:linear-gradient(145deg,#6f9bff,#7b5cd6)!important;box-shadow:0 0 0 calc(10px + var(--lv)*24px) rgba(130,150,255,.16),0 0 calc(40px + var(--lv)*70px) rgba(120,130,255,.5)!important}",
+    C + "[data-call=ring] .orb::before," + C + "[data-call=ring] .orb::after{border-color:rgba(190,200,255,.6)}",
+    C + " h3{color:#c3c8dc}" + C + " .wv s{background:#a9bdff}",
+    C + " .cc div," + C + " .np{background:rgba(255,255,255,.09);border:0;border-radius:24px}" + C + " .cc div.me{background:rgba(111,155,255,.32);color:#fff}",
+    C + " .vg button{border:0;background:rgba(255,255,255,.1)}" + C + " .vg button[aria-pressed=true]{background:#fff;color:#14172a}",
+    P + " nav{align-self:center;width:min(360px,calc(100% - 24px));box-sizing:border-box;justify-content:space-around;align-items:center;gap:10px;padding:18px 14px 34px;margin-bottom:12px;border-radius:36px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}",
+    C + " nav button{background:rgba(255,255,255,.13)}" + C + " nav button[aria-pressed=true]{background:#fff}" + C + " nav button[aria-pressed=true] svg{stroke:#14172a}",
+    C + " nav button.end{background:#f0354b}",
+    P + " nav button.end{width:108px;height:64px;border-radius:32px}",
+    P + "[data-call=ring] nav{width:160px}",
+    // shona (listening, class "") ar bola (speaking, class "sp") alada
+    C + " .wv{height:56px;align-items:center;gap:6px}" + C + " .wv s{width:8px!important;border-radius:8px}",
+    C + ":not(.sp):not(.off) .wv s{height:8px!important;background:#7fe3ff;animation:hear 1.4s ease-in-out infinite!important}" + C + " .wv s:nth-child(3n+2){animation-delay:.18s!important}" + C + " .wv s:nth-child(3n){animation-delay:.36s!important}@keyframes hear{50%{transform:translateY(-7px);opacity:.55}}",
+    C + ".sp .wv s{height:44px!important;background:linear-gradient(#6fb4ff,#a77bff,#ff7ac3);animation:talk .7s ease-in-out infinite alternate!important}@keyframes talk{from{transform:scaleY(.2)}to{transform:scaleY(1)}}",
+    C + ".sp .wv{transform:scaleY(calc(.85 + var(--lv)*.4))}" + C + ".sp .wv s:nth-child(odd){animation-duration:.5s!important}",
+    C + ".sp .orb em{background:linear-gradient(145deg,#a77bff,#ff6fae)!important;animation:blob 2.4s ease-in-out infinite alternate!important}@keyframes blob{0%{border-radius:50%}50%{border-radius:44% 56% 52% 48%}100%{border-radius:55% 45% 46% 54%}}",
+    C + ".sp h3{color:#ffc4e4}" + C + ":not(.sp):not(.off) h3{color:#9fe9ff}",
+    "@media(prefers-reduced-motion:reduce){#aip #ailv{animation:none!important}}",
+  ].join("");
   var ring = function (r: number, w: number, dash: string, op: number, c?: string) { return '<circle cx="150" cy="150" r="' + r + '" fill="none" stroke="#4fe3ff" stroke-width="' + w + '" stroke-dasharray="' + dash + '" opacity="' + op + '"' + (c ? ' class="' + c + '"' : "") + "/>"; };
   box.querySelector(".orb")!.innerHTML = '<svg viewBox="0 0 300 300" aria-hidden="true">' + ring(144, 1, "2 8", .6) + ring(130, 3, "180 40 60 40", .9, "a") + ring(112, 10, "3 9", .45, "b") + ring(92, 1, "none", .5) + ring(78, 6, "90 32", .8, "a") + "</svg><em></em>";
   box.querySelector(".hd b")!.textContent = "ক্লাস সহায়ক";
@@ -921,6 +1084,7 @@
     var l = live; live = null;
     box.removeAttribute("data-call"); stayAwake(false);
     if (l) unring(l);
+    noTap(); pending = null;
     stopSong();
     mini(false);
     saveLive(l); beat(l, 1);
@@ -1105,7 +1269,7 @@
             ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: control(String((x.args || {}).action || "")) } }] } }));
             return;
           }
-          if (x.name === "stop_song" || (song && !(/^play_(my_)?song$/.test(x.name) && (song.listen || /চালাও|বাজাও|প্লে|অন্য|\bplay\b|chalao|bajao/i.test(song.heard))))) {
+          if (x.name === "stop_song" || (song && !(x.name === "show_screen" && (x.args || {}).screen === "home") && !(/^play_(my_)?song$/.test(x.name) && (song.listen || /চালাও|বাজাও|প্লে|অন্য|\bplay\b|chalao|bajao/i.test(song.heard))))) {
             // gaan er lyrics shune onno kono kaj jeno na hoy
             if (x.name === "stop_song") stopSong();
             me.shown = true;
@@ -1118,7 +1282,7 @@
           }
           if (x.name === "page_action") {
             me.shown = true;
-            var done = pageAct(String((x.args || {}).action || "list"), String((x.args || {}).label || ""));
+            var done = pageAct(String((x.args || {}).action || "list"), String((x.args || {}).label || ""), String((x.args || {}).value ?? ""));
             ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: done } }] } }));
           }
           if (x.name === "play_song") {
@@ -1145,6 +1309,7 @@
           if (x.name !== "show_screen") return;
           me.shown = true;
           var grp = (x.args || {}).group || lastGroup(me) || curGroup();
+          if ((x.args || {}).screen === "home") stopSong();
           var ok = showScreen((x.args || {}).screen, (x.args || {}).date, grp);
           ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: ok ? "shown on screen" + (grp ? " for group " + grp : "") : "could not open it" } }] } }));
         });
@@ -1155,6 +1320,7 @@
             (song.el.querySelector(".hear") as HTMLElement).textContent = "শুনলাম: " + song.heard.slice(-40);
             if (/(কল|ফোন)\s*(টা\s*)?(কেটে|কাটো|কাটেন|রাখো|রাখেন)|\b(call|phone)\s*(ta\s*)?(kete|kato|rakho)/i.test(song.heard)) return endLive("", true);
             if (/গান\s*(টা\s*)?(বন্ধ|থামা|থামো)|স্টপ|স্টাপ|ইস্টপ|सटॉप|स्टॉप|स्टाप|সং\s*(টা\s*)?বন্ধ|\bstop|\b(gan|gaan)\s*(ta\s*)?(bondho|bondo|thamao|thamo)/i.test(song.heard)) stopSong();
+            else if (saysHome(song.heard)) { stopSong(); showScreen("home"); }
             else if (/পরের\s*গান|নেক্সট|\bnext\b|porer\s*(gan|gaan)/i.test(song.heard)) control("next");
             else if (/পজ|একটু\s*থাম|\bpause\b/i.test(song.heard)) control("pause");
             else if (song.paused && /(আবার|গান)\s*(টা\s*)?(চালাও|চালু)|\bresume\b|\b(gan|gaan|abar)\s*(calao|chalao|calu|chalu)/i.test(song.heard)) control("resume");
@@ -1181,7 +1347,7 @@
         if (want && want !== me.voice) return switchVoice(want);
         if (c.turnComplete) {
           var last = me.turns.filter(function (t: any) { return t.me; }).pop();
-          if (!song && !me.shown && last && !last.done) { var w = intent(last.t); if (/কাকে বলে|সংজ্ঞা|সূত্র|চিত্র|ম্যাথমেটিক্যাল|ব্যাখ্যা|kake bole|definition|diagram/i.test(last.t)) showAnswer(last.t); else if (w.length) showScreen(w[0], w[1], spokenGroup(last.t) || curGroup()); }
+          if (!song && !me.shown && last && !last.done && !/লেখ|লিখ|বসা|সিলেক্ট|বাছ|পাঠা|চাপ|নামাও|উঠাও|হ্যাঁ|\b(type|likh|bosao|select|click|scroll|send|submit)/i.test(last.t.normalize("NFC"))) { var w = intent(last.t); if (/কাকে বলে|সংজ্ঞা|সূত্র|চিত্র|ম্যাথমেটিক্যাল|ব্যাখ্যা|kake bole|definition|diagram/i.test(last.t)) showAnswer(last.t); else if (w.length) showScreen(w[0], w[1], spokenGroup(last.t) || curGroup()); }
           if (last && !last.done && hangWords(last.t)) goodbye(me);
           if (last) last.done = true;
           me.shown = false;
