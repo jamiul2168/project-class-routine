@@ -1136,9 +1136,18 @@
   }
   function gain(ac: any) { var g = ac.createGain(); g.gain.value = 0.08; g.connect(ac.destination); return g; }
   function ringStart(me: any) {
-    var out = gain(me.ac), burst = function () { var t = me.ac.currentTime + 0.05; tone(me.ac, out, [400, 450], t, 0.4); tone(me.ac, out, [400, 450], t + 0.6, 0.4); };
+    // asol phone call er "tuuut ... tuuut": lomba ek-ta sur, norom shuru-shesh, phone line er moto filter
+    var out = me.ac.createGain(), lp = me.ac.createBiquadFilter();
+    out.gain.value = 1; lp.type = "lowpass"; lp.frequency.value = 1200;
+    out.connect(lp); lp.connect(me.ac.destination);
+    var burst = function () {
+      var t = me.ac.currentTime + 0.05, env = me.ac.createGain();
+      env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(0.09, t + 0.03);
+      env.gain.setValueAtTime(0.09, t + 0.97); env.gain.linearRampToValueAtTime(0, t + 1);
+      env.connect(out); tone(me.ac, env, [400, 425, 450], t, 1);
+    };
     burst();
-    var timer = setInterval(burst, 2400);
+    var timer = setInterval(burst, 3000);
     me.ringAt = Date.now();
     me.ringStop = function () { clearInterval(timer); out.disconnect(); };
   }
