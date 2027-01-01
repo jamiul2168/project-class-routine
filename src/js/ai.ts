@@ -372,6 +372,44 @@
     x.onclick = function () { if (busy) return; hist.length = h0; w.parentNode.remove(); ask(text, true, img); };
     box.appendChild(x);
   }
+  // chobir khali ghore "kolom" diye lekha. box = [ymin,xmin,ymax,xmax], 0-1000
+  var pen: any = null;
+  // site er nijer Shurjo font; na pele 4s por sadharon font ei lekha hobe
+  function penFont() {
+    var wait = (document as any).fonts.load("32px 'ShurjoWeb'", "অআক abc 123");
+    return Promise.race([wait, new Promise(function (ok) { setTimeout(ok, 4000); })]).catch(function () {});
+  }
+  function drawFill(into, img, fill) {
+    var im = new Image();
+    im.onload = function () {
+      penFont().then(function () {
+        var c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+        var x = c.getContext("2d"); x.drawImage(im, 0, 0);
+        x.fillStyle = "#14329a"; x.textBaseline = "middle"; x.textAlign = "center";
+        fill.forEach(function (f) {
+          var top = f.box[0] * c.height / 1000, left = f.box[1] * c.width / 1000;
+          var h = f.box[2] * c.height / 1000 - top, wd = f.box[3] * c.width / 1000 - left;
+          var size = Math.max(10, Math.min(h * 0.7, c.width / 28)), lines: string[] = [];
+          // ghore na atle lekha choto kore ar line bhenge
+          for (;;) {
+            x.font = size + "px 'ShurjoWeb', sans-serif"; lines = [""];
+            f.text.split(/\s+/).forEach(function (word) {
+              var i = lines.length - 1, next = lines[i] ? lines[i] + " " + word : word;
+              if (lines[i] && x.measureText(next).width > wd * 0.94) lines.push(word); else lines[i] = next;
+            });
+            if (size <= 10 || (lines.length * size * 1.2 <= h && lines.every(function (s) { return x.measureText(s).width <= wd * 0.94; }))) break;
+            size -= 1;
+          }
+          lines.forEach(function (s, i) { x.fillText(s, left + wd / 2, top + h / 2 + (i - (lines.length - 1) / 2) * size * 1.2, wd); });
+        });
+        var url = c.toDataURL("image/jpeg", 0.92);
+        var pic = new Image(); pic.src = url; pic.alt = "পূরণ করা ছবি"; pic.style.cssText = "display:block;max-width:100%;border-radius:8px;margin-top:8px";
+        var a = document.createElement("a"); a.href = url; a.download = "puron-kora.jpg"; a.textContent = "ছবি ডাউনলোড করুন"; a.style.cssText = "display:inline-block;margin-top:6px;text-decoration:underline";
+        into.append(pic, a); log.scrollTop = log.scrollHeight;
+      });
+    };
+    im.src = "data:image/jpeg;base64," + img;
+  }
   function ask(text, again, img) {
     text = text.trim(); if (img && !text) text = "এই ছবিটা বুঝিয়ে দাও।"; if (!text || busy) return;
     unpick(); log.querySelectorAll(".rt").forEach(function (x) { x.remove(); }); var h0 = hist.length; var id = chat; hush();
@@ -383,7 +421,7 @@
     busy = true; send.disabled = true; q.value = ""; grow(); $("ais").hidden = true;
     if (!again) { var mine = add(fmt(text), true); if (img) { var th = new Image(); th.src = "data:image/jpeg;base64," + img; th.alt = "ছবি"; th.style.cssText = "display:block;max-width:180px;max-height:180px;border-radius:8px;margin-bottom:6px"; mine.prepend(th); } }
     var w = add('<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span>');
-    var got = "", cut = false, done = false;
+    var got = "", cut = false, done = false, fill: any = null;
     // opekkha: ki hocche janano, thamano button, 40s por nije theme jabe
     var ctl = new AbortController(), idle = 0;
     function alive() { clearTimeout(idle); idle = setTimeout(function () { ctl.abort(); }, 40000); }
@@ -430,7 +468,7 @@
     }
     function read(r) {
       if (String(r.headers.get("Content-Type")).indexOf("event-stream") < 0)
-        return r.json().then(function (j) { got = j.a || ""; done = !!j.a; if (!got) w.innerHTML = fmt(j.error || "Something went wrong."); else paint(); });
+        return r.json().then(function (j) { got = j.a || ""; done = !!j.a; fill = j.fill; if (!got) w.innerHTML = fmt(j.error || "Something went wrong."); else paint(); });
       var reader = r.body.getReader(), dec = new TextDecoder(), buf = "";
       return reader.read().then(function step(x) {
         if (id !== chat) return reader.cancel();
@@ -469,6 +507,7 @@
         if (got.indexOf("[[ALERT]]") >= 0) { w.classList.add("alert"); scare(); }
         var box = actions(w); tools(box, full); retry(box, w, text, h0, img); rating(box, said, full);
         phones(w, full);
+        if (fill && img) drawFill(w, img, fill);
         };
         paint();
       });
