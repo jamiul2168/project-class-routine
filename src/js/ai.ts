@@ -49,6 +49,7 @@
     "#aip #aiq{border:0;background:transparent;box-shadow:none;outline:0;padding:9px 6px;border-radius:0;min-height:40px;scrollbar-width:none}",
     "#aip #aif #aibox button{width:40px;height:40px;border:0;box-shadow:none;border-radius:8px;background:transparent}#aip #aif #aibox button:hover{background:#eceefa}",
     "#aip #aif #aibox button[type=submit]{background:#fff;color:#4f46e5;border:1px solid #e8eaf2}#aip #aif #aibox button[type=submit]:disabled{opacity:.4}",
+    "#aip #aiq::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     "#aiprev{position:relative;display:inline-block;margin:0 0 8px 4px}#aiprev[hidden]{display:none}#aiprev img{display:block;width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid #dfe2ee}#aip #aif #aiprev button{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border:0;border-radius:50%;background:#0f172a;color:#fff;box-shadow:none;font-size:13px;line-height:1;padding:0}",
     "#aisd{position:absolute;inset:0;z-index:5;background:rgba(15,23,42,.28)}#aisd[hidden]{display:none}#aisd nav{width:82%;max-width:320px;height:100%;display:flex;flex-direction:column;background:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 10px 14px;box-shadow:8px 0 30px rgba(15,23,42,.18)}#aisd h3{margin:4px 6px 12px;font-size:17px}#aisl{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}#aisl p{margin:8px;color:#64748b;font-size:13px}",
     "#aisl .hi{display:flex;flex:none;align-items:center;border:1px solid #e8eaf2;border-radius:12px}#aisl .hi.on{border-color:#4f46e5;background:#f5f5ff}#aisl .hi button{border:0;background:none;cursor:pointer;color:#0f172a}#aisl .hi button:first-child{flex:1;min-width:0;text-align:left;padding:9px 11px}#aisl .hi button:last-child{color:#94a3b8;padding:10px}#aisl b,#aisl small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#aisl b{font-size:13.5px}#aisl small{font-size:11px;color:#64748b}",
@@ -84,8 +85,17 @@
   var svg = function (d) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
   var SPK = svg("M5 9v6h4l5 4V5L9 9zM17 9a4 4 0 010 6"), STOP = svg("M7 7h10v10H7z"), LINK = svg("M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"), REDO = svg("M20 11a8 8 0 10-2 6M20 5v6h-6"), XX = svg("M6 6l12 12M18 6L6 18"), WARN = svg("M12 4l9 16H3zM12 10v4M12 17v.5");
   var STAR = svg("M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z");
+  // AI agent icon: robot mukh, antenna ar chhoto tara
+  var AGENT = '<svg viewBox="0 0 48 48" aria-hidden="true">'
+    + '<path style="fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round" d="M24 13V8"/><circle cx="24" cy="6.5" r="3" style="fill:#fff;stroke:none"/>'
+    + '<rect x="3" y="22" width="5" height="11" rx="2.5" style="fill:#fff;stroke:none;opacity:.8"/><rect x="40" y="22" width="5" height="11" rx="2.5" style="fill:#fff;stroke:none;opacity:.8"/>'
+    + '<rect x="8" y="13" width="32" height="29" rx="12" style="fill:#fff;stroke:none"/>'
+    + '<rect x="12.5" y="19" width="23" height="16" rx="8" style="fill:#1e1b4b;stroke:none"/>'
+    + '<circle cx="19" cy="26" r="2.7" style="fill:#67e8f9;stroke:none"/><circle cx="29" cy="26" r="2.7" style="fill:#67e8f9;stroke:none"/>'
+    + '<path style="fill:none;stroke:#67e8f9;stroke-width:1.8;stroke-linecap:round" d="M21 30.8q3 2 6 0"/>'
+    + '<path style="fill:#fff;stroke:none" d="M40 5l1.4 3.6L45 10l-3.6 1.4L40 15l-1.4-3.6L35 10l3.6-1.4z"/></svg>';
   var b = document.createElement("button"); b.id = "aib"; b.type = "button";
-  b.innerHTML = '<i class="av">' + STAR + "</i><span><b>AI Assistant</b><small>মুখে কথা বলুন বা লিখুন</small></span><em class=\"lv\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3\"/></svg>LIVE</em>";
+  b.innerHTML = '<i class="av">' + AGENT + "</i><span><b>AI Assistant</b><small>মুখে কথা বলুন বা লিখুন</small></span><em class=\"lv\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3\"/></svg>LIVE</em>";
   var p = document.createElement("div"); p.id = "aip"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "AI Assistant");
   p.innerHTML = '<div id="aisd" hidden><nav><h3>আগের চ্যাট</h3><div id="aisl"></div></nav></div><header><button type="button" id="aim" aria-label="Chat history">' + svg("M4 7h16M4 12h16M4 17h10") + '</button><span class="t"><b>AI Assistant</b><small id="ags"></small></span>' +
    
@@ -407,7 +417,9 @@
     c.onclick = function () { talk.click(); };
     hi.appendChild(c);
   }
-  function grow() { q.style.height = "auto"; q.style.height = q.scrollHeight + 2 + "px"; }
+  function grow() { q.style.height = "auto"; q.style.height = q.scrollHeight + 2 + "px"; sync(); }
+  // lekha / chobi thakle Send, na thakle voice button
+  function sync() { var b = $("aibox"); if (b) b.classList.toggle("has", busy || !!q.value.trim() || !!(photos && photos.length)); }
   // Retry: ager uttor muche eki proshno abar pathano
   function actions(w) { var d = document.createElement("div"); d.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;white-space:normal"; w.appendChild(d); return d; }
   // 👍 / 👎 : admin bhul uttor dekhte pare
@@ -435,15 +447,15 @@
     return Promise.race([wait, new Promise(function (ok) { setTimeout(ok, 4000); })]).catch(function () {});
   }
   function tableImage(t: any) {
-    var c = document.createElement("canvas"), x = c.getContext("2d"), font = "24px 'ShurjoWeb', sans-serif", pad = 12, lh = 34;
+    var c = document.createElement("canvas"), x = c.getContext("2d"), font = "24px 'ShurjoWeb', sans-serif", pad = 20, lh = 36;
     var val = function (s: string) { return s.replace(/^~/, ""); };
     // header e pashapashi eki lekha = jora ghor
     var span = function (r: number, i: number) { var n = 1; if (r < t.head && t.rows[r][i]) while (t.rows[r][i + n] === t.rows[r][i]) n++; return n; };
     x.font = font;
     var widths: number[] = t.rows[0].map(function (_: any, i: number) {
       var w = 70;
-      t.rows.forEach(function (row: string[], r: number) { if (r >= t.head || (span(r, i) === 1 && row[i - 1] !== row[i])) w = Math.max(w, x.measureText(val(row[i])).width + pad * 2); });
-      return Math.min(w, 300);
+      t.rows.forEach(function (row: string[], r: number) { if (r >= t.head || (span(r, i) === 1 && row[i - 1] !== row[i])) w = Math.max(w, x.measureText(val(row[i])).width * (r < t.head ? 1.1 : 1) + pad * 2); });
+      return Math.ceil(Math.min(w, 320));
     });
     var wrap = function (s: string, w: number) {
       var lines = [""];
@@ -462,20 +474,23 @@
       return out;
     });
     var heights: number[] = cells.map(function (row: any[]) { return Math.max.apply(null, row.map(function (k) { return k.skip || k.down > 1 ? 1 : k.lines.length; })) * lh + pad; });
-    var top = t.title ? 56 : 16;
-    c.width = Math.max(sum(widths) + 32, t.title ? x.measureText(t.title).width + 32 : 0); c.height = sum(heights) + top + 16;
+    var top = t.title ? 88 : 24;
+    x.font = "700 30px 'ShurjoWeb', sans-serif";
+    c.width = Math.ceil(Math.max(sum(widths) + 48, t.title ? x.measureText(t.title).width + 48 : 0)); c.height = sum(heights) + top + 24;
     x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
-    x.font = font; x.textAlign = "center"; x.textBaseline = "middle"; x.strokeStyle = "#444"; x.lineWidth = 1.5;
-    if (t.title) { x.fillStyle = "#111"; x.fillText(t.title, c.width / 2, 30); }
+    x.font = font; x.textAlign = "center"; x.textBaseline = "middle"; x.strokeStyle = "#d8d5f0"; x.lineWidth = 1.5;
+    var soft = x.createLinearGradient(0, 0, c.width, 0); soft.addColorStop(0, "#dfe7ff"); soft.addColorStop(0.5, "#f1e4ff"); soft.addColorStop(1, "#ffe3ee");
+    var ink = x.createLinearGradient(c.width * 0.25, 0, c.width * 0.75, 0); ink.addColorStop(0, "#4338ca"); ink.addColorStop(0.55, "#7e22ce"); ink.addColorStop(1, "#be185d");
+    if (t.title) { x.fillStyle = ink; x.font = "700 30px 'ShurjoWeb', sans-serif"; x.fillText(t.title, c.width / 2, 48); }
     var y = top;
     cells.forEach(function (row: any[], r: number) {
       var left = (c.width - sum(widths)) / 2, h = heights[r];
       row.forEach(function (k) {
         if (k.skip) { left += k.w; return; }
         var h = sum(heights.slice(r, r + k.down));
-        if (r < t.head) { x.fillStyle = "#eef1f8"; x.fillRect(left, y, k.w, h); }
+        if (r < t.head) { x.fillStyle = soft; x.fillRect(left, y, k.w, h); }
         x.strokeRect(left, y, k.w, h);
-        x.fillStyle = k.mine ? "#14329a" : "#111";
+        x.fillStyle = k.mine ? "#1d4ed8" : "#111827"; x.font = (r < t.head ? "700 " : "") + font;
         k.lines.forEach(function (s: string, i: number) { x.fillText(s, left + k.w / 2, y + h / 2 + (i - (k.lines.length - 1) / 2) * lh, k.w - 6); });
         left += k.w;
       });
@@ -487,12 +502,12 @@
   function viewPic(url: string, link: HTMLElement) {
     var box = document.createElement("div"), pic = new Image(), x = document.createElement("button"), dl = link.cloneNode(true) as HTMLElement;
     box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "ছবি");
-    box.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(10,12,24,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 12px 16px;box-sizing:border-box";
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:radial-gradient(120% 70% at 0% 0%,#c3d4ff 0,transparent 60%),radial-gradient(110% 70% at 100% 0%,#efc9ff 0,transparent 60%),radial-gradient(120% 80% at 100% 100%,#ffd3c4 0,transparent 60%),radial-gradient(110% 80% at 0% 100%,#c2f1ea 0,transparent 60%),#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 12px 16px;box-sizing:border-box";
     x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "বন্ধ করুন");
-    x.style.cssText = "position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#e11d48;font-size:20px;cursor:pointer";
+    x.style.cssText = "position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;color:#111827;font-size:18px;cursor:pointer";
     // chobite chap dile zoom, abar dile chhoto
     pic.src = url; pic.alt = "পূরণ করা ছক";
-    var wrap = document.createElement("div"); wrap.style.cssText = "max-width:100%;min-height:0;overflow:auto";
+    var wrap = document.createElement("div"); wrap.style.cssText = "max-width:100%;min-height:0;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 18px 44px -18px rgba(124,58,237,.45)";
     var fit = "display:block;max-width:100%;max-height:70vh;margin:auto;border-radius:8px;cursor:zoom-in", big = false;
     pic.style.cssText = fit;
     pic.onclick = function () { big = !big; pic.style.cssText = big ? "display:block;max-width:none;width:" + pic.naturalWidth + "px;cursor:zoom-out" : fit; };
@@ -500,18 +515,23 @@
     var esc = function (e: KeyboardEvent) { if (e.key === "Escape") close(); };
     x.onclick = close; box.onclick = function (e) { if (e.target === box) close(); };
     document.addEventListener("keydown", esc);
-    wrap.append(pic); box.append(x, wrap, dl); document.body.append(box);
+    dl.style.margin = "16px 0 0"; wrap.append(pic); box.append(x, wrap, dl); document.body.append(box);
   }
   function drawTables(into, tables: any[]) {
     penFont().then(function () {
       tables.forEach(function (t, n) {
         var url = tableImage(t);
-        var pic = new Image(); pic.src = url; pic.alt = "পূরণ করা ছক"; pic.style.cssText = "display:block;max-width:100%;border-radius:8px;margin-top:8px";
-        var a = document.createElement("a"); a.href = url; a.download = "chok-" + (n + 1) + ".png"; a.style.cssText = "display:flex;width:fit-content;align-items:center;gap:8px;margin:10px auto 14px;padding:10px 22px;border-radius:12px;background:linear-gradient(135deg,#4f46e5,#c026d3);color:#fff;font-weight:700;font-size:14px;line-height:1.4;text-decoration:none;box-shadow:0 4px 12px rgba(99,60,220,.3)";
-        a.innerHTML = svg("M12 4v11M7 10l5 5 5-5M5 20h14") + "<span>ছবি ডাউনলোড করুন" + (tables.length > 1 ? " (" + (n + 1) + ")" : "") + "</span>";
+        var pic = new Image(); pic.src = url; pic.alt = "পূরণ করা ছক"; pic.style.cssText = "display:block;width:100%;height:auto";
+        var card = document.createElement("div"), head = document.createElement("div"), frame = document.createElement("div");
+        card.style.cssText = "width:520px;max-width:100%;margin:12px 0 4px;background:radial-gradient(120% 70% at 0% 0%,#c3d4ff 0,transparent 60%),radial-gradient(110% 70% at 100% 0%,#efc9ff 0,transparent 60%),radial-gradient(120% 80% at 100% 100%,#ffd3c4 0,transparent 60%),radial-gradient(110% 80% at 0% 100%,#c2f1ea 0,transparent 60%),#fff;border:1px solid rgba(255,255,255,.9);border-radius:14px;overflow:hidden;white-space:normal;box-shadow:0 0 0 1px rgba(124,108,230,.16),0 14px 34px -14px rgba(124,58,237,.40)";
+        head.style.cssText = "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:13px 16px 9px;font-size:13px;line-height:1.5;color:#111827";
+        head.innerHTML = '<b>পূরণ করা ছক' + (tables.length > 1 ? " " + (n + 1) : "") + '</b><span style="font-size:11.5px;color:#6b7280"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#1d4ed8;margin-right:5px"></i>নীল = AI-এর বসানো</span>';
+        frame.style.cssText = "margin:0 10px 12px;padding:4px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 4px 16px -8px rgba(79,70,229,.28)";
+        var a = document.createElement("a"); a.href = url; a.download = "chok-" + (n + 1) + ".png"; a.style.cssText = "display:flex;align-items:center;justify-content:center;gap:8px;margin:0 10px 10px;padding:12px 20px;border-radius:10px;background:linear-gradient(100deg,#4f46e5,#9333ea 55%,#db2777);box-shadow:0 8px 20px -8px rgba(147,51,234,.65);color:#fff;font-weight:700;font-size:14px;line-height:1.4;text-decoration:none";
+        a.innerHTML = svg("M12 4v11M7 10l5 5 5-5M5 20h14") + "<span>ছবি ডাউনলোড করুন</span>";
         pic.style.cursor = "zoom-in"; pic.title = "বড় করে দেখতে চাপ দিন";
         pic.onclick = function () { viewPic(url, a); };
-        into.append(pic, a);
+        frame.appendChild(pic); card.append(head, frame, a); into.append(card);
       });
       log.scrollTop = log.scrollHeight;
     });
@@ -525,6 +545,7 @@
     busy = on; send.disabled = false;
     send.classList.toggle("stop", on); send.innerHTML = on ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>' : sendIcon;
     send.setAttribute("aria-label", on ? "থামান" : "Send");
+    sync();
     send.onclick = on ? function (e: any) { e.preventDefault(); if (stopNow) stopNow(); } : null;
   }
   function ask(text, again, img, pics?: string[]) {
@@ -662,7 +683,7 @@
   // ---- chobi: phone ei choto kore pathano hoy (token ar data bache) ----
   var photos: string[] = [], loading: any = Promise.resolve(), sending = false, pick2 = document.createElement("input"), cam = document.createElement("button");
   pick2.type = "file"; pick2.multiple = true; pick2.accept = "image/*"; pick2.hidden = true;
-  cam.type = "button"; cam.setAttribute("aria-label", "Add image"); cam.innerHTML = svg("M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z");
+  cam.type = "button"; cam.id = "aiplus"; cam.setAttribute("aria-label", "আরও অপশন"); cam.setAttribute("aria-expanded", "false"); cam.innerHTML = svg("M12 5v14M5 12h14");
   $("aibox").insertBefore(cam, q); $("aif").appendChild(pick2);
       function drawPrev() {
       var pv = $("aiprev"); pv.innerHTML = ""; pv.hidden = !photos.length;
@@ -673,13 +694,13 @@
         x.onclick = function () { photos.splice(i, 1); drawPrev(); };
         sp.append(im, x); pv.appendChild(sp);
       });
-      q.placeholder = photos.length ? photos.length + "টি ছবি যোগ হয়েছে, প্রশ্ন লিখে পাঠান" : "Message…";
+      sync();
+      q.placeholder = photos.length ? "প্রশ্ন লিখুন…" : "Message…";
     }
     var editBar = document.createElement("div"), editing: any = null;
     editBar.id = "aiedit"; editBar.hidden = true; editBar.innerHTML = '<span>মেসেজ এডিট করছেন</span><button type="button">বাতিল</button>';
     $("aif").prepend(editBar);
     editBar.querySelector("button")!.onclick = function () { endEdit(); photos = []; drawPrev(); q.value = ""; grow(); };
-cam.onclick = function () { pick2.click(); };
       function shrink(f: any, size: number) {
       return new Promise<string>(function (ok, no) {
         var url = URL.createObjectURL(f), im = new Image();
@@ -745,8 +766,32 @@ cam.onclick = function () { pick2.click(); };
 // ---- live kotha (Gemini Live API) ----
   var live: any = null, talk = document.createElement("button"), box = document.createElement("div");
   talk.type = "button"; talk.id = "ailb"; talk.setAttribute("aria-label", "AI-কে কল দিন"); talk.title = "AI-কে কল দিন";
-  talk.innerHTML = svg("M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3.1-8.7A2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z") + "<span>Call</span>";
-  $("aibox").insertBefore(talk, q);
+  talk.innerHTML = svg("M4 10v4M9.33 5v14M14.67 8v8M20 10v4");
+  $("aibox").appendChild(talk);
+  // + menu: chobi upload ar call
+  var menu = document.createElement("div"); menu.id = "aimenu"; menu.hidden = true;
+  function item(icon: string, label: string, run: () => void) {
+    var b = document.createElement("button"); b.type = "button"; b.innerHTML = svg(icon) + "<span>" + label + "</span>";
+    b.onclick = function () { openMenu(false); run(); }; menu.appendChild(b);
+  }
+  function openMenu(on: boolean) { menu.hidden = !on; cam.setAttribute("aria-expanded", String(on)); }
+  item("M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z", "ছবি আপলোড", function () { pick2.click(); });
+  item("M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3.1-8.7A2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z", "AI-কে কল দিন", function () { talk.click(); });
+  $("aibox").appendChild(menu);
+  cam.onclick = function () { openMenu(menu.hidden); };
+  document.addEventListener("click", function (e: any) { if (!menu.hidden && !cam.contains(e.target) && !menu.contains(e.target)) openMenu(false); });
+  var ui = document.createElement("style"), X = "html body #aip#aip #aif #aibox";
+  ui.textContent = [
+    X + "{position:relative;align-items:flex-end;border-radius:28px!important}" + X + " #aiq{order:1}" + X + " button[type=submit]," + X + " #ailb{order:2}",
+    X + ">button{width:40px;height:40px;flex:none;padding:0;border-radius:50%!important;animation:none}",
+    X + " #ailb," + X + " button[type=submit]:not(.stop){background:#0d0d0d!important;color:#fff!important;border:0!important}",
+    X + " #ailb{justify-content:center;gap:0}" + X + " #ailb svg{width:22px;height:22px;flex:none;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}" + X + " button[type=submit]:not(.stop) svg{stroke:#fff}",
+    X + " button[type=submit]," + X + ".has #ailb{display:none}" + X + ".has button[type=submit]{display:grid}",
+    X + " #aimenu{position:absolute;left:0;bottom:calc(100% + 8px);min-width:210px;padding:6px;background:#fff;border:1px solid #e5e7ef;border-radius:18px;box-shadow:0 12px 32px rgba(15,23,42,.18);z-index:6}" + X + " #aimenu[hidden]{display:none}",
+    X + " #aimenu button{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;height:46px;padding:0 12px;font-size:15px;color:#0f172a;white-space:nowrap}",
+  ].join("");
+  document.head.appendChild(ui);
+  sync();
   box.hidden = true; box.id = "ailv";
   var css = document.createElement("style");
   css.textContent = [
@@ -1256,7 +1301,7 @@ cam.onclick = function () { pick2.click(); };
   (window as any).__crAnswer = showAnswer;
   var big = document.createElement("button"); big.type = "button"; big.className = "big"; big.textContent = "বড় করুন"; big.onclick = function () { mini(false); }; box.appendChild(big);
   var small = document.createElement("style");
-  small.textContent = "body.aimini .show:not(#aip){padding-bottom:210px!important}#ailv .big{display:none}#aip #ailv .hd{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0}#aip #ailv .hd::before,#aip #ailv .hd::after{display:none}#aip.mini{top:auto!important;left:8px!important;right:8px!important;bottom:8px!important;width:auto!important;max-width:440px;margin-left:auto;height:196px!important;padding:0!important;border-radius:22px!important;z-index:100000!important}#aip.mini #ailv{padding:10px 14px}#aip.mini #ailv .orb,#aip.mini #ailv .wv,#aip.mini #ailv .hush{display:none}#aip.mini #ailv h3{font-size:15px;margin:2px 0}#aip.mini #ailv .cc{margin:4px 0 8px;font-size:13px}#aip.mini #ailv nav{gap:18px}#aip.mini #ailv nav button,#aip.mini #ailv nav button.end{width:42px;height:42px}#aip.mini #ailv .big{display:block;position:absolute;right:10px;bottom:16px;border:0;border-radius:99px;padding:7px 12px;background:rgba(255,255,255,.16);color:#fff;font-size:12px}";
+  small.textContent = "body.aimini .show:not(#aip):not(#tz){padding-bottom:210px!important}#ailv .big{display:none}#aip #ailv .hd{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0}#aip #ailv .hd::before,#aip #ailv .hd::after{display:none}#aip.mini{top:auto!important;left:8px!important;right:8px!important;bottom:8px!important;width:auto!important;max-width:440px;margin-left:auto;height:196px!important;padding:0!important;border-radius:22px!important;z-index:100000!important}#aip.mini #ailv{padding:10px 14px}#aip.mini #ailv .orb,#aip.mini #ailv .wv,#aip.mini #ailv .hush{display:none}#aip.mini #ailv h3{font-size:15px;margin:2px 0}#aip.mini #ailv .cc{margin:4px 0 8px;font-size:13px}#aip.mini #ailv nav{gap:18px}#aip.mini #ailv nav button,#aip.mini #ailv nav button.end{width:42px;height:42px}#aip.mini #ailv .big{display:block;position:absolute;right:10px;bottom:16px;border:0;border-radius:99px;padding:7px 12px;background:rgba(255,255,255,.16);color:#fff;font-size:12px}";
   document.head.appendChild(small);
   // Jarvis voice page: cyan reactor ring ar wave, awaz er sathe nore (--lv)
   var jv = document.createElement("style"), C = "#aip #ailv";
@@ -1372,7 +1417,7 @@ cam.onclick = function () { pick2.click(); };
   var ring = function (r: number, w: number, dash: string, op: number, c?: string) { return '<circle cx="150" cy="150" r="' + r + '" fill="none" stroke="#4fe3ff" stroke-width="' + w + '" stroke-dasharray="' + dash + '" opacity="' + op + '"' + (c ? ' class="' + c + '"' : "") + "/>"; };
   box.querySelector(".orb")!.innerHTML = '<svg viewBox="0 0 300 300" aria-hidden="true">' + ring(144, 1, "2 8", .6) + ring(130, 3, "180 40 60 40", .9, "a") + ring(112, 10, "3 9", .45, "b") + ring(92, 1, "none", .5) + ring(78, 6, "90 32", .8, "a") + "</svg><em></em>";
   box.querySelector(".hd b")!.textContent = "ক্লাস সহায়ক";
-  box.querySelector(".orb")!.innerHTML = '<em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14a2 2 0 012-2h1v6H6a2 2 0 01-2-2zM20 14a2 2 0 00-2-2h-1v6h1a2 2 0 002-2zM18 18c0 2-2 3-5 3"/></svg></em>';
+  box.querySelector(".orb")!.innerHTML = '<em>' + AGENT + '</em>';
   var vg = document.createElement("div"); vg.className = "vg";
   ["female", "male"].forEach(function (g) {
     var b = document.createElement("button"); b.type = "button"; b.textContent = g === "female" ? "Female" : "Male"; b.setAttribute("data-g", g);
@@ -1759,4 +1804,40 @@ cam.onclick = function () { pick2.click(); };
       ask(text, false, img, pics);
     }); }).catch(function () { sending = false; q.placeholder = "ছবি পাঠানো গেল না"; });
   }
+  // puro chat box ar voice screen: eki ambient gradient, kom round
+  var amb = document.createElement("style"), A3 = "html body #aip#aip#aip";
+  var BG = "radial-gradient(120% 55% at 0% 0%,#d3e0ff 0,transparent 60%),radial-gradient(110% 55% at 100% 22%,#f2d6ff 0,transparent 60%),radial-gradient(120% 60% at 100% 100%,#ffdfd3 0,transparent 60%),radial-gradient(110% 60% at 0% 88%,#d2f4ef 0,transparent 60%),#fff";
+  var GLASS = "background:rgba(255,255,255,.78)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 4px 16px -8px rgba(79,70,229,.28)!important";
+  amb.textContent = [
+    A3 + "{background:" + BG + "!important}",
+    A3 + " header," + A3 + " #ail," + A3 + " #ais," + A3 + " #aif," + A3 + " #aid{background:transparent!important}",
+    A3 + " #ail .m:not(.alert){" + GLASS + ";border-radius:14px!important}",
+    A3 + " #ail .me .m:not(.alert){background:linear-gradient(120deg,#e4e9ff,#f3e4ff)!important}",
+    A3 + " #ais button," + A3 + " #ail .m button:not(.lvc){" + GLASS + ";border-radius:10px!important}",
+    A3 + " #ail .lvc{border-radius:10px!important}",
+    A3 + " #aif #aibox{" + GLASS + ";border-radius:16px!important}",
+    A3 + " #aif #aimenu{border-radius:12px!important}",
+    A3 + " #ailv{background:" + BG + "!important}",
+    A3 + " #ailv .cc div," + A3 + " #ailv .np{border-radius:12px!important}",
+    A3 + " #ailv .cc div:not(.me)," + A3 + " #ailv .np{" + GLASS + "}",
+    A3 + " #ailv .cc div.me{background:linear-gradient(100deg,#4f46e5,#9333ea)!important;color:#fff!important}",
+    A3 + " #ailv .vg button," + A3 + " #ailv nav button," + A3 + " #ailv .big{border-radius:10px!important}",
+    A3 + ":not(.mini) #ailv nav{border-radius:18px!important}",
+    A3 + ":not(.mini) #ailv nav button.end{border-radius:14px!important}",
+    "@media(min-width:601px){" + A3 + "{border-radius:16px!important}}",
+    A3 + ".mini{border-radius:14px!important}",
+    // call-er majher orb, status ar wave
+    A3 + ":not(.mini) #ailv .orb em{width:80%!important;height:80%!important;margin:auto;background:radial-gradient(circle at 30% 22%,#8ea2ff,#5b4fe9 45%,#7c2fd0 100%)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 0 calc(9px + var(--lv)*8px) rgba(255,255,255,.75),0 0 0 calc(10px + var(--lv)*8px) rgba(99,102,241,.22),0 0 0 calc(23px + var(--lv)*18px) rgba(255,255,255,.35),0 0 0 calc(24px + var(--lv)*18px) rgba(99,102,241,.12),0 22px 44px -6px rgba(91,63,214,.45)!important}",
+    A3 + ":not(.mini) #ailv .orb em svg{width:66%!important;height:66%!important}",
+    "html body #aib#aib .av svg{width:30px!important;height:30px!important}",
+    "html body #aib#aib .av{background:radial-gradient(circle at 30% 22%,#8ea2ff,#5b4fe9 45%,#7c2fd0)!important;display:grid;place-items:center}",
+    A3 + ":not(.mini) #ailv h3{display:flex;align-items:center;gap:8px;align-self:center;width:fit-content;max-width:90%;flex:none;margin:12px auto 8px;padding:7px 14px;font-size:13.5px!important;font-weight:600;line-height:1.5;color:#1e1b3a!important;background:rgba(255,255,255,.88);border:1px solid rgba(99,102,241,.16);border-radius:10px;box-shadow:0 4px 14px -8px rgba(79,70,229,.35)}",
+    A3 + ":not(.mini) #ailv h3:empty{display:none}",
+    A3 + ":not(.mini) #ailv h3::before{content:'';width:8px;height:8px;flex:none;border-radius:50%;background:#16a34a}",
+    A3 + ":not(.mini) #ailv.sp h3::before{background:#7c3aed}" + A3 + ":not(.mini) #ailv.off h3::before{background:#94a3b8}",
+    A3 + ":not(.mini) #ailv .wv s{width:4px!important;background:linear-gradient(#6366f1,#a855f7)!important}",
+    A3 + ":not(.mini) #ailv.off .wv{visibility:hidden}",
+    A3 + ":not(.mini) #ailv:not(.sp):not(.off) .wv s{height:14px!important}" + A3 + ":not(.mini) #ailv:not(.sp):not(.off) .wv s:nth-child(3n+2){height:22px!important}",
+  ].join("");
+  document.head.appendChild(amb);
 })();
