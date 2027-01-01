@@ -1373,7 +1373,7 @@
     "#aip#aip #ailv.song{background:radial-gradient(circle at 15% 10%,#e4ecff,transparent 45%),radial-gradient(circle at 90% 85%,#ffe9f3,transparent 45%),#fbfcff!important;color:#242842!important}",
     "#aip#aip #ailv.song .hd *,#aip#aip #ailv.song .np *{color:#242842!important}",
     "#aip#aip #ailv.song .np.np{background:rgba(255,255,255,.88)!important;border:1px solid #fff!important;box-shadow:0 18px 60px rgba(110,130,220,.22)!important}",
-    "#aip#aip #ailv.song .np button,#aip#aip #ailv.song nav button{background:#fff!important;color:#242842!important;border:1px solid #e1e5f5!important;box-shadow:0 4px 14px rgba(90,110,190,.14)}",
+    "#aip#aip #ailv.song .np button,#aip#aip #ailv.song nav button:not(.end){background:#fff!important;color:#242842!important;border:1px solid #e1e5f5!important;box-shadow:0 4px 14px rgba(90,110,190,.14)}",
     "#aip#aip #ailv.song nav button::after{color:#242842!important}",
     "#aip#aip #ailv .np.mine .vinyl{width:min(210px,26vh);aspect-ratio:1;flex:none;border-radius:50%;box-shadow:0 16px 40px rgba(124,131,217,.35);animation:jvs 7s linear infinite paused}",
     "#aip#aip #ailv .np.mine.on .vinyl,#aip#aip #ailv .np.mine.on .eq s{animation-play-state:running}",
@@ -1391,6 +1391,7 @@
     "#aip#aip #ailv .np .acts>button{order:2}",
     "#aip#aip #ailv .np.mine .vinyl{width:min(180px,23vh)}",
     "@media(max-height:660px){#aip#aip:not(.mini) #ailv .np .eq{display:none}}",
+    "#aip#aip #ailv.song nav button.end{background:#e5484d!important;color:#fff!important;border:0!important}",
     C + " .np.yt .eq{display:none}" + C + " .np.yt.show iframe{height:auto;aspect-ratio:16/9;min-height:180px}",
     C + " .np .acts{position:sticky;bottom:-16px;z-index:2;width:100%;padding:6px 0;background:inherit;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}" + C + " .np .bar{display:flex;align-items:center;gap:10px;width:100%}" + C + " .np .bar input{flex:1;min-width:0;accent-color:#3e9bff}" + C + " .np .bar button{padding:8px 16px}",
     C + " .np button{padding:10px 22px;border-radius:99px;border:1px solid #2a6f86;background:#08202c;color:#d9f8ff;font-weight:600;cursor:pointer}",
@@ -1430,7 +1431,10 @@
     C + " nav button{background:rgba(255,255,255,.13)}" + C + " nav button[aria-pressed=true]{background:#fff}" + C + " nav button[aria-pressed=true] svg{stroke:#14172a}",
     C + " nav button.end{background:#f0354b}",
     P + " nav button.end{width:108px;height:64px;border-radius:32px}",
-    P + "[data-call=ring] nav{width:160px}",
+    // ring / connected / done: bar er map eki thake, tai laf dey na
+    C + "[data-call=ring] nav button:not(.end){display:grid;visibility:hidden}",
+    C + "[data-call=done] nav{display:flex;visibility:hidden}",
+    C + " .orb{transition:margin .4s ease,width .4s ease}",
     // shona (listening, class "") ar bola (speaking, class "sp") alada
     C + " .wv{height:56px;align-items:center;gap:6px}" + C + " .wv s{width:8px!important;border-radius:8px}",
     C + ":not(.sp):not(.off) .wv s{height:8px!important;background:#7fe3ff;animation:hear 1.4s ease-in-out infinite!important}" + C + " .wv s:nth-child(3n+2){animation-delay:.18s!important}" + C + " .wv s:nth-child(3n){animation-delay:.36s!important}@keyframes hear{50%{transform:translateY(-7px);opacity:.55}}",
