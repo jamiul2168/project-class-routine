@@ -427,17 +427,41 @@
     });
     return c.toDataURL("image/png");
   }
+  // download er age boro kore dekha: popup
+  function viewPic(url: string, link: HTMLElement) {
+    var box = document.createElement("div"), pic = new Image(), x = document.createElement("button"), dl = link.cloneNode(true) as HTMLElement;
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "পূরণ করা ছক");
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(10,12,24,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 12px 16px;box-sizing:border-box";
+    x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "বন্ধ করুন");
+    x.style.cssText = "position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#e11d48;font-size:20px;cursor:pointer";
+    // chobite chap dile zoom, abar dile chhoto
+    pic.src = url; pic.alt = "পূরণ করা ছক";
+    var wrap = document.createElement("div"); wrap.style.cssText = "max-width:100%;min-height:0;overflow:auto";
+    var fit = "display:block;max-width:100%;max-height:70vh;margin:auto;border-radius:8px;cursor:zoom-in", big = false;
+    pic.style.cssText = fit;
+    pic.onclick = function () { big = !big; pic.style.cssText = big ? "display:block;max-width:none;width:" + pic.naturalWidth + "px;cursor:zoom-out" : fit; };
+    var close = function () { box.remove(); document.removeEventListener("keydown", esc); };
+    var esc = function (e: KeyboardEvent) { if (e.key === "Escape") close(); };
+    x.onclick = close; box.onclick = function (e) { if (e.target === box) close(); };
+    document.addEventListener("keydown", esc);
+    wrap.append(pic); box.append(x, wrap, dl); document.body.append(box);
+  }
   function drawTables(into, tables: any[]) {
     penFont().then(function () {
       tables.forEach(function (t, n) {
         var url = tableImage(t);
         var pic = new Image(); pic.src = url; pic.alt = "পূরণ করা ছক"; pic.style.cssText = "display:block;max-width:100%;border-radius:8px;margin-top:8px";
-        var a = document.createElement("a"); a.href = url; a.download = "chok-" + (n + 1) + ".png"; a.textContent = "ছবি ডাউনলোড করুন"; a.style.cssText = "display:inline-block;margin-top:6px;text-decoration:underline";
+        var a = document.createElement("a"); a.href = url; a.download = "chok-" + (n + 1) + ".png"; a.style.cssText = "display:flex;width:fit-content;align-items:center;gap:8px;margin:10px auto 14px;padding:10px 22px;border-radius:12px;background:linear-gradient(135deg,#4f46e5,#c026d3);color:#fff;font-weight:700;font-size:14px;line-height:1.4;text-decoration:none;box-shadow:0 4px 12px rgba(99,60,220,.3)";
+        a.innerHTML = svg("M12 4v11M7 10l5 5 5-5M5 20h14") + "<span>ছবি ডাউনলোড করুন" + (tables.length > 1 ? " (" + (n + 1) + ")" : "") + "</span>";
+        pic.style.cursor = "zoom-in"; pic.title = "বড় করে দেখতে চাপ দিন";
+        pic.onclick = function () { viewPic(url, a); };
         into.append(pic, a);
       });
       log.scrollTop = log.scrollHeight;
     });
   }
+  // shesh pathano chobi: porer koyekta message er sathe abar jay, jate oi niye kotha bola jay
+  var last: any = null;
   function ask(text, again, img) {
     text = text.trim(); if (img && !text) text = "এই ছবিটা বুঝিয়ে দাও।"; if (!text || busy) return;
     unpick(); log.querySelectorAll(".rt").forEach(function (x) { x.remove(); }); var h0 = hist.length; var id = chat; hush();
@@ -446,6 +470,8 @@
       q.value = ""; grow(); $("ais").hidden = true; if (!again) add(fmt(text), true);
       var m = add(fmt(quick)); tools(actions(m), quick); hist.push({ me: 1, t: text }, { t: quick }); keep(text, quick); return;
     }
+    if (img) last = { img: img, chat: id, left: 5 };
+    var old = !img && last && last.chat === id && last.left > 0 ? (last.left--, last.img) : "";
     busy = true; send.disabled = true; q.value = ""; grow(); $("ais").hidden = true;
     if (!again) { var mine = add(fmt(text), true); if (img) { var th = new Image(); th.src = "data:image/jpeg;base64," + img; th.alt = "ছবি"; th.style.cssText = "display:block;max-width:180px;max-height:180px;border-radius:8px;margin-bottom:6px"; mine.prepend(th); } }
     var w = add('<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span>');
@@ -510,7 +536,7 @@
         if (!got) w.textContent = "উত্তর পাওয়া যায়নি।";
       });
     }
-    fetch("/api/ask", { signal: ctl.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, h: hist.slice(-4), s: 1, who: who(), d: dev(), img: img || undefined, g: myGroup() }) })
+    fetch("/api/ask", { signal: ctl.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, h: hist.slice(-4), s: 1, who: who(), d: dev(), img: img || old || undefined, follow: old ? true : undefined, g: myGroup() }) })
       .then(read)
       .catch(function () {
         if (id !== chat) return;
@@ -529,7 +555,7 @@
         after = function () {
         busy = false; send.disabled = false;
         var said = img ? "[ছবি] " + text : text;
-        hist.push({ me: 1, t: said }, { t: got });
+        hist.push({ me: 1, t: said }, { t: tables ? got + "\n" + JSON.stringify(tables).slice(0, 2900) : got });
         if (got.indexOf("[[GROUPS]]") >= 0) { pick(w); return; }
         var full = got; keep(said, full);
         if (got.indexOf("[[ALERT]]") >= 0) { w.classList.add("alert"); scare(); }
