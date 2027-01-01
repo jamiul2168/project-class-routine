@@ -56,24 +56,32 @@
   // One UI style: boro title, gol field, pill button, phone e niche theke sheet
   var css = document.createElement("style");
   css.textContent = [
-    "#acb{flex:none;display:flex;align-items:center;gap:7px;max-width:46%;height:42px;padding:0 16px 0 5px;border:0;border-radius:99px;background:#3e6bff;color:#fff;font:700 13.5px/1.15 inherit;font-family:inherit;cursor:pointer;box-shadow:0 8px 18px -8px rgba(62,107,255,.8)}",
-    "#acb i{flex:none;width:32px;height:32px;border-radius:50%;background:#ffffff33 center/cover;display:grid;place-items:center;font-style:normal}#acb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}",
-    "#acb.in{background:#fff;color:#171a35;border:1px solid #dfe2ee;padding-right:13px;box-shadow:0 6px 16px -10px rgba(40,50,100,.5)}#acb.in i{background-color:#3e6bff;color:#fff}",
-    "#acb span{min-width:0;text-align:left}#acb small{display:block;font-size:10px;font-weight:500;color:#5b6180;white-space:nowrap}#acb b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    // header: logout obosthay lomba login button, login thakle shudhu profile chobi
+    "#acb{flex:none;align-self:flex-start;margin:-5px -3px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:56px;height:76px;padding:0;border:1px solid #dfe2ee;border-radius:16px;background:#fff;color:#3343c4;font-family:inherit;font-size:12px;font-weight:700;line-height:1.2;cursor:pointer;box-shadow:0 10px 22px -12px rgba(40,50,120,.55)}",
+    "#acb i{width:30px;height:30px;border-radius:50%;background:#eef0ff center/cover;display:grid;place-items:center;font-style:normal}#acb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}",
+    "#acb.in{width:52px;height:52px;border-radius:50%;padding:3px}#acb.in i{width:100%;height:100%;background-color:#4f46e5;color:#fff;font-size:19px}",
     ".hd .hd-top .hd-t span{white-space:normal}",
     "#acb:focus-visible,#acd :focus-visible{outline:3px solid #9db4ff;outline-offset:2px}",
-    "#acd{box-sizing:border-box;width:min(100%,400px);max-width:100%;max-height:92vh;max-height:92dvh;overflow:auto;border:0;border-radius:32px;padding:22px 18px 18px;color:#171a35;font:inherit;text-align:left;background:radial-gradient(circle at 0 0,rgba(110,160,255,.3),transparent 55%),radial-gradient(circle at 100% 30%,rgba(190,140,255,.24),transparent 55%),radial-gradient(circle at 60% 100%,rgba(255,170,160,.24),transparent 55%),#f2f3f7}",
-    "#acd::backdrop{background:rgba(20,24,50,.45)}@media(max-width:600px){#acd{margin:auto 0 0;border-radius:32px 32px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}}",
-    "#acd h2{margin:6px 6px 2px;font-size:28px;line-height:1.3}#acd .sub{margin:0 6px 16px;color:#5b6180;font-size:13.5px}",
-    "#acd button{font:inherit;cursor:pointer;border:0;color:#171a35;background:none}",
-    "#acd .seg{display:flex;gap:4px;padding:4px;border-radius:99px;background:#e4e6ee;margin-bottom:14px}#acd .seg button{flex:1;padding:10px;border-radius:99px;font-weight:600;color:#5b6180}#acd .seg button[aria-pressed=true]{background:#fff;color:#171a35;box-shadow:0 2px 8px rgba(40,50,100,.12)}",
-    "#acd .card{background:#fff;border-radius:26px;padding:4px 18px;margin-bottom:14px}#acd .card>*+*:not([hidden]){border-top:1px solid #eceef5}",
-    "#acd label,#acd .row{display:block;padding:10px 0}#acd [hidden]{display:none}#acd label span,#acd .row span{display:block;font-size:12px;color:#5b6180}#acd .row b{font-size:16px;overflow-wrap:anywhere}",
-    "#acd input:not([type=file]){box-sizing:border-box;width:100%;border:0;background:transparent;padding:4px 0;font:inherit;font-size:16px;color:#171a35;outline:0}#acd label:focus-within span{color:#3e6bff}",
-    "#acd .pw{display:flex;gap:8px;align-items:center}#acd .pw button{flex:none;color:#3e6bff;font-size:13px;font-weight:700}",
-    "#acd .p,#acd .q{display:block;width:100%;padding:15px;border-radius:99px;font-weight:700;margin-top:8px}#acd .p{background:#3e6bff;color:#fff}#acd .p:disabled{opacity:.6}#acd .q{background:#e4e6ee}",
-    "#acd .e:not(:empty){margin:0 6px 8px;color:#c4213c;font-size:13.5px;font-weight:600}",
-    "#acd .av{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;background:#3e6bff center/cover;color:#fff;display:grid;place-items:center;font-size:38px;font-weight:700}#acd .c{text-align:center}"
+    // box: kom round, glass + ambient alo
+    "#acd{box-sizing:border-box;width:min(calc(100% - 24px),400px);max-width:calc(100% - 24px);max-height:92vh;max-height:92dvh;overflow:auto;border:1px solid rgba(255,255,255,.75);border-radius:18px;padding:22px 18px 18px;color:#14172e;font:inherit;text-align:left;background:radial-gradient(120% 55% at 0 0,rgba(129,140,248,.34),transparent 70%),radial-gradient(90% 50% at 100% 22%,rgba(96,165,250,.22),transparent 70%),radial-gradient(110% 55% at 100% 100%,rgba(232,121,249,.24),transparent 70%),radial-gradient(90% 40% at 0 82%,rgba(167,139,250,.2),transparent 70%),rgba(248,248,254,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 30px 70px -24px rgba(20,24,70,.5),inset 0 1px 0 #fff}",
+    "#acd::backdrop{background:rgba(20,24,50,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}",
+    "#acd h2{margin:0 2px 2px;font-size:28px;line-height:1.35}#acd .sub{margin:0 2px 16px;color:#424866;font-size:15px}",
+    "#acd button{font:inherit;cursor:pointer;border:0;color:#14172e;background:none}",
+    "#acd .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(99,102,241,.09);border:1px solid rgba(99,102,241,.14);margin-bottom:14px}#acd .seg button{flex:1;padding:10px;border-radius:10px;font-size:16px;font-weight:700;color:#4a5070}#acd .seg button[aria-pressed=true]{background:#fff;color:#14172e;box-shadow:0 2px 10px rgba(40,50,120,.14)}",
+    "#acd .card{position:relative;margin-bottom:14px}#acd label{display:block;margin-bottom:11px}#acd [hidden]{display:none!important}",
+    "#acd label>span{display:block;margin:0 2px 5px;font-size:14.5px;font-weight:700;color:#2b3052}#acd label:focus-within>span{color:#4338ca}",
+    "#acd input:not([type=file]){box-sizing:border-box;width:100%;height:52px;border:1px solid rgba(110,118,170,.3);border-radius:12px;background:rgba(255,255,255,.93);padding:0 14px;font:inherit;font-size:18px;color:#14172e;outline:0;transition:border-color .15s,box-shadow .15s}",
+    "#acd input::placeholder{color:#737995;opacity:1;font-size:16px}#acd input:focus{background:#fff;border-color:#6366f1;box-shadow:0 0 0 4px rgba(99,102,241,.18)}#acd input[readonly]{background:rgba(255,255,255,.65)}",
+    "#acd .pw{position:relative}#acd .pw input{padding-right:70px!important}#acd .pw button{position:absolute;right:4px;top:4px;height:44px;padding:0 10px;color:#4338ca;font-size:15px;font-weight:700}",
+    "#acd .card.row-list{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.8);border-radius:14px;padding:2px 14px}#acd .row{padding:10px 0}#acd .row+.row{border-top:1px solid rgba(110,118,170,.18)}#acd .row span{display:block;font-size:14px;color:#4a5070}#acd .row b{font-size:18px;overflow-wrap:anywhere}",
+    // shob button shada
+    "#acd .p,#acd .q{display:block;width:100%;padding:14px;border-radius:12px;font-size:17px;font-weight:700;margin-top:9px;background:#fff;border:1px solid #fff;box-shadow:0 8px 20px -12px rgba(40,50,120,.6)}#acd .p{color:#3730a3}#acd .p:disabled{opacity:.6}#acd .q{background:rgba(255,255,255,.9);color:#2b3052}",
+    "#acd .e:not(:empty){margin:0 2px 8px;color:#b01733;font-size:15px;font-weight:700}",
+    "#acd .av{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;background:#4f46e5 center/cover;color:#fff;display:grid;place-items:center;font-size:38px;font-weight:700}#acd .c{text-align:center}",
+    // roll search overlay (pointer-events none: likha thamte hobe na)
+    "#acd .ov{position:absolute;left:-4px;right:-4px;bottom:-4px;z-index:2;pointer-events:none;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.92);border:1px solid #fff;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}",
+    "#acd .ov i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:26px;font-weight:700;color:#3730a3;background:#fff;box-shadow:0 8px 22px -10px rgba(40,50,120,.6)}#acd .ov b{font-size:19px}#acd .ov small{font-size:14.5px;color:#4a5070}",
+    "#acd .ov svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}#acd .ov.on svg{animation:acs 1.1s linear infinite}@keyframes acs{0%{transform:rotate(0) translate(3px) rotate(0)}100%{transform:rotate(360deg) translate(3px) rotate(-360deg)}}@media(prefers-reduced-motion:reduce){#acd .ov.on svg{animation:none}}"
   ].join("");
   document.head.appendChild(css);
   var btn = document.createElement("button"); btn.id = "acb"; btn.type = "button";
@@ -84,21 +92,20 @@
   function paint() {
     var u = S && S.user;
     btn.className = u ? "in" : "";
-    btn.innerHTML = u ? "<i></i><span><small>Welcome back</small><b></b></span>" : '<i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><span>লগইন</span>';
+    btn.innerHTML = u ? "<i></i>" : '<i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><span>লগইন</span>';
     btn.setAttribute("aria-label", u ? "Welcome back, " + u.name : "লগইন বা রেজিস্ট্রেশন");
     if (!u) return;
     var i: any = btn.querySelector("i"), name = first(u.name);
-    btn.querySelector("b")!.textContent = name;
     if (u.photo) i.style.backgroundImage = "url(" + u.photo + ")"; else i.textContent = name.charAt(0);
   }
   var err = function (e: any) { var x = $q(".e"); if (x) x.textContent = e.message || e; };
   var inp = function (n: string, t: string, x?: string) { return "<label><span>" + t + '</span><input name="' + n + '" ' + (x || "required") + "></label>"; };
-  var pwf = '<label><span>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</span><div class="pw"><input name="password" type="password" required minlength="6"><button type="button" data-a="eye">দেখুন</button></div></label>';
+  var pwf = '<label><span>পাসওয়ার্ড</span><div class="pw"><input name="password" type="password" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষর"><button type="button" data-a="eye">দেখুন</button></div></label>';
 
   function view(v: string) {
     if (S) {
       var u = S.user;
-      dlg.innerHTML = '<div class="av"></div><p class="sub c" style="margin:0">Welcome back</p><h2 class="c" style="margin-bottom:14px"></h2><div class="card"></div><input type="file" accept="image/*" hidden><div class="e"></div><button class="p" data-a="pick">প্রোফাইল ছবি দিন</button><button class="q" data-a="out">লগআউট</button><button class="q" data-a="x">বন্ধ করুন</button>';
+      dlg.innerHTML = '<div class="av"></div><p class="sub c" style="margin:0">Welcome back</p><h2 class="c" style="margin-bottom:14px"></h2><div class="card row-list"></div><input type="file" accept="image/*" hidden><div class="e"></div><button class="p" data-a="pick">প্রোফাইল ছবি দিন</button><button class="q" data-a="out">লগআউট</button><button class="q" data-a="x">বন্ধ করুন</button>';
       if (u.photo) $q(".av").style.backgroundImage = "url(" + u.photo + ")"; else $q(".av").textContent = first(u.name).charAt(0);
       $q("h2").textContent = u.name;
       [["ক্লাস রোল", u.roll + " (" + u.g + ")"], ["বোর্ড রোল", u.board], ["রেজিস্ট্রেশন নম্বর", u.reg], ["মোবাইল", u.phone]].forEach(function (x) {
@@ -111,8 +118,8 @@
     }
     var reg = v === "reg";
     dlg.innerHTML = "<h2>" + (reg ? "রেজিস্ট্রেশন" : "লগইন") + '</h2><p class="sub">' + (reg ? "ক্লাস রোল দিলে নাম নিজে থেকেই আসবে" : "আপনার ডাটা সব ডিভাইসে পাবেন") + '</p><div class="seg"><button type="button" data-a="in" aria-pressed="' + !reg + '">লগইন</button><button type="button" data-a="reg" aria-pressed="' + reg + '">রেজিস্ট্রেশন</button></div><form><div class="card">' +
-      (reg ? inp("roll", "ক্লাস রোল", 'required inputmode="numeric"') + inp("name", "নাম", "readonly") + inp("phone", "মোবাইল (ঐচ্ছিক)", 'inputmode="tel"') + inp("board", "বোর্ড রোল", 'inputmode="numeric"') + inp("reg", "রেজিস্ট্রেশন নম্বর", 'inputmode="numeric"')
-           : inp("id", "ক্লাস রোল বা মোবাইল নম্বর")) +
+      (reg ? inp("roll", "ক্লাস রোল", 'required inputmode="numeric" autocomplete="off" placeholder="যেমন: 2685xxx"') + inp("name", "নাম", 'readonly placeholder="রোল দিলে নাম আসবে"') + inp("phone", "মোবাইল (ঐচ্ছিক)", 'inputmode="tel" placeholder="01XXXXXXXXX"') + inp("board", "বোর্ড রোল", 'inputmode="numeric" placeholder="বোর্ড রোল লিখুন"') + inp("reg", "রেজিস্ট্রেশন নম্বর", 'inputmode="numeric" placeholder="রেজিস্ট্রেশন নম্বর লিখুন"')
+           : inp("id", "ক্লাস রোল বা মোবাইল নম্বর", 'required placeholder="2685xxx বা 01XXXXXXXXX"')) +
       pwf + '</div><div class="e"></div><button class="p">' + (reg ? "অ্যাকাউন্ট খুলুন" : "লগইন") + '</button></form><button class="q" data-a="x">এখন না</button>';
     var f = $q("form");
     if (reg) {
@@ -120,17 +127,37 @@
       var show = function (n: string, on: boolean) { var i = f.elements[n]; i.required = on; i.closest("label").hidden = !on; };
       show("board", false); show("reg", false);
       api("config", {}).then(function (c) { if (!f.isConnected) return; show("board", c.board); show("reg", c.reg); }).catch(function () {});
-      var timer: any;
+      var timer: any, hide: any, card = f.querySelector(".card"), ov = document.createElement("div");
+      ov.className = "ov"; ov.hidden = true; ov.setAttribute("role", "status"); card.appendChild(ov);
+      var glass = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
+      var showOv = function (icon: string, title: string, note: string, spin?: boolean) {
+        ov.style.top = f.elements.roll.closest("label").offsetHeight + 6 + "px";
+        ov.className = spin ? "ov on" : "ov";
+        ov.innerHTML = "<i></i><b></b><small></small>";
+        ov.querySelector("i")!.innerHTML = icon; ov.querySelector("b")!.textContent = title; ov.querySelector("small")!.textContent = note;
+        ov.hidden = false;
+        if (!spin) hide = setTimeout(function () { ov.hidden = true; }, 1800);
+      };
       f.elements.roll.oninput = function () {
-        clearTimeout(timer); f.elements.name.value = ""; f.elements.phone.value = ""; f.elements.phone.readOnly = false; err("");
+        clearTimeout(timer); clearTimeout(hide); ov.hidden = true;
+        f.elements.name.value = ""; f.elements.phone.value = ""; f.elements.phone.readOnly = false; err("");
         var roll = f.elements.roll.value.trim(); if (!roll) return;
+        var now = function () { return f.isConnected && f.elements.roll.value.trim() === roll; };
         timer = setTimeout(function () {
+          showOv(glass, "রোল খোঁজা হচ্ছে…", roll, true);
+          var t0 = Date.now(), wait = function (fn: () => void) { timer = setTimeout(function () { if (now()) fn(); }, Math.max(0, 700 - (Date.now() - t0))); };
           api("lookup", { roll: roll }).then(function (s) {
-            if (f.elements.roll.value.trim() !== roll) return;
-            f.elements.name.value = s.name; f.elements.phone.value = s.phone; f.elements.phone.readOnly = !!s.phone;
-            if (s.taken) err("এই রোলে অ্যাকাউন্ট আছে, লগইন করুন");
-          }).catch(err);
-        }, 600);
+            if (!now()) return;
+            wait(function () {
+              f.elements.name.value = s.name; f.elements.phone.value = s.phone; f.elements.phone.readOnly = !!s.phone;
+              showOv("✓", s.name, s.taken ? "এই রোলে অ্যাকাউন্ট আছে" : "পাওয়া গেছে, গ্রুপ " + s.g);
+              if (s.taken) err("এই রোলে অ্যাকাউন্ট আছে, লগইন করুন");
+            });
+          }).catch(function (e) {
+            if (!now()) return;
+            wait(function () { showOv("!", e.message || "সমস্যা হয়েছে", "রোলটি আরেকবার দেখে নিন"); err(e); });
+          });
+        }, 700);
       };
     }
     f.onsubmit = function (e: any) {
