@@ -63,6 +63,7 @@
     "#ail h4,#aians h4{margin:12px 0 4px;font-size:16px;line-height:1.4;font-weight:700;color:#3730a3}",
     "#ail .m h4:first-child,#aians .abd h4:first-child{margin-top:0}",
     "#ail .li,#aians .li{display:block;position:relative;padding-left:20px;margin:3px 0}#ail .li::before,#aians .li::before{content:attr(data-b);position:absolute;left:2px;color:#4f46e5;font-weight:700}",
+    "#ail .mfr,#aians .mfr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.35}#ail .mfr span+span,#aians .mfr span+span{border-top:1.5px solid currentColor;padding:0 4px}",
     "#ail hr,#aians hr{border:0;border-top:1px solid #e5e7f0;margin:10px 0}",
     "#ail code,#aians code{padding:1px 6px;border-radius:6px;background:#eef0ff;font-size:.92em}",
     "#ail .tb,#aians .tb{overflow-x:auto;margin:8px 0;white-space:normal}#ail table,#aians table{border-collapse:collapse;width:100%;font-size:13px}#ail td,#aians td{border:1px solid #e0e3ef;padding:6px 8px;text-align:left}#ail tr:first-child td,#aians tr:first-child td{background:#eef0ff;font-weight:700}",
@@ -128,8 +129,8 @@
 
   // AI er lekha ke nirapode shajano (age escape, tarpor format)
   function fmt(t) {
-    t = t.replace(/\$\$?|\\[()\[\]]/g, "").replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)").replace(/\\sqrt\{([^{}]*)\}/g, "√($1)")
-      .replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/\\pm/g, "±").replace(/\\pi/g, "π").replace(/\\cdot/g, "·");
+    t = t.replace(/\$\$?|\\[()\[\]]/g, "").replace(/\\sqrt\{([^{}]*)\}/g, "√($1)")
+      .replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/\\pm/g, "±").replace(/\\pi/g, "π").replace(/\\(leq?|geq?|neq|approx|theta|alpha|beta|Delta|lambda|mu|sum|int|infty|to|rightarrow|therefore|circ|degree|angle)(?![a-zA-Z])/g, function (m, k) { return ({ le: "≤", leq: "≤", ge: "≥", geq: "≥", neq: "≠", approx: "≈", theta: "θ", alpha: "α", beta: "β", Delta: "Δ", lambda: "λ", mu: "μ", sum: "Σ", int: "∫", infty: "∞", to: "→", rightarrow: "→", therefore: "∴", circ: "°", degree: "°", angle: "∠" } as any)[k]; }).replace(/\^°/g, "°").replace(/\\cdot/g, "·");
     t = t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     var html = t.split("```").map(function (s, i) {
       if (i % 2) {
@@ -150,7 +151,10 @@
         }
         return "<pre>" + s.replace(/^\w*\n/, "") + "</pre>";
       }
-      return s.replace(/(?:^[ \t]*\|.*\|[ \t]*(?:\n|$))+/gm, function (tb) {
+      // power, subscript ar vognangsho sundor kore
+    s = s.replace(/\^\{([^{}]*)\}|\^(-?\d+|[a-z](?![a-z]))/g, function (m, a, b) { return "<sup>" + (a || b) + "</sup>"; }).replace(/_\{([^{}]*)\}/g, "<sub>$1</sub>");
+    for (var k = 0; k < 2; k++) s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '<span class="mfr"><span>$1</span><span>$2</span></span>');
+    return s.replace(/(?:^[ \t]*\|.*\|[ \t]*(?:\n|$))+/gm, function (tb) {
           return '<div class="tb"><table>' + tb.trim().split("\n").filter(function (r) { return !/^[\s|:-]+$/.test(r); }).map(function (r) {
             return "<tr><td>" + r.trim().slice(1, -1).split("|").join("</td><td>") + "</td></tr>";
           }).join("") + "</table></div>";
@@ -559,6 +563,19 @@
   // notun/bodlano line gulo tukro kore pathay (keepalive er 64KB simar modhye)
   // ei call-er sob kotha ar screen note; chat list-e joma hoy
   var vlog: any[] = [], vid = "";
+  // bolar sathe sathe ek ek ta shobdo, niche auto scroll
+  function typeCap(el: any, t: string) {
+    el._full = (el._full || "") + t;
+    if (el._tm) return;
+    el._tm = setInterval(function () {
+      var w = el._full.match(/\s*\S+\s*/g) || [], n = el._n || 0;
+      var near = words.scrollHeight - words.scrollTop - words.clientHeight < 80;
+      el._n = n = Math.min(w.length, n + Math.max(1, Math.ceil((w.length - n) / 12)));
+      el.textContent = w.slice(0, n).join("");
+      if (near) words.scrollTop = words.scrollHeight;
+      if (n >= w.length) { clearInterval(el._tm); el._tm = 0; }
+    }, 110);
+  }
   function saveChat() {
     if (!vid || !vlog.some(function (v) { return v.me || v.note; })) return;
     var m = vlog.filter(function (v) { return v.t.trim(); }).map(function (v) { return { me: v.me, t: v.t.trim() }; }).slice(-100);
@@ -942,10 +959,19 @@
     body.textContent = "লিখছি…"; d.style.display = "block"; d.classList.add("show"); d.scrollTop = 0;
     var box2 = d, my = String(Date.now()) + Math.random(), got = "", last = 0, sess = live ? vid : "";
     box2.dataset.job = my;
+    var shown = 0, tm: any = 0, over = false;
+    function draw() {
+      if (box2.dataset.job !== my) { clearInterval(tm); return; }
+      var left = got.length - shown, near = box2.scrollHeight - box2.scrollTop - box2.clientHeight < 90;
+      if (left > 0) {
+        shown += Math.min(left, Math.max(3, Math.ceil(left / 40)));
+        body.innerHTML = fmt(got.slice(0, shown).replace(/\s*\[\[[A-Z]*\]?\]?/g, ""));
+        if (near) box2.scrollTop = box2.scrollHeight;
+      } else if (over) { clearInterval(tm); if (!got) body.textContent = "উত্তর পাওয়া যায়নি"; }
+    }
     function paint(end?: boolean) {
-      if (box2.dataset.job !== my || (!end && Date.now() - last < 120)) return;
-      last = Date.now();
-      body.innerHTML = fmt((got || "উত্তর পাওয়া যায়নি").replace(/\s*\[\[[A-Z]*\]?\]?/g, ""));
+      if (end) over = true;
+      if (!tm) tm = setInterval(draw, 50);
       if (end && got && sess && sess === vid) {
         vlog.push({ me: 0, note: 1, t: "📝 স্ক্রিন নোট\n" + got });
         saveChat();
@@ -964,7 +990,7 @@
           return r.json().then(function (j: any) { got = j.a || j.error || ""; paint(true); });
         var reader = r.body.getReader(), dec = new TextDecoder(), buf = "";
         return reader.read().then(function step(x: any): any {
-          if (box2.dataset.job !== my || box2.style.display === "none") return reader.cancel();
+          if (box2.dataset.job !== my) { paint(true); return reader.cancel(); }
           buf += dec.decode(x.value || new Uint8Array(), { stream: !x.done });
           var parts = buf.split("\n"); buf = x.done ? "" : parts.pop()!;
           parts.forEach(line);
@@ -1054,6 +1080,41 @@
     P + ":not([data-call=ring]):not([data-call=done]) .hush{display:block;visibility:hidden}" + P + ".sp:not([data-call=ring]):not([data-call=done]) .hush{visibility:visible}",
     P + " nav{margin-top:auto}" + P + " .cc{flex:1 1 0;font-size:17px}" + P + " .cc div{flex-shrink:0;max-width:92%;color:#fff}",
     P + ":has(.cc div) .orb{width:min(84px,12vh);margin:8px 0 4px}" + P + ":has(.cc div) .hd{margin-top:0!important}" + P + ":has(.cc div) .hd b{font-size:20px}" + P + ":has(.cc div) .wv{height:30px;margin:0}" + P + ":has(.cc div) .wv s{max-height:28px}",
+    // chhoto/kaat kora screen: button jeno screen er baire na jay
+    "@media(max-height:480px){" + P + " .orb," + P + " .wv{display:none!important}" + P + " .hd{margin:0!important}" + P + " .hd b{font-size:18px}" + P + " nav{padding:8px 12px 18px;margin-bottom:4px}" + P + " nav button{width:48px;height:48px}" + P + " nav button.end{width:90px;height:48px}" + P + " h3{margin:2px 0}}",
+    // One UI style chat box o likhito uttor pop up (light)
+    "#aip{border-radius:32px!important;background:#f2f3f7!important;box-shadow:0 24px 60px -16px rgba(23,26,53,.35)!important}",
+    "#aip header{background:#f2f3f7!important;border:0!important;padding:16px 16px 10px!important}#aip .t b{font-size:19px}",
+    "#aip #ail{background:#f2f3f7!important}#aip #ail .m:not(.alert){border:0!important;border-radius:22px!important;box-shadow:none!important;padding:13px 16px}",
+    "#aip #ail .me .m:not(.alert){background:#3e6bff!important;color:#fff}",
+    "#aip #ais{background:#f2f3f7!important}#aip #ais button{border:0;border-radius:99px!important;background:#fff!important}",
+    "#aip #aif{background:#fff!important;border:0!important;border-radius:28px;margin:0 10px;padding:6px 12px!important}#aip #aid{background:#f2f3f7!important}",
+    "#aians{border-radius:32px!important;border:0!important;background:#f2f3f7!important}",
+    "#aians .ah{background:#f2f3f7!important;border:0!important;padding:16px 14px 10px 22px!important;font-size:19px}",
+    "#aians .abd{margin:0 10px 12px;padding:18px!important;background:#fff;border-radius:24px}",
+    "#aians .close{border:0!important;border-radius:99px!important;background:#e4e6ee!important;color:#171a35!important}",
+    // sada ambient gradient: halka neel, beguni, golapi abha
+    C + "{background:radial-gradient(circle at calc(10% + var(--am)*.6) 12%,rgba(110,160,255,.38),transparent 50%),radial-gradient(circle at calc(95% - var(--am)*.5) 45%,rgba(190,140,255,.30),transparent 48%),radial-gradient(circle at calc(30% + var(--am)*.4) 100%,rgba(255,150,200,.28),transparent 55%),#fff!important;color:#171a35!important}",
+    C + " .hd b{color:#171a35!important}" + C + " .hd span," + C + " h3{color:#4b5170!important}" + C + ".sp h3{color:#a0287a!important}" + C + ":not(.sp):not(.off) h3{color:#1d54c9!important}",
+    C + ":not(.sp):not(.off) .wv s{background:#3e6bff!important}",
+    C + " .cc div," + C + " .np{background:rgba(255,255,255,.85)!important;color:#171a35!important;box-shadow:0 2px 10px rgba(40,50,100,.08)}" + C + " .cc div.me{background:#3e6bff!important;color:#fff!important}",
+    C + " .vg button," + C + " .hush," + C + " .big{background:#fff!important;color:#171a35!important;border:1px solid #dfe2ee!important}" + C + " .vg button[aria-pressed=true]{background:#171a35!important;color:#fff!important}",
+    C + " nav," + C + " nav button," + C + " nav button::after," + C + " .np *{color:#171a35!important}" + P + " nav{background:rgba(255,255,255,.7)!important;box-shadow:0 8px 30px rgba(40,50,100,.12)}",
+    C + " nav button:not(.end){background:#eef0f7!important}" + C + " nav button:not(.end) svg{stroke:#171a35!important}" + C + " nav button[aria-pressed=true]:not(.end){background:#171a35!important}" + C + " nav button[aria-pressed=true]:not(.end) svg{stroke:#fff!important}" + C + " nav button.end::after{color:#171a35!important}",
+    // chat box o call screen er moto sada ambient gradient
+    "#aip{background:radial-gradient(circle at calc(10% + var(--am)*.6) 12%,rgba(110,160,255,.38),transparent 50%),radial-gradient(circle at calc(95% - var(--am)*.5) 45%,rgba(190,140,255,.30),transparent 48%),radial-gradient(circle at calc(30% + var(--am)*.4) 100%,rgba(255,150,200,.28),transparent 55%),#fff!important;animation:amb 9s ease-in-out infinite alternate}",
+    "#aip header,#aip #ail,#aip #ais,#aip #aid{background:transparent!important}",
+    "#aip #ail .r:not(.me) .m:not(.alert){background:rgba(255,255,255,.85)!important;box-shadow:0 2px 10px rgba(40,50,100,.08)!important}",
+    "#aip #aif{background:rgba(255,255,255,.75)!important;box-shadow:0 8px 30px rgba(40,50,100,.12)}",
+    "@media(prefers-reduced-motion:reduce){#aip{animation:none!important}}",
+    // box gulo round hobe na; likhito box eo eki gradient
+    "#aip,#aip #ailv,#aians{border-radius:18px!important}#aians .abd{border-radius:14px!important}",
+    // message box: ekta-i porishkar box
+    "#aip #aif{background:transparent!important;box-shadow:none!important;border:0!important;margin:0!important;padding:8px 12px 4px!important}",
+    "#aip #aibox{background:#fff!important;border:1px solid #dfe2ee!important;border-radius:18px!important;box-shadow:0 4px 16px rgba(40,50,100,.10)!important;padding:6px 8px!important;align-items:center}",
+    "#aip #aif #aibox button{border-radius:12px!important}#aip #aiq{background:transparent!important}",
+    "#aians{background:radial-gradient(circle at 10% 12%,rgba(110,160,255,.38),transparent 50%),radial-gradient(circle at 95% 45%,rgba(190,140,255,.30),transparent 48%),radial-gradient(circle at 30% 100%,rgba(255,150,200,.28),transparent 55%),#fff!important}",
+    "#aians .ah{background:rgba(255,255,255,.85)!important}#aians .abd{background:rgba(255,255,255,.88)!important}",
     "@media(prefers-reduced-motion:reduce){#aip #ailv{animation:none!important}}",
   ].join("");
   var ring = function (r: number, w: number, dash: string, op: number, c?: string) { return '<circle cx="150" cy="150" r="' + r + '" fill="none" stroke="#4fe3ff" stroke-width="' + w + '" stroke-dasharray="' + dash + '" opacity="' + op + '"' + (c ? ' class="' + c + '"' : "") + "/>"; };
@@ -1248,6 +1309,10 @@
           mode("", keep ? keep.hello : "বলুন, শুনছি…"); listen(me);
           // prothom bar chalu holei AI nije salam/hello bole (reconnect-e noy)
           if (keep) say(keep.hello);
+          else if ((window as any).crParty && (window as any).crParty()) {
+            var pt = (window as any).crParty();
+            ws.send(JSON.stringify({ realtimeInput: { text: "(কথা শুরু হলো। অ্যাপে এখন উৎসব চালু আছে: " + pt.greet + " " + (pt.sub || "") + (pt.soon ? " (সামনে আসছে)" : "") + "। ছোট করে হ্যালো বলে এই উৎসবের শুভেচ্ছা জানাও, দুই বাক্যের বেশি না। এখন কোনো টুল ডাকবে না।)" } }));
+          }
           else ws.send(JSON.stringify({ realtimeInput: { text: "(কথা শুরু হলো। বন্ধুর ফোন ধরার মতো ছোট করে বলো, যেমন হ্যালো, হ্যাঁ বলো, কী খবর। এক বাক্যের বেশি না। এখন কোনো টুল ডাকবে না।)" } }));
           var t0 = Date.now(), tick = function () {
             var left = Math.max(0, Math.ceil((me.end - Date.now()) / 1000)), all = Math.max(0, Math.ceil((me.total - Date.now()) / 1000)), n = Math.floor((Date.now() - t0) / 1000);
@@ -1344,7 +1409,7 @@
         [["me", c.inputTranscription], ["ai", c.outputTranscription]].forEach(function (t: any) {
           if (!t[1] || !t[1].text) return;
           if (me.who !== t[0]) { me.who = t[0]; words.appendChild(document.createElement("div")).className = t[0]; var turn = { me: t[0] === "me" ? 1 : 0, t: "" }; me.turns.push(turn); vlog.push(turn); }
-          words.lastElementChild!.textContent += t[1].text; me.turns[me.turns.length - 1].t += t[1].text; words.scrollTop = words.scrollHeight;
+          typeCap(words.lastElementChild, t[1].text); me.turns[me.turns.length - 1].t += t[1].text;
           if (t[0] === "me" && me.out.length && /থাম|চুপ|থাক|\b(stop|thamo|thamen|chup)\b/i.test(me.turns[me.turns.length - 1].t)) quiet(me);
         });
         var want = c.inputTranscription && me.who === "me" ? wanted(me.turns[me.turns.length - 1].t) : "";

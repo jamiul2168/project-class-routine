@@ -851,6 +851,7 @@
       if (!tried) { tried = true; pim.src = fileUrl(x.f) + "?r=" + Date.now(); return; }
       pim.replaceWith(Object.assign(document.createElement("span"), { textContent: "Photo did not load. Check your internet and open it again." }));
     };
+    zoomable(pim);
     lb.querySelector(".mxc").textContent = String(lbI + 1) + " / " + String(mList.length);
     lb.querySelector(".mxbg").style.backgroundImage = 'url("' + fileUrl(x.f) + '")';
     var st = lb.querySelector(".mxstrip");
@@ -859,6 +860,41 @@
     lb.querySelector(".mxi").innerHTML = "<b>" + esc(x.t || "Memory") + "</b>" + (x.d ? "<small>" + esc(dLabel(x.d)) + "</small>" : "") + (x.by ? "<small>Uploaded by " + esc(x.by) + "</small>" : "") + (x.x ? "<p>" + esc(x.x) + "</p>" : "");
     var dl = lb.querySelector(".mxdl"); dl.href = fileUrl(x.f, 1); dl.setAttribute("download", x.n || "memory.jpg");
     [lbI + 1, lbI - 1].forEach(function (k) { var y = mList[(k + mList.length) % mList.length]; if (y) { var im = new Image(); im.src = fileUrl(y.f); } });
+  }
+  // Memories chobi zoom: dui angul e pinch, double tap, zoom obosthay tene dekha
+  function zoomable(im: any) {
+    var z = 1, x = 0, y = 0, d0 = 0, z0 = 1, px = 0, py = 0, tap = 0, used = false, moved = false;
+    function set() {
+      if (z <= 1) { z = 1; x = y = 0; }
+      var mx = im.offsetWidth * (z - 1) / 2, my = im.offsetHeight * (z - 1) / 2;
+      x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
+      im.style.setProperty("transform", "translate(" + x + "px," + y + "px) scale(" + z + ")", "important");
+    }
+    function gap(t: any) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+    function toggle() { z = z > 1 ? 1 : 2.5; if (z > 1) lbPlay(false); set(); }
+    im.style.touchAction = "none";
+    im.addEventListener("touchstart", function (e: any) {
+      var t = e.touches; moved = false;
+      if (t.length === 2) { d0 = gap(t); z0 = z; used = true; lbPlay(false); }
+      else { used = z > 1; px = t[0].clientX; py = t[0].clientY; }
+    }, { passive: true });
+    im.addEventListener("touchmove", function (e: any) {
+      var t = e.touches;
+      if (t.length === 2 && d0) { z = Math.min(5, Math.max(1, z0 * gap(t) / d0)); set(); moved = true; }
+      else if (t.length === 1) {
+        if (Math.abs(t[0].clientX - px) + Math.abs(t[0].clientY - py) > 6) moved = true;
+        if (z > 1) { x += t[0].clientX - px; y += t[0].clientY - py; px = t[0].clientX; py = t[0].clientY; set(); }
+      }
+    }, { passive: true });
+    im.addEventListener("touchend", function (e: any) {
+      if (used) e.stopPropagation(); // zoom obosthay porer chobite jabe na
+      if (e.touches.length) { px = e.touches[0].clientX; py = e.touches[0].clientY; return; }
+      d0 = 0;
+      if (moved) { tap = 0; return; }
+      var now = Date.now();
+      if (now - tap < 300) { tap = 0; toggle(); e.preventDefault(); } else tap = now;
+    });
+    im.addEventListener("dblclick", toggle);
   }
   function lbOpen(i) { lb.classList.add("show"); lbStrip(); lbPlay(false); lbShow(i); }
   function lbClose() { lbPlay(false); lb.classList.remove("show"); lb.querySelector(".mximg").innerHTML = ""; }

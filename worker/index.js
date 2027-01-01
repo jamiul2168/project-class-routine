@@ -807,7 +807,7 @@ const CLASSQ = /\b(class(es)?|routine|exam|notice|homework|holiday|teacher|room)
 const SOLVE = /solve|integra|deriv|সমাধান|প্রমাণ|√|∫/i;
 // chitro chaile Gemini (lomba uttor) lagbe
 const DRAW = /চিত্র|ডায়াগ্রাম|এঁকে|আঁক|diagram|chitro|figure|draw/i;
-const DRAWRULE = "\nDIAGRAM: when the user asks for a diagram or picture (চিত্র, চিত্রসহ), or a study topic is clearly easier with one, first explain in words, then add ONE simple labelled diagram as SVG inside a ```svg code block: viewBox 0 0 400 300, white background rect, dark strokes, text 14px, under 3000 characters, only basic shapes, lines, paths and text. You CAN draw this way, so never say you cannot show a diagram.";
+const DRAWRULE = "\nDIAGRAM: when the user asks for a diagram or picture (চিত্র, চিত্রসহ), or a study topic is clearly easier with one, first explain in words, then add ONE neat, accurate, fully labelled diagram as SVG inside a ```svg code block: viewBox 0 0 400 300, white background rect, dark strokes of width 2, light fills, text 14px, arrows with visible heads, every label inside the viewBox and never overlapping a line or another label, draw to correct proportion, under 3500 characters, only basic shapes, lines, paths and text. MATH: write one step per line, powers as x^2 or x^{10}, subscripts as a_{1}, fractions as \\frac{a}{b}, and state the final answer on its own line. You CAN draw this way, so never say you cannot show a diagram.";
 // porar proshno (songga, sutro): subject er naam thakleo eta class-er data-r proshno na
 const STUDY = /কাকে বলে|কী বলে|কি বলে|সংজ্ঞা|সূত্র|ম্যাথমেটিক্যাল|গাণিতিক|ব্যাখ্যা|বুঝিয়ে|definition|define|what is|explain|formula|kake bole|sutro/i;
 const isStudy = q => STUDY.test(q) && !CLASSQ.test(q);

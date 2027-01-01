@@ -185,6 +185,13 @@
     if (mode === "greet" && !left && t > until - 5000) { left = true; fly(); }
     if (mode === "greet" && t > until + 1000) { done = id(); if (cfg.once && !test) set(id(), "1"); stop(); }
   }
+  // ভয়েস কল শুরুতে বলার জন্য: এখন কোন উৎসব চালু
+  (window as any).crParty = () => {
+    if (!cfg || !cfg.on) return null;
+    const t = now();
+    return t < ms(cfg.from) || t > ms(cfg.to) ? null : { greet: cfg.greet, sub: cfg.sub, soon: t < ms(cfg.at) };
+  };
+
   async function load() {
     if (test) {
       try { cfg = JSON.parse(get("cr_party_preview")!); } catch {}
