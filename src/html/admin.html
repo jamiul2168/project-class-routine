@@ -309,6 +309,7 @@ main{padding:24px 16px 150px}
 .mall input,.mck input{width:20px;height:20px;accent-color:#4f46e5;margin:0}
 @media(max-width:600px){.msbar .btn{flex:1 1 auto;width:auto}}
 </style>
+<style>@media screen{body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(75% 40% at 0% 0%,rgba(150,178,255,.5),transparent 70%),radial-gradient(70% 40% at 100% 22%,rgba(225,165,255,.4),transparent 70%),radial-gradient(80% 42% at 100% 100%,rgba(255,185,155,.42),transparent 70%),radial-gradient(70% 42% at 0% 78%,rgba(140,225,210,.4),transparent 70%)}}</style>
 </head><body><div id="root"></div>
 <script>
 const $=(s,r=document)=>r.querySelector(s),R=$("#root"),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),clone=x=>JSON.parse(JSON.stringify(x));

@@ -149,6 +149,7 @@
     var html = t.split("```").map(function (s, i) {
       if (i % 2) {
         // an svg drawing is shown as an image: scripts inside an image never run
+        s = s.replace(/&lt;(!--[\s\S]*?--|\?xml[\s\S]*?\?|!DOCTYPE[\s\S]*?)&gt;/gi, "");
         if (/^(svg|xml)?\s*&lt;svg/.test(s)) {
           var v = s.replace(/^(svg|xml)?\s*/, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
           if (v.indexOf("</svg>") < 0) {
@@ -160,6 +161,8 @@
             v += "</svg>";
           }
           if (v.indexOf("xmlns=") < 0) v = v.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+          // AI-er SVG-te &, < ba &nbsp; thakle chobi bhange: parser diye thik kora
+          var el = new DOMParser().parseFromString(v, "text/html").querySelector("svg"); if (el) v = new XMLSerializer().serializeToString(el);
           v = v.replace(/<svg\b[^>]*>/, function (o) { return o + "<style>text{font-family:sans-serif}</style>"; });
           return '<img alt="চিত্র" style="display:block;width:100%;height:auto;margin:8px 0;background:#fff;border-radius:12px" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(v) + '">';
         }
@@ -1269,6 +1272,12 @@
     function paint(end?: boolean) {
       if (end) over = true;
       if (!tm) tm = setInterval(draw, 50);
+      if (end && got && sess && sess !== vid) {
+        // uttor ashar age notun call shuru hole ager call-er chat-ei joma hobe
+        var all = chats(), old: any = all.filter(function (v) { return v.id === sess; })[0];
+        if (old) { old.m.push({ me: 0, t: "📝 স্ক্রিন নোট\n" + got }); store(all); }
+        sess = "";
+      }
       if (end && got && sess && sess === vid) {
         vlog.push({ me: 0, note: 1, t: "📝 স্ক্রিন নোট\n" + got });
         saveChat();
@@ -1817,7 +1826,8 @@
     A3 + " #ail .lvc{border-radius:10px!important}",
     A3 + " #aif #aibox{" + GLASS + ";border-radius:16px!important}",
     A3 + " #aif #aimenu{border-radius:12px!important}",
-    A3 + " #ailv{background:" + BG + "!important}",
+    A3 + " #ailv{background:" + BG + "!important;animation:none!important}",
+    A3 + " *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}",
     A3 + " #ailv .cc div," + A3 + " #ailv .np{border-radius:12px!important}",
     A3 + " #ailv .cc div:not(.me)," + A3 + " #ailv .np{" + GLASS + "}",
     A3 + " #ailv .cc div.me{background:linear-gradient(100deg,#4f46e5,#9333ea)!important;color:#fff!important}",
