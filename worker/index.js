@@ -486,6 +486,16 @@ export class AskCounter {
       return Response.json({ ok: true });
     }
     if (id && !row) return Response.json({ error: "Not found" }, { status: 404 });
+    const range = row && /^bytes=(\d+)-(\d*)$/.exec(request.headers.get("Range") || "");
+    if (range) {
+      // ekbare ek tukro (1MB porjonto), tai gaan sathe sathe shuru hoy
+      const from = +range[1];
+      if (from >= row.size) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${row.size}` } });
+      const n = Math.floor(from / 1048576), part = new Uint8Array(await this.store.get("sng:" + id + ":" + n));
+      const skip = from - n * 1048576, want = range[2] ? +range[2] - from + 1 : part.length;
+      const out = part.slice(skip, skip + want);
+      return new Response(out, { status: 206, headers: { "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes", "Content-Range": `bytes ${from}-${from + out.length - 1}/${row.size}`, "Cache-Control": "public, max-age=86400" } });
+    }
     if (row) {
       // ek tukro kore pathay, puro gaan memory te tole na
       let i = 0;
@@ -1261,7 +1271,7 @@ async function songs(request, env) {
       if (!body.byteLength || body.byteLength > SONG_PART) return json({ error: "Bad upload part. Refresh the page and try again." }, 400);
     }
   }
-  return env.COUNTER.get(env.COUNTER.idFromName("all")).fetch("https://counter/songs" + url.search, { method: request.method, body });
+  return env.COUNTER.get(env.COUNTER.idFromName("all")).fetch("https://counter/songs" + url.search, { method: request.method, body, headers: { Range: request.headers.get("Range") || "" } });
 }
 
 export default {

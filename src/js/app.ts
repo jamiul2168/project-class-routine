@@ -1516,15 +1516,10 @@ function crBlob(x,cx,cy,r,c){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.a
 function crWater(x,W,H){for(let y=260,i=0;y<H;y+=420,i++){crBlob(x,i%2?W:0,y,380,"125,211,252,.42");crBlob(x,i%2?0:W,y+210,340,"165,180,252,.34")}}
 function crGlass(x,a,b,w,h){const g=x.createLinearGradient(a,b,a+w,b+h);g.addColorStop(0,"rgba(255,255,255,.82)");g.addColorStop(1,"rgba(255,255,255,.52)");return g}
 function crGlow(x,a,b,w,h,r){x.save();x.beginPath();x.roundRect(a,b,w,h,r);x.clip();crBlob(x,a+w,b+h,Math.min(w,260)*.7,"103,232,249,.34");x.restore();x.beginPath();x.roundRect(a,b,w,h,r)}
-function crBorder(x,W,H,S){try{x.setTransform(S,0,0,S,0,0);crWm(x,W,H);const b=5,g=x.createLinearGradient(0,0,W,H);
- ["#6366f1","#06b6d4","#22c55e","#facc15","#f43f5e","#a855f7"].forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c));
- x.save();x.lineWidth=b;x.strokeStyle=g;x.strokeRect(b/2,b/2,W-b,H-b);x.restore()}catch(e){}}
-/* gradient frame around the downloaded class-routine picture */
-async function crFrame(blob){const bm=await createImageBitmap(blob),w=bm.width,h=bm.height,p=Math.max(6,Math.round(Math.min(w,h)*.006));
- const c=document.createElement("canvas");c.width=w+p*2;c.height=h+p*2;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,c.width,c.height);
- ["#6366f1","#06b6d4","#22c55e","#facc15","#f43f5e","#a855f7"].forEach((k,i,a)=>g.addColorStop(i/(a.length-1),k));
- x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
- x.drawImage(bm,p,p);crWm(x,c.width,c.height);
+function crBorder(x,W,H,S){try{x.setTransform(S,0,0,S,0,0);crWm(x,W,H)}catch(e){}}
+/* watermark on the downloaded class-routine picture */
+async function crFrame(blob){const bm=await createImageBitmap(blob),c=document.createElement("canvas");c.width=bm.width;c.height=bm.height;const x=c.getContext("2d");
+ x.drawImage(bm,0,0);crWm(x,c.width,c.height);
  return await new Promise(res=>c.toBlob(res,"image/jpeg",.95))}
 ;
 (function(){

@@ -1104,8 +1104,38 @@
   (window as any).__crAct = pageAct;
   // gaan: voice screen er bhitorei YouTube player, tokhon mic bondho thake
   var song: any = null;
+  // gaan cholle puro site-e note ude ar dhare rong ghore
+  var fx: HTMLElement | null = null;
+  function party(on: boolean) {
+    if (!on) { if (fx) fx.remove(); fx = null; return; }
+    if (fx) return;
+    fx = document.createElement("div"); fx.id = "gfx"; fx.setAttribute("aria-hidden", "true");
+    var h = "<style>#gfx{position:fixed;inset:0;pointer-events:none;z-index:2147483000;overflow:hidden}#gfx span{position:absolute;bottom:-40px;font-size:24px;animation:gup 6s linear infinite}@keyframes gup{10%{opacity:.8}to{transform:translate(30px,-105vh) rotate(40deg);opacity:0}}@media(prefers-reduced-motion:reduce){#gfx span,#gfx .amb{display:none}}</style>";
+    h += '<svg class="amb" width="100%" height="100%" style="position:absolute;inset:0"><defs><radialGradient id="gb"><stop stop-color="#9db4ff" stop-opacity=".4"/><stop offset="1" stop-color="#9db4ff" stop-opacity="0"/></radialGradient><radialGradient id="gp"><stop stop-color="#f5b5dd" stop-opacity=".4"/><stop offset="1" stop-color="#f5b5dd" stop-opacity="0"/></radialGradient></defs><circle cx="5%" cy="12%" r="90" fill="url(#gb)"><animate attributeName="r" values="80;150;80" dur="9s" repeatCount="indefinite"/></circle><circle cx="95%" cy="45%" r="90" fill="url(#gp)"><animate attributeName="r" values="80;150;80" dur="11s" repeatCount="indefinite"/></circle><circle cx="15%" cy="80%" r="90" fill="url(#gp)"><animate attributeName="r" values="80;150;80" dur="13s" repeatCount="indefinite"/></circle></svg><svg class="amb" viewBox="0 0 720 200" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0;width:100%;height:130px;opacity:.35"><path fill="#b9ccff" d="M0 110q180-50 360 0t360 0t360 0t360 0V200H0z"><animateTransform attributeName="transform" type="translate" from="0 0" to="-720 0" dur="9s" repeatCount="indefinite"/></path><path fill="#f5c6e6" d="M0 140q180-50 360 0t360 0t360 0t360 0V200H0z"><animateTransform attributeName="transform" type="translate" from="0 0" to="-720 0" dur="13s" repeatCount="indefinite"/></path></svg>';
+    for (var i = 0; i < 12; i++) h += '<span style="opacity:0;left:' + (i * 8 + 3) + '%;color:hsl(' + (220 + i * 11) + ',75%,74%);animation-delay:' + ((i * 5) % 12) / 2 + 's">' + (i % 2 ? "♪" : "♫") + "</span>";
+    fx.innerHTML = h; document.body.appendChild(fx);
+  }
+  var ICON: any = { play: "M8 5v14l11-7z", pause: "M6 5h4v14H6zM14 5h4v14h-4z", mic: "M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm6-3a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-2.1a8 8 0 0 0 7-7.9z", next: "M5 5l10 7-10 7zM16 5h3v14h-3z", stop: "M6 6h12v12H6z" };
+  function icon(b: HTMLElement, k: string, label: string) {
+    b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + ICON[k] + '"/></svg>';
+    b.setAttribute("aria-label", label); b.title = label;
+  }
+  // play/pause button ar somoy-er bar
+  function controls(cur: any) {
+    var row = document.createElement("div"), b = document.createElement("button"), r = document.createElement("input"), t = document.createElement("small"), drag = false;
+    row.className = "bar"; b.type = "button"; icon(b, "play", "চালান");
+    r.type = "range"; r.min = "0"; r.max = "100"; r.value = "0"; r.setAttribute("aria-label", "গানের অবস্থান"); t.textContent = "0:00";
+    var clock = function (s: number) { s = Math.floor(s || 0); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); };
+    cur.state = function (on: boolean) { cur.playing = on; cur.el.classList.toggle("on", on); icon(b, on ? "pause" : "play", on ? "থামান" : "চালান"); party(on); };
+    cur.time = function (at: number, len: number) { if (drag || !isFinite(len) || !len) return; r.max = String(len); r.value = String(at); t.textContent = clock(at) + " / " + clock(len); };
+    b.onclick = function () { clearTimeout(cur.back); var stop = !!cur.playing; cur.paused = cur.listen = stop; cur.cmd(stop ? "pauseVideo" : "playVideo"); if (live) idle(live); };
+    r.oninput = function () { drag = true; };
+    r.onchange = function () { drag = false; cur.cmd("seekTo", [Number(r.value), true]); };
+    row.appendChild(b); row.appendChild(r); row.appendChild(t); return row;
+  }
   function stopSong() {
     if (!song) return;
+    party(false);
     var old = song; song = null;
     clearTimeout(old.wait); clearTimeout(old.back); if (old.end) old.end(); window.removeEventListener("message", old.hear);
     old.el.remove(); box.classList.remove("song");
@@ -1133,15 +1163,15 @@
   }
   function playSong(me: any, q: string, reply: (r: string) => void) {
     // khoja cholar somoy-o AI chup, jate majhpothe kotha kete na jay
-    quiet(me); me.hold = true;
-    var fail = function (why: string) { me.hold = me.drop = false; if (song) resume(); if (live === me) reply(why); };
+    quiet(me); me.hold = true; mode("", "গান খোঁজা হচ্ছে…");
+    var fail = function (why: string) { idle(me); me.hold = me.drop = false; if (song) resume(); if (live === me) reply(why); };
     fetch("/api/yt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: q }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (live !== me) return;
         if (!j.id) return fail("could not play: " + j.error);
         stopSong(); mini(false); me.hold = false;
         var el = document.createElement("div"), eq = document.createElement("div"), name = document.createElement("b"), f = document.createElement("iframe"), x = document.createElement("button");
-        el.className = "np";
+        el.className = "np show yt";
         eq.className = "eq"; for (var n = 0; n < 17; n++) eq.innerHTML += '<s style="animation-delay:-' + ((n * 5) % 9) / 10 + 's"></s>';
         var disc = document.createElement("div"); disc.className = "disc"; disc.innerHTML = "<i></i><i></i><em>♫</em>";
         name.textContent = new DOMParser().parseFromString(String(j.title || q), "text/html").body.textContent || "গান";
@@ -1169,7 +1199,9 @@
           if (ev.source !== f.contentWindow) return;
           var d: any; try { d = JSON.parse(ev.data); } catch (e) { return; }
           var st = d.event === "onStateChange" ? d.info : d.info && d.info.playerState;
-          if (st === 1) { clearTimeout(cur.wait); el.classList.remove("show"); if (!cur.quiet) { cur.quiet = true; cur.cmd("setVolume", [50]); } }
+          if (st === 1) { clearTimeout(cur.wait); if (!cur.quiet) { cur.quiet = true; cur.cmd("setVolume", [50]); } }
+          if (st === 1) cur.state(true); else if (st === 2 || st === 0) cur.state(false);
+          if (d.info && typeof d.info === "object") { if (d.info.duration) cur.len = d.info.duration; if (d.info.currentTime !== undefined) cur.time(d.info.currentTime, cur.len); }
           if (st === 0) stopSong();
           // kichu video baire bajte dey na: porer ta chalay
           if (d.event === "onError") {
@@ -1183,7 +1215,7 @@
         cur.wait = setTimeout(function () { el.classList.add("show"); }, 6000);
         var hear = document.createElement("small"); hear.className = "hear"; hear.textContent = "শুনলাম: —";
         el.appendChild(hear); el.appendChild(disc); el.appendChild(name); el.appendChild(eq); el.appendChild(f);
-        var acts = document.createElement("div"); acts.className = "acts"; acts.appendChild(ask); acts.appendChild(nx); acts.appendChild(x); el.appendChild(acts);
+        var acts = document.createElement("div"); acts.className = "acts"; acts.appendChild(ask); acts.appendChild(nx); acts.appendChild(x); acts.insertBefore(controls(cur), ask); icon(ask, "mic", "বলুন"); icon(nx, "next", "পরের গান"); icon(x, "stop", "গান বন্ধ করুন"); el.appendChild(acts);
         box.insertBefore(el, words);
         quiet(me); song = cur; idle(me);
         reply("the song is now playing. Stay completely silent and ignore the lyrics you hear. If the user says stop, bondho koro, thamo or similar, call stop_song. For next song, pause or continue, call song_control. If the user names a different song, call play_song with it.");
@@ -1201,43 +1233,44 @@
       var from = Date.now();
       (function wait() {
         if (live !== me) return;
-        if ((Date.now() - from < 1500 || me.out.length) && Date.now() - from < 10000) return void setTimeout(wait, 300);
+        if ((Date.now() - from < 400 || me.out.length) && Date.now() - from < 4000) return void setTimeout(wait, 300);
         start();
       })();
       function start() {
         stopSong(); mini(false); quiet(me); me.hold = false;
         var el = document.createElement("div"), eq = document.createElement("div"), note = document.createElement("small"), disc = document.createElement("div"), name = document.createElement("b"), au = new Audio(), acts = document.createElement("div");
-        el.className = "np"; eq.className = "eq"; acts.className = "acts"; disc.className = "disc"; disc.innerHTML = "<i></i><i></i><em>♫</em>";
+        el.className = "np mine"; eq.className = "eq"; acts.className = "acts"; disc.className = "vinyl"; disc.innerHTML = '<svg viewBox="0 0 200 200" width="100%" height="100%"><defs><linearGradient id="vl" x2="1" y2="1"><stop stop-color="#b9ccff"/><stop offset="1" stop-color="#f5c6e6"/></linearGradient></defs><circle cx="100" cy="100" r="98" fill="url(#vl)"/><g fill="none" stroke="#fff" stroke-width="2" opacity=".8"><circle cx="100" cy="100" r="82"/><circle cx="100" cy="100" r="66"/><path d="M25 100a75 75 0 0 1 75-75M175 100a75 75 0 0 1-75 75" stroke-width="7" stroke-linecap="round"/></g><circle cx="100" cy="100" r="38" fill="#fff"/><text x="100" y="114" text-anchor="middle" font-size="40" fill="#7c83d9">♫</text></svg>';
         note.className = "hear"; note.textContent = "এলোমেলোভাবে বাছা গান";
         for (var n = 0; n < 17; n++) eq.innerHTML += '<s style="animation-delay:-' + ((n * 5) % 9) / 10 + 's"></s>';
         var cur: any = { el: el, heard: "", queue: list.slice(1) };
-        var button = function (text: string, run: () => void) { var b = document.createElement("button"); b.type = "button"; b.textContent = text; b.onclick = run; acts.appendChild(b); };
+        var button = function (text: string, run: () => void) { var b = document.createElement("button"); b.type = "button"; icon(b, text, text === "mic" ? "বলুন" : text === "next" ? "পরের গান" : "গান বন্ধ করুন"); b.onclick = run; acts.appendChild(b); };
         var go = function () { au.play().catch(function () { note.textContent = "শুনতে ▶ চাপুন"; }); };
         var load = function (s: any) {
-          cur.id = s.id; name.textContent = s.title; au.pause(); au.removeAttribute("src");
-          fetch("/api/songs?id=" + encodeURIComponent(s.id)).then(function (r) { if (!r.ok) throw r; return r.blob(); }).then(function (b) {
-            if (song !== cur || cur.id !== s.id) return;
-            URL.revokeObjectURL(cur.url); au.src = cur.url = URL.createObjectURL(b); if (!cur.paused) go();
-          }).catch(function () { if (cur.id === s.id) note.textContent = "গানটা আনা যায়নি, পরের গান চাপুন"; });
+          cur.id = s.id; name.textContent = s.title; au.pause();
+          au.src = "/api/songs?id=" + encodeURIComponent(s.id); if (!cur.paused) go();
         };
+        au.onerror = function () { note.textContent = "গানটা আনা যায়নি, পরের গান চাপুন"; };
+        au.onplaying = function () { cur.state(true); }; au.onpause = function () { cur.state(false); };
+        au.ontimeupdate = function () { cur.time(au.currentTime, au.duration); };
         cur.title = function () {};
         // control() YouTube-er moto ei command gulo pathay
         cur.cmd = function (func: string, args?: any[]) {
           if (func === "pauseVideo") au.pause();
           else if (func === "playVideo") go();
+          else if (func === "seekTo") au.currentTime = args![0];
           else if (func === "loadVideoById") load(list.filter(function (s) { return s.id === args![0]; })[0]);
         };
-        cur.end = function () { au.pause(); URL.revokeObjectURL(cur.url); };
+        cur.end = function () { au.onpause = au.onerror = null; au.pause(); au.removeAttribute("src"); };
         au.onended = stopSong;
-        button("▶", function () { cur.paused = cur.listen = false; go(); });
-        button("🎤 বলুন", function () {
+        acts.appendChild(controls(cur));
+        button("mic", function () {
           if (live && live.muted) mute.click();
           if (cur.paused) return;
           cur.listen = true; cur.heard = ""; au.pause(); if (live) idle(live);
           clearTimeout(cur.back); cur.back = setTimeout(resume, 8000);
         });
-        button("পরের গান ⏭", function () { control("next"); });
-        button("গান বন্ধ করুন", stopSong);
+        button("next", function () { control("next"); });
+        button("stop", stopSong);
         el.appendChild(note); el.appendChild(disc); el.appendChild(name); el.appendChild(eq); el.appendChild(acts);
         box.insertBefore(el, words);
         song = cur; idle(me); load(list[0]);
@@ -1337,8 +1370,31 @@
     C + " .np.show .disc{display:none}",
     C + " .np iframe{position:absolute;left:0;top:0;width:200px;height:200px;border:0;opacity:0;pointer-events:none}",
     C + " .np.show iframe{position:static;width:100%;opacity:1;pointer-events:auto;border-radius:12px}",
+    "#aip#aip #ailv.song{background:radial-gradient(circle at 15% 10%,#e4ecff,transparent 45%),radial-gradient(circle at 90% 85%,#ffe9f3,transparent 45%),#fbfcff!important;color:#242842!important}",
+    "#aip#aip #ailv.song .hd *,#aip#aip #ailv.song .np *{color:#242842!important}",
+    "#aip#aip #ailv.song .np.np{background:rgba(255,255,255,.88)!important;border:1px solid #fff!important;box-shadow:0 18px 60px rgba(110,130,220,.22)!important}",
+    "#aip#aip #ailv.song .np button,#aip#aip #ailv.song nav button{background:#fff!important;color:#242842!important;border:1px solid #e1e5f5!important;box-shadow:0 4px 14px rgba(90,110,190,.14)}",
+    "#aip#aip #ailv.song nav button::after{color:#242842!important}",
+    "#aip#aip #ailv .np.mine .vinyl{width:min(210px,26vh);aspect-ratio:1;flex:none;border-radius:50%;box-shadow:0 16px 40px rgba(124,131,217,.35);animation:jvs 7s linear infinite paused}",
+    "#aip#aip #ailv .np.mine.on .vinyl,#aip#aip #ailv .np.mine.on .eq s{animation-play-state:running}",
+    "#aip#aip #ailv .np.mine .eq s{background:linear-gradient(#8fa8ff,#ee9fd3);animation-play-state:paused}",
+    "#aip#aip #ailv .np.mine b{font-size:19px}",
+    "#aip#aip.mini #ailv .np.mine .vinyl{display:none}",
+    "@media(prefers-reduced-motion:reduce){#aip#aip #ailv .np.mine .vinyl,#aip#aip #ailv .np.mine .eq s{animation:none}}",
+    "#aip#aip #ailv .np .acts button{width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none}",
+    "#aip#aip #ailv .np{gap:10px;padding:14px}",
+    "#aip#aip #ailv .np .acts{align-items:center}",
+    "#aip#aip #ailv .np .bar{display:contents}",
+    "#aip#aip #ailv .np .bar input{flex:1 1 calc(100% - 110px);order:0}",
+    "#aip#aip #ailv .np .bar small{order:0}",
+    "#aip#aip #ailv .np .bar button{order:1}",
+    "#aip#aip #ailv .np .acts>button{order:2}",
+    "#aip#aip #ailv .np.mine .vinyl{width:min(180px,23vh)}",
+    "@media(max-height:660px){#aip#aip:not(.mini) #ailv .np .eq{display:none}}",
+    C + " .np.yt .eq{display:none}" + C + " .np.yt.show iframe{height:auto;aspect-ratio:16/9;min-height:180px}",
+    C + " .np .acts{position:sticky;bottom:-16px;z-index:2;width:100%;padding:6px 0;background:inherit;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}" + C + " .np .bar{display:flex;align-items:center;gap:10px;width:100%}" + C + " .np .bar input{flex:1;min-width:0;accent-color:#3e9bff}" + C + " .np .bar button{padding:8px 16px}",
     C + " .np button{padding:10px 22px;border-radius:99px;border:1px solid #2a6f86;background:#08202c;color:#d9f8ff;font-weight:600;cursor:pointer}",
-    "#aip.mini #ailv .np{padding:6px;gap:6px}#aip.mini #ailv .np .eq,#aip.mini #ailv .np .disc{display:none}#aip.mini #ailv .np button{padding:5px 14px}",
+    "#aip#aip.mini #ailv .np .acts button{width:40px;height:40px}#aip.mini #ailv .np{padding:6px;gap:6px}#aip.mini #ailv .np .eq,#aip.mini #ailv .np .disc{display:none}#aip.mini #ailv .np button{padding:5px 14px}",
     "@media(max-height:760px){#aip:not(.mini) #ailv .np{gap:8px;padding:10px}#aip:not(.mini) #ailv .np .disc{width:84px;margin:8px}#aip:not(.mini) #ailv .np .eq{height:28px}#aip:not(.mini) #ailv .np button{padding:8px 14px}}",
     "@media(prefers-reduced-motion:reduce){#aip #ailv *{animation:none!important;transition:none!important}}",
     C + "," + C + " *{font-family:" + F + "!important}",
