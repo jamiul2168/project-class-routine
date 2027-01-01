@@ -53,36 +53,73 @@
       .then(function () { busy = false; paint(); return changed; });
   }
 
+  // One UI style: boro title, gol field, pill button, phone e niche theke sheet
   var css = document.createElement("style");
-  css.textContent = "#acb{width:38px;height:38px;flex:none;margin-left:auto;border-radius:50%;border:2px solid #fff8;background:#0003 center/cover;color:#fff;font-size:18px;cursor:pointer}#acd{width:min(92vw,360px);max-height:90vh;overflow:auto;border:0;border-radius:18px;padding:20px;background:#fff;color:#17202a;font:inherit;text-align:left}#acd::backdrop{background:#0009}#acd input{box-sizing:border-box;width:100%;margin:5px 0;padding:11px;border:1px solid #bbc;border-radius:10px;font:inherit;background:#fff;color:#17202a}#acd input[readonly]{background:#eef1f5}#acd button{padding:10px;border:0;border-radius:10px;background:#e8ebf0;color:#17202a;font:inherit;cursor:pointer}#acd button.p{background:#1565c0;color:#fff;width:100%;margin-top:8px}#acd .w{display:flex;gap:6px;align-items:center}#acd .e{color:#c62828;min-height:1.4em;margin:6px 0}#acd img{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:8px auto}";
+  css.textContent = [
+    "#acb{flex:none;display:flex;align-items:center;gap:7px;max-width:46%;height:42px;padding:0 16px 0 5px;border:0;border-radius:99px;background:#3e6bff;color:#fff;font:700 13.5px/1.15 inherit;font-family:inherit;cursor:pointer;box-shadow:0 8px 18px -8px rgba(62,107,255,.8)}",
+    "#acb i{flex:none;width:32px;height:32px;border-radius:50%;background:#ffffff33 center/cover;display:grid;place-items:center;font-style:normal}#acb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}",
+    "#acb.in{background:#fff;color:#171a35;border:1px solid #dfe2ee;padding-right:13px;box-shadow:0 6px 16px -10px rgba(40,50,100,.5)}#acb.in i{background-color:#3e6bff;color:#fff}",
+    "#acb span{min-width:0;text-align:left}#acb small{display:block;font-size:10px;font-weight:500;color:#5b6180;white-space:nowrap}#acb b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".hd .hd-top .hd-t span{white-space:normal}",
+    "#acb:focus-visible,#acd :focus-visible{outline:3px solid #9db4ff;outline-offset:2px}",
+    "#acd{box-sizing:border-box;width:min(100%,400px);max-width:100%;max-height:92vh;max-height:92dvh;overflow:auto;border:0;border-radius:32px;padding:22px 18px 18px;color:#171a35;font:inherit;text-align:left;background:radial-gradient(circle at 0 0,rgba(110,160,255,.3),transparent 55%),radial-gradient(circle at 100% 30%,rgba(190,140,255,.24),transparent 55%),radial-gradient(circle at 60% 100%,rgba(255,170,160,.24),transparent 55%),#f2f3f7}",
+    "#acd::backdrop{background:rgba(20,24,50,.45)}@media(max-width:600px){#acd{margin:auto 0 0;border-radius:32px 32px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}}",
+    "#acd h2{margin:6px 6px 2px;font-size:28px;line-height:1.3}#acd .sub{margin:0 6px 16px;color:#5b6180;font-size:13.5px}",
+    "#acd button{font:inherit;cursor:pointer;border:0;color:#171a35;background:none}",
+    "#acd .seg{display:flex;gap:4px;padding:4px;border-radius:99px;background:#e4e6ee;margin-bottom:14px}#acd .seg button{flex:1;padding:10px;border-radius:99px;font-weight:600;color:#5b6180}#acd .seg button[aria-pressed=true]{background:#fff;color:#171a35;box-shadow:0 2px 8px rgba(40,50,100,.12)}",
+    "#acd .card{background:#fff;border-radius:26px;padding:4px 18px;margin-bottom:14px}#acd .card>*+*:not([hidden]){border-top:1px solid #eceef5}",
+    "#acd label,#acd .row{display:block;padding:10px 0}#acd [hidden]{display:none}#acd label span,#acd .row span{display:block;font-size:12px;color:#5b6180}#acd .row b{font-size:16px;overflow-wrap:anywhere}",
+    "#acd input:not([type=file]){box-sizing:border-box;width:100%;border:0;background:transparent;padding:4px 0;font:inherit;font-size:16px;color:#171a35;outline:0}#acd label:focus-within span{color:#3e6bff}",
+    "#acd .pw{display:flex;gap:8px;align-items:center}#acd .pw button{flex:none;color:#3e6bff;font-size:13px;font-weight:700}",
+    "#acd .p,#acd .q{display:block;width:100%;padding:15px;border-radius:99px;font-weight:700;margin-top:8px}#acd .p{background:#3e6bff;color:#fff}#acd .p:disabled{opacity:.6}#acd .q{background:#e4e6ee}",
+    "#acd .e:not(:empty){margin:0 6px 8px;color:#c4213c;font-size:13.5px;font-weight:600}",
+    "#acd .av{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;background:#3e6bff center/cover;color:#fff;display:grid;place-items:center;font-size:38px;font-weight:700}#acd .c{text-align:center}"
+  ].join("");
   document.head.appendChild(css);
-  var btn = document.createElement("button"); btn.id = "acb"; btn.type = "button"; btn.setAttribute("aria-label", "অ্যাকাউন্ট");
+  var btn = document.createElement("button"); btn.id = "acb"; btn.type = "button";
   (document.querySelector(".hd-top") || document.body).appendChild(btn);
   var dlg: any = document.createElement("dialog"); dlg.id = "acd"; document.body.appendChild(dlg);
   var $q = function (s: string): any { return dlg.querySelector(s); };
-  function paint() { var p = S && S.user.photo; btn.style.backgroundImage = p ? "url(" + p + ")" : ""; btn.textContent = p ? "" : S ? "✓" : "👤"; }
+  var first = function (n: string) { var w = String(n || "").trim().split(/\s+/)[0] || ""; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); };
+  function paint() {
+    var u = S && S.user;
+    btn.className = u ? "in" : "";
+    btn.innerHTML = u ? "<i></i><span><small>Welcome back</small><b></b></span>" : '<i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><span>লগইন</span>';
+    btn.setAttribute("aria-label", u ? "Welcome back, " + u.name : "লগইন বা রেজিস্ট্রেশন");
+    if (!u) return;
+    var i: any = btn.querySelector("i"), name = first(u.name);
+    btn.querySelector("b")!.textContent = name;
+    if (u.photo) i.style.backgroundImage = "url(" + u.photo + ")"; else i.textContent = name.charAt(0);
+  }
   var err = function (e: any) { var x = $q(".e"); if (x) x.textContent = e.message || e; };
-  var pwf = '<div class="w"><input name="password" type="password" placeholder="পাসওয়ার্ড" required minlength="6"><button type="button" data-a="eye" aria-label="Show password">👁</button></div>';
-  var inp = function (n: string, t: string, x?: string) { return '<input name="' + n + '" placeholder="' + t + '" ' + (x || "required") + ">"; };
+  var inp = function (n: string, t: string, x?: string) { return "<label><span>" + t + '</span><input name="' + n + '" ' + (x || "required") + "></label>"; };
+  var pwf = '<label><span>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</span><div class="pw"><input name="password" type="password" required minlength="6"><button type="button" data-a="eye">দেখুন</button></div></label>';
 
   function view(v: string) {
     if (S) {
-      dlg.innerHTML = '<img alt=""><h3></h3><p></p><input type="file" accept="image/*" hidden><button class="p" data-a="pick">প্রোফাইল ছবি দিন</button><button class="p" data-a="out">লগআউট</button><div class="e"></div><button data-a="x">বন্ধ করুন</button>';
       var u = S.user;
-      if (u.photo) $q("img").src = u.photo; else $q("img").remove();
-      $q("h3").textContent = u.name;
-      $q("p").style.whiteSpace = "pre-line";
-      $q("p").textContent = "রোল: " + u.roll + " (" + u.g + ")\nবোর্ড রোল: " + u.board + "\nরেজি. নং: " + u.reg + (u.phone ? "\nমোবাইল: " + u.phone : "");
+      dlg.innerHTML = '<div class="av"></div><p class="sub c" style="margin:0">Welcome back</p><h2 class="c" style="margin-bottom:14px"></h2><div class="card"></div><input type="file" accept="image/*" hidden><div class="e"></div><button class="p" data-a="pick">প্রোফাইল ছবি দিন</button><button class="q" data-a="out">লগআউট</button><button class="q" data-a="x">বন্ধ করুন</button>';
+      if (u.photo) $q(".av").style.backgroundImage = "url(" + u.photo + ")"; else $q(".av").textContent = first(u.name).charAt(0);
+      $q("h2").textContent = u.name;
+      [["ক্লাস রোল", u.roll + " (" + u.g + ")"], ["বোর্ড রোল", u.board], ["রেজিস্ট্রেশন নম্বর", u.reg], ["মোবাইল", u.phone]].forEach(function (x) {
+        if (!x[1]) return;
+        var d = document.createElement("div"); d.className = "row"; d.innerHTML = "<span></span><b></b>";
+        d.firstElementChild!.textContent = x[0]; d.lastElementChild!.textContent = x[1]; $q(".card").appendChild(d);
+      });
       $q("input[type=file]").onchange = photo;
       return;
     }
     var reg = v === "reg";
-    dlg.innerHTML = '<div class="w"><button data-a="in">লগইন</button><button data-a="reg">রেজিস্ট্রেশন</button></div><form>' +
-      (reg ? inp("roll", "ক্লাস রোল", 'required inputmode="numeric"') + inp("name", "নাম (রোল দিলে আসবে)", "readonly") + inp("phone", "মোবাইল (ঐচ্ছিক)", 'inputmode="tel"') + inp("board", "বোর্ড রোল") + inp("reg", "রেজিস্ট্রেশন নম্বর")
+    dlg.innerHTML = "<h2>" + (reg ? "রেজিস্ট্রেশন" : "লগইন") + '</h2><p class="sub">' + (reg ? "ক্লাস রোল দিলে নাম নিজে থেকেই আসবে" : "আপনার ডাটা সব ডিভাইসে পাবেন") + '</p><div class="seg"><button type="button" data-a="in" aria-pressed="' + !reg + '">লগইন</button><button type="button" data-a="reg" aria-pressed="' + reg + '">রেজিস্ট্রেশন</button></div><form><div class="card">' +
+      (reg ? inp("roll", "ক্লাস রোল", 'required inputmode="numeric"') + inp("name", "নাম", "readonly") + inp("phone", "মোবাইল (ঐচ্ছিক)", 'inputmode="tel"') + inp("board", "বোর্ড রোল", 'inputmode="numeric"') + inp("reg", "রেজিস্ট্রেশন নম্বর", 'inputmode="numeric"')
            : inp("id", "ক্লাস রোল বা মোবাইল নম্বর")) +
-      pwf + '<div class="e"></div><button class="p">' + (reg ? "অ্যাকাউন্ট খুলুন" : "লগইন") + '</button></form><button data-a="x">এখন না</button>';
+      pwf + '</div><div class="e"></div><button class="p">' + (reg ? "অ্যাকাউন্ট খুলুন" : "লগইন") + '</button></form><button class="q" data-a="x">এখন না</button>';
     var f = $q("form");
     if (reg) {
+      // admin on korle tobei board roll / reg field dekhabe
+      var show = function (n: string, on: boolean) { var i = f.elements[n]; i.required = on; i.closest("label").hidden = !on; };
+      show("board", false); show("reg", false);
+      api("config", {}).then(function (c) { if (!f.isConnected) return; show("board", c.board); show("reg", c.reg); }).catch(function () {});
       var timer: any;
       f.elements.roll.oninput = function () {
         clearTimeout(timer); f.elements.name.value = ""; f.elements.phone.value = ""; f.elements.phone.readOnly = false; err("");
@@ -139,7 +176,7 @@
     var t = e.target.closest("[data-a]"); if (!t) return;
     var a = t.getAttribute("data-a");
     if (a === "x") dlg.close();
-    else if (a === "eye") { var p = $q("[name=password]"); p.type = p.type === "password" ? "text" : "password"; }
+    else if (a === "eye") { var p = $q("[name=password]"); p.type = p.type === "password" ? "text" : "password"; t.textContent = p.type === "password" ? "দেখুন" : "লুকান"; }
     else if (a === "pick") $q("input[type=file]").click();
     else if (a === "out") logout();
     else view(a);

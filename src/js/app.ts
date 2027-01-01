@@ -1,3 +1,4 @@
+function crNm(){try{var w=String(JSON.parse(localStorage.getItem("cr_acc")).user.name).trim().split(/\s+/)[0];return w?", "+w.charAt(0).toUpperCase()+w.slice(1).toLowerCase():""}catch(e){return""}}
 // @ts-nocheck
 (async()=>{await window.__loadCfg();const __rf=[],__d=f=>{__rf.push(f);f()};let _S;const __hdr=re=>{_S=window.__C&&window.__C.S;if(_S){const set=(i,v)=>{const e=document.getElementById(i);if(e&&v)e.textContent=v};set("inst",_S.institute);set("dpt",_S.dept&&crDeptLbl(_S.deptLabel)+" "+_S.dept);set("sem",_S.semester);try{document.title="Class Routine"+(_S.dept?" – "+String(_S.dept).split(" ")[0]:"")+(_S.semester?" "+_S.semester:"")}catch(e){}set("ttl",_S.title);set("sub",_S.subtitle);try{window.__tk&&window.__tk(_S)}catch(e){}try{if(re){const m=document.getElementById("mtov");if(_S.maintOn!=="on"){if(m)m.remove()}else if(!m&&window.__mt)window.__mt(_S)}else window.__mt&&window.__mt(_S)}catch(e){}if(_S.logo){const lg=document.getElementById("lgi");if(lg)lg.src=_S.logo}}};__hdr();
 let GRL;__d(()=>{GRL=(_S&&_S.groupLabel)||"Group"});
@@ -1491,7 +1492,7 @@ window.__crApply=()=>{
  o+='<g fill="'+P[5]+'"><rect x="3" y="40" width="13" height="24"/><rect x="16" y="32" width="11" height="32"/><rect x="27" y="45" width="9" height="19"/><rect x="36" y="27" width="12" height="37"/><path d="M38 27a4 4 0 0 1 8 0z"/><rect x="48" y="38" width="14" height="26"/></g>';
  o+='<g fill="'+win+'"><rect x="6" y="45" width="2.5" height="3"/><rect x="11" y="45" width="2.5" height="3"/><rect x="6" y="52" width="2.5" height="3"/><rect x="19" y="37" width="2.5" height="3"/><rect x="23" y="44" width="2.5" height="3"/><rect x="19" y="51" width="2.5" height="3"/><rect x="39" y="35" width="2.5" height="3"/><rect x="43" y="42" width="2.5" height="3"/><rect x="39" y="50" width="2.5" height="3"/><rect x="51" y="43" width="2.5" height="3"/><rect x="56" y="50" width="2.5" height="3"/></g>';
  if(w){
-  document.getElementById("wbh").textContent=last?"Welcome back!":"Welcome!";
+  document.getElementById("wbh").textContent=(last?"Welcome back":"Welcome")+crNm()+"!";
   document.getElementById("wbs").textContent=s;
   if(show){var L=new Date(show),wl=document.getElementById("wbl");
    wl.textContent="Last visit: "+L.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+", "+L.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});wl.hidden=false}
@@ -1538,6 +1539,7 @@ async function crFrame(blob){const bm=await createImageBitmap(blob),c=document.c
   var closed=false,t1,t2;
   function close(){if(closed)return;closed=true;clearTimeout(t1);el.classList.add("out");t2=setTimeout(function(){el.remove()},900)}
   el.querySelector(".wd-card").addEventListener("click",close);
+  if(crNm())el.querySelector(".wd-h").firstChild.textContent="Welcome back"+crNm()+"! ";
   document.body.appendChild(el);
   t1=setTimeout(close,6000);
   setTimeout(function(){var ps=el.querySelectorAll(".wd-p");for(var k=0;k<ps.length;k++)ps[k].remove()},7500);
