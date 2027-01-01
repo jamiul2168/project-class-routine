@@ -30,6 +30,7 @@
 <script>["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e});</script>
 <link rel="stylesheet" href="css/style.css">
 <script src="js/boot.js"></script>
+<style>html body #tz{top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;height:auto!important;min-height:0!important;max-height:96px!important;align-items:center!important}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>

@@ -66,7 +66,11 @@
     "#ail .mfr,#aians .mfr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.35}#ail .mfr span+span,#aians .mfr span+span{border-top:1.5px solid currentColor;padding:0 4px}",
     "#ail hr,#aians hr{border:0;border-top:1px solid #e5e7f0;margin:10px 0}",
     "#ail code,#aians code{padding:1px 6px;border-radius:6px;background:#eef0ff;font-size:.92em}",
-    "#ail .tb,#aians .tb{overflow-x:auto;margin:8px 0;white-space:normal}#ail table,#aians table{border-collapse:collapse;width:100%;font-size:13px}#ail td,#aians td{border:1px solid #e0e3ef;padding:6px 8px;text-align:left}#ail tr:first-child td,#aians tr:first-child td{background:#eef0ff;font-weight:700}",
+    "#ail .tb,#aians .tb{overflow-x:auto;margin:10px 0;white-space:normal;border:1px solid #dcdff5;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(79,70,229,.08)}#ail table,#aians table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.45;color:#0f172a}#ail td,#aians td{border:0;border-bottom:1px solid #eceefa;border-right:1px solid #eceefa;padding:9px 12px;text-align:left;vertical-align:top;min-width:64px}#ail td:last-child,#aians td:last-child{border-right:0}#ail tr:last-child td,#aians tr:last-child td{border-bottom:0}#ail tr:nth-child(even) td,#aians tr:nth-child(even) td{background:#f8f8ff}#ail tr:first-child td,#aians tr:first-child td{background:#fff;color:#0f172a;font-weight:800;border-bottom:2px solid #c7caf8}",
+    "html body #aip#aip,html body #aip#aip header,html body #aip#aip #ail,html body #aip#aip #ais,html body #aip#aip #aif,html body #aip#aip #aid{background:#fff!important}",
+    "html body #aip#aip #ail .m:not(.alert){background:#fff!important;color:#0f172a!important;border:1px solid #e5e7ef!important;box-shadow:none!important}html body #aip#aip #ail .me .m:not(.alert){padding:8px 12px!important;border-color:#c7caf8!important}html body #aip#aip #ail .me .cp.ed{margin-top:2px;border:0!important;background:none!important;padding:0!important;color:#64748b!important}",
+    "html body #aip#aip #aif #aibox button.stop{background:#ef4444!important;color:#fff!important;border-color:#ef4444!important;opacity:1!important}html body #aip#aip #aif #aibox button.stop svg{fill:#fff!important;stroke:none!important}",
+    "#aiprev:not([hidden]){display:flex;flex-wrap:wrap;gap:10px}#aiprev span{position:relative;display:inline-block}#aiprev img,.aipics img{cursor:zoom-in}.aipics{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.aipics img{width:56px;height:56px;object-fit:cover;border-radius:8px}#aip #ail .cp.ed{display:block;margin:6px 0 0 auto;font-size:11px;padding:2px 9px}#aiedit{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#4f46e5;margin:0 4px 6px}#aiedit[hidden]{display:none}#aip #aif #aiedit button{border:0;background:none;color:#be123c;cursor:pointer;font-weight:700}",
     "#ail img[alt='চিত্র'],#aians img[alt='চিত্র']{box-sizing:border-box;padding:8px;border:1px solid #e0e3ef}",
     "#aians{position:fixed;left:8px;right:8px;top:8px;bottom:212px;max-width:640px;margin:auto;z-index:99999;overflow:auto;border-radius:20px;background:#fff;color:#171a35;box-shadow:0 18px 44px -12px rgba(0,0,0,.5)}",
     "#aians .ah{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;background:#fff;border-bottom:1px solid #e8eaf2}#aians .ah b{font-size:15px;font-weight:700;color:#3730a3}",
@@ -256,7 +260,7 @@
   function show(x) {
     reset(); if (!x) return; cur = x.id;
     x.m.forEach(function (v) {
-      if (v.me) add(fmt(v.t), true);
+      if (v.me) mine(v.t, hist.length);
       else { var m = add(fmt(v.t.replace(/\[\[[A-Z]+\]\]/g, ""))); tools(actions(m), v.t); phones(m, v.t); }
       hist.push(v);
     });
@@ -297,8 +301,60 @@
       speechSynthesis.speak(u);
     });
   }
+  function mine(text: string, h: number, pics?: string[]) {
+    var m: any = add(fmt(text), true), row: any = m.parentNode;
+    if (pics && pics.length) {
+      var wrap = document.createElement("div"); wrap.className = "aipics";
+      pics.forEach(function (v) { var im = new Image(); im.src = "data:image/jpeg;base64," + v; im.alt = "ছবি"; im.onclick = function () { showPic(im.src); }; wrap.appendChild(im); });
+      m.prepend(wrap);
+    }
+    var e = document.createElement("button"); e.type = "button"; e.className = "cp ed"; e.textContent = "✎ এডিট";
+    e.onclick = function () { if (!busy) startEdit(row, h, text, pics || []); };
+    m.appendChild(e);
+  }
+  function showPic(url: string) {
+    var a = document.createElement("a"); a.href = url; a.download = "chobi.jpg"; a.textContent = "ডাউনলোড";
+    a.style.cssText = "margin-top:12px;padding:9px 22px;border-radius:12px;background:#4f46e5;color:#fff;text-decoration:none;font-weight:700";
+    viewPic(url, a);
+  }
+  // chat er chok chobi (PNG) kore namano; lomba lekha ghorer vitorei bhange
+  function saveTable(tb: any, n: number) {
+    penFont().then(function () {
+      var c = document.createElement("canvas"), x = c.getContext("2d")!, font = "24px 'ShurjoWeb', sans-serif", pad = 14, lh = 34, max = 420;
+      x.font = font;
+      var rows: string[][] = Array.prototype.map.call(tb.rows, function (r: any) { return Array.prototype.map.call(r.cells, function (d: any) { return String(d.innerText).trim(); }); });
+      var wid: number[] = [];
+      rows.forEach(function (r) { r.forEach(function (v, i) { wid[i] = Math.max(wid[i] || 90, Math.min(max, x.measureText(v).width) + pad * 2); }); });
+      var lines = rows.map(function (r) {
+        return r.map(function (v, i) {
+          var out: string[] = [], cur = "";
+          v.split(/\s+/).forEach(function (word) { var t = cur ? cur + " " + word : word; if (cur && x.measureText(t).width > wid[i] - pad * 2) { out.push(cur); cur = word; } else cur = t; });
+          out.push(cur); return out;
+        });
+      });
+      var hs = lines.map(function (r) { return Math.max.apply(null, r.map(function (l) { return l.length; })) * lh + pad * 2; });
+      c.width = wid.reduce(function (a, b) { return a + b; }, 0) + 40; c.height = hs.reduce(function (a, b) { return a + b; }, 0) + 40;
+      x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.textBaseline = "middle";
+      var y = 20;
+      lines.forEach(function (r, ri) {
+        var px = 20;
+        wid.forEach(function (w, i) {
+          x.fillStyle = ri === 0 ? "#fff" : ri % 2 ? "#fff" : "#f6f6ff"; x.fillRect(px, y, w, hs[ri]);
+          x.strokeStyle = "#c7caf8"; x.strokeRect(px, y, w, hs[ri]);
+          x.fillStyle = "#0f172a"; x.font = (ri === 0 ? "700 " : "") + font;
+          (r[i] || []).forEach(function (l, li) { x.fillText(l, px + pad, y + pad + lh * li + lh / 2, w - pad * 2); });
+          px += w;
+        });
+        y += hs[ri];
+      });
+      var a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = "chok-" + n + ".png"; document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
   function tools(box, t) {
     function mk(label, fn) { var x = document.createElement("button"); x.type = "button"; x.className = "cp"; x.innerHTML = label; x.onclick = function () { fn(x); }; box.appendChild(x); }
+    Array.prototype.forEach.call(box.parentNode ? box.parentNode.querySelectorAll("table") : [], function (tb: any, i: number, all: any) {
+      mk(svg("M12 4v11M7 10l5 5 5-5M5 20h14") + "ছক ডাউনলোড" + (all.length > 1 ? " " + (i + 1) : ""), function () { saveTable(tb, i + 1); });
+    });
     mk("Copy", function (x) { navigator.clipboard.writeText(t).then(function () { x.textContent = "Copied"; }, function () {}); });
     if (window.speechSynthesis) mk(SPK + "শুনুন", function (x) { speak(x, t); });
     mk("WhatsApp", function () { window.open("https://wa.me/?text=" + encodeURIComponent(plain(t).slice(0, 3000)), "_blank", "noopener"); });
@@ -344,7 +400,7 @@
     }).join("\n") + note;
   }
   function reset() {
-    hush(); cur = null; chat++; hist = []; busy = false; send.disabled = false; log.innerHTML = ""; $("ais").hidden = false;
+    hush(); cur = null; chat++; hist = []; setBusy(false); endEdit(); log.innerHTML = ""; $("ais").hidden = false;
     var hi = add("<b>Hi, I’m your AI Assistant.</b>\nAsk me about classes, exams, notices, students or your studies. You can write in English or Bangla.");
     var c = document.createElement("button"); c.type = "button"; c.className = "lvc";
     c.innerHTML = "<i>" + svg("M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3") + "</i><span><b>লাইভ কথা বলুন</b><small>টাইপ না করে মুখে প্রশ্ন করুন, AI মুখে উত্তর দেবে</small></span>";
@@ -430,7 +486,7 @@
   // download er age boro kore dekha: popup
   function viewPic(url: string, link: HTMLElement) {
     var box = document.createElement("div"), pic = new Image(), x = document.createElement("button"), dl = link.cloneNode(true) as HTMLElement;
-    box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "পূরণ করা ছক");
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "ছবি");
     box.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(10,12,24,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 12px 16px;box-sizing:border-box";
     x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "বন্ধ করুন");
     x.style.cssText = "position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#e11d48;font-size:20px;cursor:pointer";
@@ -462,37 +518,56 @@
   }
   // shesh pathano chobi: porer koyekta message er sathe abar jay, jate oi niye kotha bola jay
   var last: any = null;
-  function ask(text, again, img) {
+  // uttor cholar somoy send button-i stop button
+  var sendIcon = "", stopNow: any = null;
+  function setBusy(on: boolean) {
+    if (!sendIcon) sendIcon = send.innerHTML;
+    busy = on; send.disabled = false;
+    send.classList.toggle("stop", on); send.innerHTML = on ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>' : sendIcon;
+    send.setAttribute("aria-label", on ? "থামান" : "Send");
+    send.onclick = on ? function (e: any) { e.preventDefault(); if (stopNow) stopNow(); } : null;
+  }
+  function ask(text, again, img, pics?: string[]) {
     text = text.trim(); if (img && !text) text = "এই ছবিটা বুঝিয়ে দাও।"; if (!text || busy) return;
     unpick(); log.querySelectorAll(".rt").forEach(function (x) { x.remove(); }); var h0 = hist.length; var id = chat; hush();
     var quick = img ? null : instant(text);
     if (quick) {
-      q.value = ""; grow(); $("ais").hidden = true; if (!again) add(fmt(text), true);
+      q.value = ""; grow(); $("ais").hidden = true; if (!again) mine(text, h0);
       var m = add(fmt(quick)); tools(actions(m), quick); hist.push({ me: 1, t: text }, { t: quick }); keep(text, quick); return;
     }
     if (img) last = { img: img, chat: id, left: 5 };
     var old = !img && last && last.chat === id && last.left > 0 ? (last.left--, last.img) : "";
-    busy = true; send.disabled = true; q.value = ""; grow(); $("ais").hidden = true;
-    if (!again) { var mine = add(fmt(text), true); if (img) { var th = new Image(); th.src = "data:image/jpeg;base64," + img; th.alt = "ছবি"; th.style.cssText = "display:block;max-width:180px;max-height:180px;border-radius:8px;margin-bottom:6px"; mine.prepend(th); } }
+    setBusy(true); q.value = ""; grow(); $("ais").hidden = true;
+    if (!again) mine(text, h0, pics || (img ? [img] : []));
     var w = add('<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span>');
-    var got = "", cut = false, done = false, tables: any = null;
+    var got = "", cut = false, done = false, tables: any = null, stopped = false;
     // opekkha: ki hocche janano, thamano button, 40s por nije theme jabe
     var ctl = new AbortController(), idle = 0;
     function alive() { clearTimeout(idle); idle = setTimeout(function () { ctl.abort(); }, 40000); }
     function status(t) {
-      if (got || id !== chat || !busy) return;
+      if (stopped || got || id !== chat || !busy) return;
       w.innerHTML = '<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span> <small></small> <button type="button" class="cp">' + XX + 'থামান</button>';
       w.querySelector("small").textContent = t;
       w.querySelector("button").onclick = function () { ctl.abort(); };
     }
     var s1 = setTimeout(function () { status("তথ্য খুঁজছি…"); }, 1500), s2 = setTimeout(function () { status("আর একটু, উত্তর সাজাচ্ছি…"); }, 6000);
     alive();
+    stopNow = function () {
+      if (stopped || id !== chat) return;
+      stopped = true; ctl.abort(); clearTimeout(tm); clearTimeout(idle); clearTimeout(s1); clearTimeout(s2);
+      // jotota lekha dekha geche totota-i thake
+      var part = clean(got.slice(0, shown)).replace(/\s*\[\[A[A-Z\]]*/, "");
+      setBusy(false);
+      if (part) { w.innerHTML = fmt(part); var said = img ? "[ছবি] " + text : text; hist.push({ me: 1, t: said }, { t: part }); keep(said, part); }
+      else w.textContent = "থামানো হয়েছে।";
+      var box = actions(w); if (part) tools(box, part); retry(box, w, text, h0, img);
+    };
     // [[GROUPS]] marker ta user ke dekhano hobe na (adha asha obosthay-o)
     function clean(s) { return s.replace(/\s*\[(\[(G(R(O(U(P(S(\]\]?)?)?)?)?)?)?)?)?$/, "").trim(); }
     // typing effect: lekha ekbare ashle-o ektu ektu kore dekhabe
     var shown = 0, tm = 0, after = null;
     function tick() {
-      tm = 0; if (id !== chat) return;
+      tm = 0; if (id !== chat || stopped) return;
       var left = got.length - shown;
       if (left > 0) {
         shown += document.hidden ? left : Math.min(left, Math.max(4, Math.ceil(left / 5)));
@@ -525,7 +600,7 @@
         return r.json().then(function (j) { got = j.a || ""; done = !!j.a; tables = j.tables; if (!got) w.innerHTML = fmt(j.error || "Something went wrong."); else paint(); });
       var reader = r.body.getReader(), dec = new TextDecoder(), buf = "";
       return reader.read().then(function step(x) {
-        if (id !== chat) return reader.cancel();
+        if (id !== chat || stopped) return reader.cancel();
         alive();
         buf += x.done ? dec.decode() + "\n" : dec.decode(x.value, { stream: true });
         var parts = buf.split("\n"); buf = parts.pop();
@@ -539,21 +614,21 @@
     fetch("/api/ask", { signal: ctl.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, h: hist.slice(-4), s: 1, who: who(), d: dev(), img: img || old || undefined, follow: old ? true : undefined, g: myGroup() }) })
       .then(read)
       .catch(function () {
-        if (id !== chat) return;
+        if (id !== chat || stopped) return;
         if (got) { got += "\n\n(সংযোগ কেটে গেছে, উত্তরটা অসম্পূর্ণ।)"; paint(); done = false; }
         else w.textContent = ctl.signal.aborted ? "থেমে গেছে। আবার চেষ্টা করুন।" : "Please check your internet connection and try again.";
       })
       .then(function () {
         clearTimeout(idle); clearTimeout(s1); clearTimeout(s2);
-        if (id !== chat) return;
+        if (id !== chat || stopped) return;
         
         setTimeout(quota, 1200);
-        if (!got) { busy = false; send.disabled = false; retry(actions(w), w, text, h0, img); return; }
+        if (!got) { setBusy(false); retry(actions(w), w, text, h0, img); return; }
         if (cut) { got += "\n\n(উত্তরটা বড় হওয়ায় শেষ হয়নি। \"বাকিটা দাও\" লিখুন।)"; paint(); }
         else if (!done) { got += "\n\n(উত্তরটা অসম্পূর্ণ থাকতে পারে।)"; paint(); }
         // lekha shesh howar por button gulo ashbe
         after = function () {
-        busy = false; send.disabled = false;
+        setBusy(false);
         var said = img ? "[ছবি] " + text : text;
         hist.push({ me: 1, t: said }, { t: tables ? got + "\n" + JSON.stringify(tables).slice(0, 2900) : got });
         if (got.indexOf("[[GROUPS]]") >= 0) { pick(w); return; }
@@ -585,30 +660,89 @@
   reset();
   if (chats().length) show(chats()[0]);
   // ---- chobi: phone ei choto kore pathano hoy (token ar data bache) ----
-  var photo = "", pick2 = document.createElement("input"), cam = document.createElement("button");
-  pick2.type = "file"; pick2.accept = "image/*"; pick2.hidden = true;
+  var photos: string[] = [], loading: any = Promise.resolve(), sending = false, pick2 = document.createElement("input"), cam = document.createElement("button");
+  pick2.type = "file"; pick2.multiple = true; pick2.accept = "image/*"; pick2.hidden = true;
   cam.type = "button"; cam.setAttribute("aria-label", "Add image"); cam.innerHTML = svg("M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z");
   $("aibox").insertBefore(cam, q); $("aif").appendChild(pick2);
-  function setPhoto(v) { photo = v; $("aiprev").hidden = !v; if (v) $("aiprev").querySelector("img").src = "data:image/jpeg;base64," + v; q.placeholder = v ? "ছবি যোগ হয়েছে, প্রশ্ন লিখে পাঠান" : "Message…"; }
-  cam.onclick = function () { pick2.click(); };
-  $("aiprev").querySelector("button").onclick = function () { setPhoto(""); };
-  pick2.onchange = function () {
-    var f = pick2.files[0]; pick2.value = ""; if (!f) return;
-    var url = URL.createObjectURL(f), im = new Image();
-    im.onload = function () {
-      var size = 1280, out = "";
-      do {
-        var k = Math.min(1, size / Math.max(im.width, im.height)), c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
-        var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
-        out = c.toDataURL("image/jpeg", 0.75).split(",")[1]; size = Math.round(size * 0.75);
-      } while (out.length > 500000 && size > 300);
-      URL.revokeObjectURL(url); setPhoto(out);
-    };
-    im.onerror = function () { URL.revokeObjectURL(url); q.placeholder = "ছবিটা খোলা গেল না"; };
-    im.src = url;
-  };
-  // ---- live kotha (Gemini Live API) ----
+      function drawPrev() {
+      var pv = $("aiprev"); pv.innerHTML = ""; pv.hidden = !photos.length;
+      photos.forEach(function (v, i) {
+        var sp = document.createElement("span"), im = new Image(), x = document.createElement("button");
+        im.src = "data:image/jpeg;base64," + v; im.alt = "ছবি " + (i + 1); im.onclick = function () { showPic(im.src); };
+        x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "ছবি বাদ দিন");
+        x.onclick = function () { photos.splice(i, 1); drawPrev(); };
+        sp.append(im, x); pv.appendChild(sp);
+      });
+      q.placeholder = photos.length ? photos.length + "টি ছবি যোগ হয়েছে, প্রশ্ন লিখে পাঠান" : "Message…";
+    }
+    var editBar = document.createElement("div"), editing: any = null;
+    editBar.id = "aiedit"; editBar.hidden = true; editBar.innerHTML = '<span>মেসেজ এডিট করছেন</span><button type="button">বাতিল</button>';
+    $("aif").prepend(editBar);
+    editBar.querySelector("button")!.onclick = function () { endEdit(); photos = []; drawPrev(); q.value = ""; grow(); };
+cam.onclick = function () { pick2.click(); };
+      function shrink(f: any, size: number) {
+      return new Promise<string>(function (ok, no) {
+        var url = URL.createObjectURL(f), im = new Image();
+        im.onload = function () {
+          var out = "";
+          do {
+            var k = Math.min(1, size / Math.max(im.width, im.height)), c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+            var x = c.getContext("2d")!; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+            out = c.toDataURL("image/jpeg", 0.75).split(",")[1]; size = Math.round(size * 0.75);
+          } while (out.length > 500000 && size > 300);
+          URL.revokeObjectURL(url); ok(out);
+        };
+        im.onerror = function () { URL.revokeObjectURL(url); no(); };
+        im.src = url;
+      });
+    }
+    function addFiles(files: any[]) {
+      files.forEach(function (f) {
+        loading = loading.then(function () {
+          if (photos.length >= 4) { q.placeholder = "একবারে সর্বোচ্চ ৪টি ছবি"; return; }
+          return shrink(f, 1280).then(function (v) { photos.push(v); drawPrev(); }, function () { q.placeholder = "ছবিটা খোলা গেল না"; });
+        });
+      });
+    }
+    pick2.onchange = function () { var fs = Array.prototype.slice.call(pick2.files); pick2.value = ""; addFiles(fs); };
+    q.addEventListener("paste", function (e: any) {
+      var fs: any[] = [];
+      Array.prototype.forEach.call((e.clipboardData && e.clipboardData.items) || [], function (it: any) { if (/^image\//.test(it.type)) { var f = it.getAsFile(); if (f) fs.push(f); } });
+      if (fs.length) { e.preventDefault(); addFiles(fs); }
+    });
+    // server ekbare ekta chobi ney: tai onek chobi number diye ekta chobite jora hoy
+    function join(list: string[]) {
+      if (list.length < 2) return Promise.resolve(list[0] || "");
+      return Promise.all(list.map(function (v) { var im = new Image(); im.src = "data:image/jpeg;base64," + v; return im.decode().then(function () { return im; }); })).then(function (ims) {
+        var cols = ims.length > 2 ? 2 : 1, cw = 900, rows: number[] = [], out = "", k = 1;
+        ims.forEach(function (im, i) { var r = Math.floor(i / cols); rows[r] = Math.max(rows[r] || 0, Math.round(im.height * cw / im.width)); });
+        do {
+          var c = document.createElement("canvas"); c.width = Math.round(cw * cols * k); c.height = Math.round(rows.reduce(function (a, b) { return a + b; }, 0) * k);
+          var x = c.getContext("2d")!; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.scale(k, k);
+          ims.forEach(function (im, i) {
+            var r = Math.floor(i / cols), px = (i % cols) * cw, py = rows.slice(0, r).reduce(function (a, b) { return a + b; }, 0);
+            x.drawImage(im, px, py, cw, im.height * cw / im.width);
+            x.fillStyle = "#111"; x.fillRect(px, py, 56, 56); x.fillStyle = "#fff"; x.font = "700 36px sans-serif"; x.fillText(String(i + 1), px + 17, py + 41);
+          });
+          out = c.toDataURL("image/jpeg", 0.72).split(",")[1]; k *= 0.8;
+        } while (out.length > 500000 && k > 0.2);
+        return out;
+      });
+    }
+    function endEdit() { editing = null; if (editBar) editBar.hidden = true; }
+    function startEdit(row: any, h: number, text: string, pics: string[]) {
+      editing = { row: row, h: h }; editBar.hidden = false; photos = pics.slice(); drawPrev(); q.value = text; grow(); q.focus();
+    }
+    // edit kora message theke porer shob muche notun kore pathano
+    function applyEdit() {
+      if (!editing) return;
+      var n = hist.length - editing.h;
+      if (n > 0) { var a = chats(), c = a.filter(function (v: any) { return v.id === cur; })[0]; if (c) { c.m = c.m.slice(0, Math.max(0, c.m.length - n)); store(a); } hist.length = editing.h; }
+      while (editing.row.nextSibling) editing.row.nextSibling.remove();
+      editing.row.remove(); last = null; endEdit();
+    }
+// ---- live kotha (Gemini Live API) ----
   var live: any = null, talk = document.createElement("button"), box = document.createElement("div");
   talk.type = "button"; talk.id = "ailb"; talk.setAttribute("aria-label", "AI-কে কল দিন"); talk.title = "AI-কে কল দিন";
   talk.innerHTML = svg("M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3.1-8.7A2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z") + "<span>Call</span>";
@@ -716,6 +850,15 @@
     return true;
   }
   (window as any).__crScreen = showScreen;
+  // kholar por shotti khuleche kina dekhe AI-ke janano
+  function checkOpened(name: string) {
+    var top = Array.prototype.filter.call(document.querySelectorAll(".show"), function (o: any) { return o.id !== "tz" && !o.closest("#aip,#aib"); });
+    var tz = document.getElementById("tz"), msg = tz && tz.classList.contains("show") ? String(tz.textContent) : "";
+    if (name === "home") return top.length ? "NOT done: a popup is still open" : "home page is on screen";
+    if (!top.length) return "NOT opened. " + (msg ? "The screen says: " + msg : "Nothing new is on screen.") + " Tell the user it did not open.";
+    return "shown on screen" + (msg ? ". Message on screen: " + msg : "");
+  }
+  (window as any).__crCheck = checkOpened;
   function saysHome(text: string) {
     var s = text.toLowerCase().normalize("NFC").replace(/[।.,!?]/g, " ");
     return new RegExp("(^|\\s)(হোম ?পেজ|হোম ?পেইজ|হোমপেজ|হোমে|হোম|home ?page|home)(ে|এ)?(?!\\s*(work|ওয়ার্ক))(\\s|$)".normalize("NFC")).test(s);
@@ -795,6 +938,22 @@
     if (!f.length) f = all.filter(function (t) { return norm(t.label).indexOf(want) >= 0; });
     return f;
   }
+  // screen-e ekhon je lekha dekha jacche; lomba number (phone/roll) AI-er kache jay na
+  function hideNums(s: string) { return s.replace(/[0-9০-৯](?:[ -]?[0-9০-৯]){5,}/g, "[নম্বর]"); }
+  function seen(el: any) {
+    for (var e = el; e && e !== document.body; e = e.parentElement) { var st = getComputedStyle(e); if (st.display === "none" || st.visibility === "hidden" || +st.opacity === 0) return false; }
+    var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+  }
+  function screenText(root: any) {
+    var walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), out: string[] = [], size = 0, n: any;
+    while (size < 1500 && (n = walk.nextNode())) {
+      var t = String(n.nodeValue).replace(/\s+/g, " ").trim(), p = n.parentElement;
+      if (!t || !p || p.closest("#aip,#aib,#aitap,#tz,script,style,noscript,option") || !seen(p)) continue;
+      out.push(t); size += t.length + 1;
+    }
+    var tz = document.getElementById("tz"), msg = tz && tz.classList.contains("show") ? "message on screen: " + tz.textContent + "\n" : "";
+    return hideNums(msg + "screen text: " + out.join(" ").slice(0, 1500));
+  }
   function listing(root: any) {
     var t = targets(root), seen: any = {};
     var names = t.slice(0, 200).map(function (x) { var a = x.label !== x.base ? about(x.el) : ""; return x.label + (a && a !== x.base ? " [" + a + "]" : ""); });
@@ -802,7 +961,7 @@
       if (x.el.tagName === "SELECT") return x.label + " = " + (x.el.selectedOptions[0] ? x.el.selectedOptions[0].text : "") + " {options: " + Array.prototype.map.call(x.el.options, function (o: any) { return o.text; }).join(" / ") + "}";
       return x.label + " (" + (x.el.type || "text") + ", " + (x.el.value ? "filled" : "empty") + ")";
     });
-    return "buttons: " + names.join(" | ") + (t.length > 200 ? " | (+" + (t.length - 200) + " more)" : "") + (boxes.length ? "\nfields: " + boxes.join(" | ") : "");
+    return screenText(root) + "\nbuttons: " + names.join(" | ") + (t.length > 200 ? " | (+" + (t.length - 200) + " more)" : "") + (boxes.length ? "\nfields: " + boxes.join(" | ") : "");
   }
   function setValue(el: any, v: string) {
     var proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
@@ -1429,6 +1588,7 @@
           if (keep) answer(); else setTimeout(answer, Math.max(0, me.ringAt + 4200 - Date.now()));
         }
         ((m.toolCall && m.toolCall.functionCalls) || []).forEach(function (x: any) {
+          me.acted = true;
           if (x.name === "end_call") {
             if (song) return endLive("", true);
             me.shown = true; goodbye(me);
@@ -1454,7 +1614,10 @@
           if (x.name === "page_action") {
             me.shown = true;
             var done = pageAct(String((x.args || {}).action || "list"), String((x.args || {}).label || ""), String((x.args || {}).value ?? ""));
-            ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: done } }] } }));
+            var tell = function (result: string) { if (live === me && ws.readyState === 1) ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: result } }] } })); };
+            // click er por ektu opekkha kore AI-ke janano hoy screen-e ki holo
+            if (done.indexOf("clicked ") === 0) setTimeout(function () { tell(hideNums(done) + "\nafter the click:\n" + screenText(topLayer() || document.body)); }, 1200);
+            else tell(done);
           }
           if (x.name === "play_song") {
             me.shown = true;
@@ -1482,7 +1645,12 @@
           var grp = (x.args || {}).group || lastGroup(me) || curGroup();
           if ((x.args || {}).screen === "home") stopSong();
           var ok = showScreen((x.args || {}).screen, (x.args || {}).date, grp);
-          ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: ok ? "shown on screen" + (grp ? " for group " + grp : "") : "could not open it" } }] } }));
+          var screen = String((x.args || {}).screen);
+          setTimeout(function () {
+            if (live !== me || ws.readyState !== 1) return;
+            var res = ok ? checkOpened(screen) : "NOT opened: could not open it";
+            ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: x.id, name: x.name, response: { result: res + (grp && res.indexOf("shown") === 0 ? " (group " + grp + ")" : "") } }] } }));
+          }, 900);
         });
         if (song) {
           var sc = m.serverContent; if (!sc || live !== me) return;
@@ -1510,7 +1678,7 @@
         ((c.modelTurn && c.modelTurn.parts) || []).forEach(function (x: any) { if (x.inlineData) { me.gen = true; if (me.bye) me.byeSpoke = true; if (!me.drop) play(me, x.inlineData.data); } });
         [["me", c.inputTranscription], ["ai", c.outputTranscription]].forEach(function (t: any) {
           if (!t[1] || !t[1].text) return;
-          if (me.who !== t[0]) { me.who = t[0]; words.appendChild(document.createElement("div")).className = t[0]; var turn = { me: t[0] === "me" ? 1 : 0, t: "" }; me.turns.push(turn); vlog.push(turn); }
+          if (me.who !== t[0]) { me.who = t[0]; words.appendChild(document.createElement("div")).className = t[0]; var turn = { me: t[0] === "me" ? 1 : 0, t: "" }; me.turns.push(turn); vlog.push(turn); if (turn.me) me.acted = me.nudged = false; }
           typeCap(words.lastElementChild, t[1].text); me.turns[me.turns.length - 1].t += t[1].text;
           if (t[0] === "me" && me.out.length && /থাম|চুপ|থাক|\b(stop|thamo|thamen|chup)\b/i.test(me.turns[me.turns.length - 1].t)) quiet(me);
         });
@@ -1518,7 +1686,13 @@
         if (want && want !== me.voice) return switchVoice(want);
         if (c.turnComplete) {
           var last = me.turns.filter(function (t: any) { return t.me; }).pop();
-          if (!song && !me.shown && last && !last.done && !/লেখ|লিখ|বসা|সিলেক্ট|বাছ|পাঠা|চাপ|নামাও|উঠাও|হ্যাঁ|\b(type|likh|bosao|select|click|scroll|send|submit)/i.test(last.t.normalize("NFC"))) { var w = intent(last.t); if (/কাকে বলে|সংজ্ঞা|সূত্র|চিত্র|ম্যাথমেটিক্যাল|ব্যাখ্যা|kake bole|definition|diagram/i.test(last.t)) showAnswer(last.t); else if (w.length) showScreen(w[0], w[1], spokenGroup(last.t) || curGroup()); }
+          if (!song && !me.shown && last && !last.done && !/লেখ|লিখ|বসা|সিলেক্ট|বাছ|পাঠা|চাপ|নামাও|উঠাও|হ্যাঁ|\b(type|likh|bosao|select|click|scroll|send|submit)/i.test(last.t.normalize("NFC"))) { var w = intent(last.t); if (/কাকে বলে|সংজ্ঞা|সূত্র|চিত্র|ম্যাথমেটিক্যাল|ব্যাখ্যা|kake bole|definition|diagram/i.test(last.t)) showAnswer(last.t); else if (w.length) { showScreen(w[0], w[1], spokenGroup(last.t) || curGroup()); me.acted = true; } }
+          // AI mukhe "khulchi" bollo kintu kono tool chalalo na: take mone koriye dewa
+          var reply1 = me.turns[me.turns.length - 1];
+          if (!song && !me.acted && !me.nudged && reply1 && !reply1.me && /(খুলছি|খুলে দিচ্ছি|খুলে দিলাম|খুলেছি|ওপেন কর(ছি|লাম|ে দিচ্ছি|ে দিলাম)|দেখাচ্ছি|দেখিয়ে দিচ্ছি|প্রদর্শন করছি)/.test(String(reply1.t).normalize("NFC"))) {
+            me.nudged = true;
+            ws.send(JSON.stringify({ realtimeInput: { text: "(App note: you said you were opening or showing something, but you called no tool, so nothing changed on screen. Call the right tool now. If there is none, say that you could not open it.)" } }));
+          }
           if (last && !last.done && hangWords(last.t)) goodbye(me);
           if (last) last.done = true;
           me.shown = false;
@@ -1576,5 +1750,13 @@
   if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
   q.addEventListener("focus", function () { setTimeout(fit, 300); });
   q.addEventListener("blur", function () { setTimeout(fit, 300); });
-  function submit() { if (busy) return; var img = photo; if (img) setPhoto(""); ask(q.value, false, img); }
+  function submit() {
+    if (busy || sending) return; sending = true;
+    loading.then(function () { var pics = photos.slice(); return join(pics).then(function (img) {
+      sending = false; if (busy || (!q.value.trim() && !img)) return;
+      applyEdit(); photos = []; drawPrev();
+      var text = q.value.trim(); if (pics.length > 1 && !text) text = "এই ছবিগুলো বুঝিয়ে দাও।";
+      ask(text, false, img, pics);
+    }); }).catch(function () { sending = false; q.placeholder = "ছবি পাঠানো গেল না"; });
+  }
 })();
