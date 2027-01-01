@@ -372,43 +372,71 @@
     x.onclick = function () { if (busy) return; hist.length = h0; w.parentNode.remove(); ask(text, true, img); };
     box.appendChild(x);
   }
-  // chobir khali ghore "kolom" diye lekha. box = [ymin,xmin,ymax,xmax], 0-1000
-  var pen: any = null;
+  // puron kora chok notun chobi hisebe aka hoy; "~" diye shuru = AI er bosano (nil)
   // site er nijer Shurjo font; na pele 4s por sadharon font ei lekha hobe
   function penFont() {
     var wait = (document as any).fonts.load("32px 'ShurjoWeb'", "অআক abc 123");
     return Promise.race([wait, new Promise(function (ok) { setTimeout(ok, 4000); })]).catch(function () {});
   }
-  function drawFill(into, img, fill) {
-    var im = new Image();
-    im.onload = function () {
-      penFont().then(function () {
-        var c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
-        var x = c.getContext("2d"); x.drawImage(im, 0, 0);
-        x.fillStyle = "#14329a"; x.textBaseline = "middle"; x.textAlign = "center";
-        fill.forEach(function (f) {
-          var top = f.box[0] * c.height / 1000, left = f.box[1] * c.width / 1000;
-          var h = f.box[2] * c.height / 1000 - top, wd = f.box[3] * c.width / 1000 - left;
-          var size = Math.max(10, Math.min(h * 0.7, c.width / 28)), lines: string[] = [];
-          // ghore na atle lekha choto kore ar line bhenge
-          for (;;) {
-            x.font = size + "px 'ShurjoWeb', sans-serif"; lines = [""];
-            f.text.split(/\s+/).forEach(function (word) {
-              var i = lines.length - 1, next = lines[i] ? lines[i] + " " + word : word;
-              if (lines[i] && x.measureText(next).width > wd * 0.94) lines.push(word); else lines[i] = next;
-            });
-            if (size <= 10 || (lines.length * size * 1.2 <= h && lines.every(function (s) { return x.measureText(s).width <= wd * 0.94; }))) break;
-            size -= 1;
-          }
-          lines.forEach(function (s, i) { x.fillText(s, left + wd / 2, top + h / 2 + (i - (lines.length - 1) / 2) * size * 1.2, wd); });
-        });
-        var url = c.toDataURL("image/jpeg", 0.92);
-        var pic = new Image(); pic.src = url; pic.alt = "পূরণ করা ছবি"; pic.style.cssText = "display:block;max-width:100%;border-radius:8px;margin-top:8px";
-        var a = document.createElement("a"); a.href = url; a.download = "puron-kora.jpg"; a.textContent = "ছবি ডাউনলোড করুন"; a.style.cssText = "display:inline-block;margin-top:6px;text-decoration:underline";
-        into.append(pic, a); log.scrollTop = log.scrollHeight;
+  function tableImage(t: any) {
+    var c = document.createElement("canvas"), x = c.getContext("2d"), font = "24px 'ShurjoWeb', sans-serif", pad = 12, lh = 34;
+    var val = function (s: string) { return s.replace(/^~/, ""); };
+    // header e pashapashi eki lekha = jora ghor
+    var span = function (r: number, i: number) { var n = 1; if (r < t.head && t.rows[r][i]) while (t.rows[r][i + n] === t.rows[r][i]) n++; return n; };
+    x.font = font;
+    var widths: number[] = t.rows[0].map(function (_: any, i: number) {
+      var w = 70;
+      t.rows.forEach(function (row: string[], r: number) { if (r >= t.head || (span(r, i) === 1 && row[i - 1] !== row[i])) w = Math.max(w, x.measureText(val(row[i])).width + pad * 2); });
+      return Math.min(w, 300);
+    });
+    var wrap = function (s: string, w: number) {
+      var lines = [""];
+      s.split(/\s+/).forEach(function (word) {
+        var i = lines.length - 1, next = lines[i] ? lines[i] + " " + word : word;
+        if (lines[i] && x.measureText(next).width > w - pad) lines.push(word); else lines[i] = next;
       });
+      return lines;
     };
-    im.src = "data:image/jpeg;base64," + img;
+    var sum = function (a: number[]) { return a.reduce(function (p, n) { return p + n; }, 0); };
+    var cells = t.rows.map(function (row: string[], r: number) {
+      var out: any[] = [];
+      for (var i = 0; i < row.length; ) { var n = span(r, i), w = sum(widths.slice(i, i + n)); var same = function (a: number) { return a >= 0 && a < t.head && r < t.head && t.rows[a][i] === row[i] && span(a, i) === n; };
+        var down = 1; while (same(r + down)) down++;
+        out.push({ skip: same(r - 1), down: down, w: w, lines: wrap(val(row[i]), w), mine: row[i].charAt(0) === "~" }); i += n; }
+      return out;
+    });
+    var heights: number[] = cells.map(function (row: any[]) { return Math.max.apply(null, row.map(function (k) { return k.skip || k.down > 1 ? 1 : k.lines.length; })) * lh + pad; });
+    var top = t.title ? 56 : 16;
+    c.width = Math.max(sum(widths) + 32, t.title ? x.measureText(t.title).width + 32 : 0); c.height = sum(heights) + top + 16;
+    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+    x.font = font; x.textAlign = "center"; x.textBaseline = "middle"; x.strokeStyle = "#444"; x.lineWidth = 1.5;
+    if (t.title) { x.fillStyle = "#111"; x.fillText(t.title, c.width / 2, 30); }
+    var y = top;
+    cells.forEach(function (row: any[], r: number) {
+      var left = (c.width - sum(widths)) / 2, h = heights[r];
+      row.forEach(function (k) {
+        if (k.skip) { left += k.w; return; }
+        var h = sum(heights.slice(r, r + k.down));
+        if (r < t.head) { x.fillStyle = "#eef1f8"; x.fillRect(left, y, k.w, h); }
+        x.strokeRect(left, y, k.w, h);
+        x.fillStyle = k.mine ? "#14329a" : "#111";
+        k.lines.forEach(function (s: string, i: number) { x.fillText(s, left + k.w / 2, y + h / 2 + (i - (k.lines.length - 1) / 2) * lh, k.w - 6); });
+        left += k.w;
+      });
+      y += h;
+    });
+    return c.toDataURL("image/png");
+  }
+  function drawTables(into, tables: any[]) {
+    penFont().then(function () {
+      tables.forEach(function (t, n) {
+        var url = tableImage(t);
+        var pic = new Image(); pic.src = url; pic.alt = "পূরণ করা ছক"; pic.style.cssText = "display:block;max-width:100%;border-radius:8px;margin-top:8px";
+        var a = document.createElement("a"); a.href = url; a.download = "chok-" + (n + 1) + ".png"; a.textContent = "ছবি ডাউনলোড করুন"; a.style.cssText = "display:inline-block;margin-top:6px;text-decoration:underline";
+        into.append(pic, a);
+      });
+      log.scrollTop = log.scrollHeight;
+    });
   }
   function ask(text, again, img) {
     text = text.trim(); if (img && !text) text = "এই ছবিটা বুঝিয়ে দাও।"; if (!text || busy) return;
@@ -421,7 +449,7 @@
     busy = true; send.disabled = true; q.value = ""; grow(); $("ais").hidden = true;
     if (!again) { var mine = add(fmt(text), true); if (img) { var th = new Image(); th.src = "data:image/jpeg;base64," + img; th.alt = "ছবি"; th.style.cssText = "display:block;max-width:180px;max-height:180px;border-radius:8px;margin-bottom:6px"; mine.prepend(th); } }
     var w = add('<span class="aidot"></span><span class="aidot"></span><span class="aidot"></span>');
-    var got = "", cut = false, done = false, fill: any = null;
+    var got = "", cut = false, done = false, tables: any = null;
     // opekkha: ki hocche janano, thamano button, 40s por nije theme jabe
     var ctl = new AbortController(), idle = 0;
     function alive() { clearTimeout(idle); idle = setTimeout(function () { ctl.abort(); }, 40000); }
@@ -468,7 +496,7 @@
     }
     function read(r) {
       if (String(r.headers.get("Content-Type")).indexOf("event-stream") < 0)
-        return r.json().then(function (j) { got = j.a || ""; done = !!j.a; fill = j.fill; if (!got) w.innerHTML = fmt(j.error || "Something went wrong."); else paint(); });
+        return r.json().then(function (j) { got = j.a || ""; done = !!j.a; tables = j.tables; if (!got) w.innerHTML = fmt(j.error || "Something went wrong."); else paint(); });
       var reader = r.body.getReader(), dec = new TextDecoder(), buf = "";
       return reader.read().then(function step(x) {
         if (id !== chat) return reader.cancel();
@@ -507,7 +535,7 @@
         if (got.indexOf("[[ALERT]]") >= 0) { w.classList.add("alert"); scare(); }
         var box = actions(w); tools(box, full); retry(box, w, text, h0, img); rating(box, said, full);
         phones(w, full);
-        if (fill && img) drawFill(w, img, fill);
+        if (tables) drawTables(w, tables);
         };
         paint();
       });
