@@ -66,13 +66,6 @@ window.__crBk=(function(){
 })();
 function crLoad(b,p,min){if(!b||b.classList.contains("ld"))return p;min=min==null?400:min;b.classList.add("ld");b.setAttribute("aria-busy","true");const t=Date.now();Promise.resolve(p).catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,Math.max(0,min-(Date.now()-t))))).then(()=>{b.classList.remove("ld");b.removeAttribute("aria-busy")});return p}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".act:not(.soon),.go,.ni,.exhero");if(b)crLoad(b,null,450)},true);
-const __goApp=c=>{
- const S=(c&&c.settings&&c.settings[0])||{},u=String(S.appUrl||"").trim();
- if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone)||!navigator.onLine||!/^https?:\/\//i.test(u))return;
- const n=x=>{try{const y=new URL(x,location.href);return y.origin+y.pathname.replace(/\/index\.html$/,"/").replace(/\/+$/,"")}catch(e){return""}};
- if(n(u)===n(location.href))return;
- try{if(sessionStorage.getItem("cr_go")===u)return;sessionStorage.setItem("cr_go",u)}catch(e){}
- location.replace(u)};
 const crDeptLbl=l=>{l=String(l||"").trim();return !l||/^department:?$/i.test(l)?"Dept.":l};
 const iso0=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const crNum=v=>{const n=parseInt(String(v==null?"":v).replace(/[\u09e6-\u09ef]/g,c=>c.charCodeAt(0)-2534).replace(/\D/g,""),10);return n>=10&&n<=120?n:0};
@@ -118,7 +111,7 @@ window.__crBlock=()=>{try{localStorage.removeItem("cr_cfg");localStorage.removeI
 window.__loadCfg=async()=>{
  const K="cr_cfg";let c=null;try{c=JSON.parse(localStorage.getItem(K))}catch(e){}
  if(!CR_API.includes("YOUR-WORKER"))try{const r=await fetch(CR_API+"/api/public",{signal:AbortSignal.timeout(c?1500:7000)});if(r.status===403){const j=await r.json().catch(()=>null);if(!j||!j.blocked)window.__crBlock();throw new Error("blocked")}if(r.ok){const fresh=!r.headers.get("X-CR-Cache");c=await r.json();localStorage.setItem(K,JSON.stringify(c));if(fresh){localStorage.setItem("cr_sync",String(Date.now()));try{window.__crShow&&window.__crShow()}catch(e){}}}}catch(e){if(e&&e.message==="blocked")throw e;try{if(!localStorage.getItem("cr_sync"))setTimeout(()=>{fetch(CR_API+"/api/public",{cache:"no-store",signal:AbortSignal.timeout(20000)}).then(r=>r.ok&&!r.headers.get("X-CR-Cache")?r.json():null).then(j=>{if(!j)return;localStorage.setItem(K,JSON.stringify(j));localStorage.setItem("cr_sync",String(Date.now()));try{window.__crShow&&window.__crShow()}catch(e){}try{window.__buildCfg(j)&&window.__crApply&&window.__crApply()}catch(e){}}).catch(()=>{})},1500)}catch(e){}}
- __goApp(c);
+
  window.__buildCfg(c)
 };
 ;

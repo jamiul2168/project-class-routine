@@ -35,7 +35,7 @@
   // app-er vitore ba app install thakle install card lukano
   const hideCard = () => {
     const s = document.createElement("style");
-    s.textContent = "#app,#ap{display:none!important}";
+    s.textContent = "#app{display:none!important}";
     (document.head || document.documentElement).appendChild(s);
   };
   if (get("cr_apk") !== null) hideCard();
@@ -50,30 +50,27 @@
       return { url: /^https:\/\//i.test(url) ? url : "", ver: parseInt(s.apkVer, 10) || 0, note: String(s.apkNote || "").trim() };
     } catch { return { url: "", ver: 0, note: "" }; }
   };
-  const android = /android/i.test(navigator.userAgent);
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const download = (url: string) => {
     const a = document.createElement("a");
     a.href = url; a.target = "_blank"; a.rel = "noopener";
     document.body.appendChild(a); a.click(); a.remove();
   };
 
-  // Install button: Android browser-e PWA install-er bodole APK
+  // Download button: APK namay (Android ar PC)
   document.addEventListener("click", e => {
-    const t = (e.target as Element).closest?.("#pwa,#apg");
+    const t = (e.target as Element).closest?.("#pwa");
     const c = cfg();
-    if (!t || !android || get("cr_apk") !== null || !c.url) return;
+    if (!t || get("cr_apk") !== null || !c.url) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    document.getElementById("ap")?.classList.remove("show");
-    document.body.classList.remove("lock");
     download(c.url);
   }, true);
 
   const check = () => {
     const c = cfg(), mine = get("cr_apk");
     if (mine === null) {
-      // age PWA install thakleo APK card dekhabe
       const card = document.getElementById("app");
-      if (card && android && c.url && !matchMedia("(display-mode: standalone)").matches) card.style.display = "";
+      if (card) card.style.display = c.url && !ios ? "" : "none";
       return;
     }
     const need = !!c.url && c.ver > Number(mine) && later !== c.ver;

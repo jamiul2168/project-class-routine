@@ -1290,61 +1290,7 @@ window.__crApply=()=>{
 ;
 (()=>{
  const tz=m=>{const e=document.getElementById("tz");if(!e)return;e.textContent=m;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2800)};
- if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
  const $=id=>document.getElementById(id);
- const card=$("app"),btn=$("pwa"),ap=$("ap");let dp=null;
- const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
- const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),inapp=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i.test(ua);
- const K="cr_ap",ls={get:()=>{try{return localStorage.getItem(K)}catch(e){return null}},set:v=>{try{localStorage.setItem(K,v)}catch(e){}}};
- const bip="onbeforeinstallprompt" in window,later=d=>{};
- if(card){
-  if(standalone)ls.set("done");
-  else{
-   const steps=ios?"<b>iPhone / iPad-এ:</b><br>১. Safari-তে নিচের <b>Share</b> বাটন (বক্স থেকে তীর ওপরে) চাপুন<br>২. <b>Add to Home Screen</b> বেছে নিন<br>৩. ওপরে ডানে <b>Add</b> চাপুন":inapp?"<b>এই ব্রাউজারে ইনস্টল হয় না।</b><br>ওপরের <b>⋮</b> মেনু থেকে <b>Open in Chrome</b> (বা ব্রাউজারে খুলুন) চাপুন, তারপর আবার <b>ডাউনলোড</b> চাপুন।":"<b>ইনস্টল করতে:</b><br>১. ব্রাউজারের মেনু <b>⋮</b> চাপুন<br>২. <b>Install app</b> বা <b>Add to Home screen</b> চাপুন<br>৩. <b>Install</b> নিশ্চিত করুন";
-   const show=()=>{const s=$("aps");if(dp){s.style.display="none";$("apgt").textContent="Install Now!"}else{s.innerHTML=steps;s.style.display="";$("apgt").textContent="ঠিক আছে"}ap.classList.add("show");document.body.classList.add("lock")};
-   const hide=()=>{ap.classList.remove("show");document.body.classList.remove("lock")};
-   const b2=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
-   const pg=$("ipg"),pf=$("ipf"),pp=$("ipp"),p1=$("ipt1"),p2=$("ipt2");let pv=0,instDone=null;
-   const setP=(n,msg)=>{pv=Math.max(pv,Math.min(100,n));pf.style.width=pv+"%";pp.textContent=b2(Math.round(pv))+"%";if(msg)p2.textContent=msg};
-   // real progress: the service worker downloads the app files and reports how many are saved
-   const precache=cb=>new Promise(res=>{
-    const extra=CR_API.includes("YOUR-WORKER")?[]:[CR_API+"/api/public"],c=navigator.serviceWorker&&navigator.serviceWorker.controller;
-    if(!c){const L=["manifest.webmanifest","icon-192.png","icon-512.png","logo.png",location.pathname].concat(extra);let n=0;return Promise.all(L.map(u=>fetch(u,{cache:"reload"}).catch(()=>{}).then(()=>cb(++n,L.length)))).then(res)}
-    const ch=new MessageChannel();ch.port1.onmessage=e=>{const d=e.data||{};if(d.total)cb(d.done,d.total);if(d.end)res()};
-    c.postMessage({precache:extra},[ch.port2]);setTimeout(res,20000)});
-   let installed=false,crawl=0,t0=0;
-   const startBar=()=>{pg.classList.remove("ok");p1.textContent="অ্যাপ ইনস্টল হচ্ছে…";pv=0;setP(2,"ব্রাউজারের অনুমতির অপেক্ষা…");pg.classList.add("show");clearInterval(crawl);
-    crawl=setInterval(()=>{if(pv>=65&&!installed){setP(Math.min(92,pv+(92-pv)*.02));if(t0)p2.textContent="ব্রাউজার আপনার ফোনে ইনস্টল করছে… "+b2(Math.round((Date.now()-t0)/1e3))+" সেকেন্ড"}},500)}; // no live install progress from the browser, so the last stretch is an estimate that keeps moving until the app really is installed
-   const stopBar=()=>{clearInterval(crawl);pg.classList.remove("show")};
-   const finishBar=()=>{clearInterval(crawl);t0=0;setP(100);pg.classList.add("ok");p1.textContent="ইনস্টল সম্পন্ন ✓";p2.textContent="হোম স্ক্রিনে অ্যাপটি পাবেন";ls.set("done");card.style.display="none";btn.classList.remove("ld");setTimeout(()=>pg.classList.remove("show"),3500)};
-   const trackInstall=async()=>{
-    setP(3,"ফাইল ডাউনলোড হচ্ছে…");
-    await precache((d,t)=>setP(3+d/t*62,"অফলাইন ফাইল সংরক্ষণ: "+b2(d)+"/"+b2(t)));
-    t0=Date.now();p1.textContent="অ্যাপ ইনস্টল হচ্ছে…";setP(65,"ব্রাউজার আপনার ফোনে ইনস্টল করছে…");
-    // keep the bar until the browser says the app is installed (long safety limit only)
-    let ok=installed;if(!installed)ok=await Promise.race([new Promise(r=>{instDone=r}),new Promise(r=>setTimeout(()=>r(false),180000))]);
-    instDone=null;t0=0;if(ok)finishBar();else{clearInterval(crawl);p1.textContent="ইনস্টল চলছে…";p2.textContent="হোম স্ক্রিনে অ্যাপটি এলে ব্যবহার করুন";btn.classList.remove("ld");setTimeout(()=>pg.classList.remove("show"),6000)}};
-   const install=async()=>{if(!dp){later(14);hide();return}
-    startBar();btn.classList.add("ld");hide();dp.prompt();
-    const c=await dp.userChoice.catch(()=>({}));dp=null;
-    if(c&&c.outcome==="accepted"){ls.set("done");await trackInstall()}
-    else{stopBar();btn.classList.remove("ld");later(3)}};
-   const offer=()=>{card.style.display=""};
-   btn.onclick=e=>{if(dp)crLoad(e.currentTarget,install(),0);else show()};
-   $("apg").onclick=e=>crLoad(e.currentTarget,install(),0);$("apn").onclick=$("apx").onclick=()=>{later(3);hide()};
-   ap.onclick=e=>{if(e.target.id==="ap")hide()};
-   addEventListener("appinstalled",()=>{installed=true;ls.set("done");hide();if(instDone)instDone(true);else if(!pg.classList.contains("show"))card.style.display="none"});
-   // Chrome/Edge/Samsung fire this only when the app is NOT installed yet: no event = already installed, so show nothing
-   // new visitors must notice the app: show the card even when the browser sends no install event (manual steps open instead),
-   // and pop the install sheet once on first visits (again only after the "later" snooze ends)
-   const snoozed=()=>false; // popup shows on EVERY visit/refresh (only hidden when the app is already opened as an installed app)
-   const autoPop=()=>{return;if(snoozed()||ap.classList.contains("show"))return;if(document.body.classList.contains("lock")){setTimeout(autoPop,1200);return}show()};
-   let popT=0;const schedPop=()=>{clearTimeout(popT);popT=setTimeout(autoPop,400)};
-   if(bip){const got=e=>{e.preventDefault();dp=e;offer();schedPop()};if(window.__bip)got(window.__bip);addEventListener("beforeinstallprompt",got)}
-   setTimeout(()=>{if(ls.get()!=="done"&&card.style.display==="none"){offer();schedPop()}},bip?1200:300);
-   if(!bip&&ls.get()!=="done")schedPop();
-  }
- }
 // ---- auto update: whenever the user is online, fetch the newest data and reload if it changed
  const KC="cr_cfg";let busy=0;
  const warm=async c=>{ // save recent notice files for offline use
@@ -1356,7 +1302,6 @@ window.__crApply=()=>{
  let wasOff=!navigator.onLine;const apply=()=>{try{window.__crNew&&window.__crNew()}catch(e){}};
  addEventListener("offline",()=>{wasOff=true});
  addEventListener("online",()=>{wasOff=false;try{window.__crOnline&&window.__crOnline()}catch(e){}});
- const sw=navigator.serviceWorker;
   
  const refresh=async()=>{
   if(busy||!navigator.onLine)return 0;
@@ -1424,27 +1369,6 @@ window.__crApply=()=>{
   return fetch(API+"/api/public",{cache:"no-store",signal:AbortSignal.timeout(12000)}).then(function(r){
    if(r.status===403){return r.json().catch(function(){return null}).then(function(j:any){if(!j||!j.blocked)window.__crBlock();throw 0})}if(!r.ok||r.headers.get("X-CR-Cache"))throw 0;return r.json()}).then(function(c){
    try{localStorage.setItem("cr_cfg",JSON.stringify(c))}catch(e){}})}
- // refresh the offline copy of the app files
- function swSync(){
-  var sw=navigator.serviceWorker;if(!sw)return Promise.resolve();
-  var up=sw.getRegistration().then(function(r){return r?r.update():0}).catch(function(){});
-  var pre=new Promise(function(res){
-   var c=sw.controller;if(!c){res();return}
-   var ch=new MessageChannel();ch.port1.onmessage=function(e){if(e.data&&e.data.end)res()};
-   try{c.postMessage({precache:[]},[ch.port2])}catch(e){res()}
-   setTimeout(res,12000)});
-  return Promise.race([Promise.all([up,pre]),new Promise(function(r){setTimeout(r,14000)})]).catch(function(){})}
- // save the admin-set routine images for offline use (only if not saved yet)
- function warmImgs(){
-  try{
-   if(!navigator.onLine||!window.caches)return Promise.resolve();
-   var cn=navigator.connection;if(cn&&(cn.saveData||/2g/.test(cn.effectiveType||"")))return Promise.resolve();
-   var c=JSON.parse(localStorage.getItem("cr_cfg")||"null"),S=(c&&c.settings&&c.settings[0])||{};
-   var u=["A1","B1","A2","B2"].map(function(g){return String(S["img"+g]||"").trim()}).filter(function(x){
-    try{var q=new URL(x);return q.protocol==="https:"&&(q.hostname==="res.cloudinary.com"||q.pathname.indexOf("/api/file/")===0)}catch(e){return false}});
-   return Promise.race([Promise.all(u.map(function(x){return caches.match(x).then(function(h){if(h)return;return fetch(x).catch(function(){return fetch(x,{mode:"no-cors"})}).catch(function(){})})})),new Promise(function(r){setTimeout(r,15000)})])
-  }catch(e){return Promise.resolve()}}
- setTimeout(warmImgs,5000);
  // nothing is applied on its own: the background check only points at the sync button
  window.__crNew=function(){if(dot)dot.hidden=false;if(!hinted){hinted=true;say(HINT)}};
  window.__crOnline=function(){say("Back online. Tap the \u201CSync\u201D button to get new data")};
@@ -1455,7 +1379,7 @@ window.__crApply=()=>{
   busy=true;b.disabled=true;b.classList.add("spin");lb.textContent="Syncing…";shim(true);
   say("Syncing… please wait");
   (live?getCfg():Promise.resolve()).then(function(){
-   return swSync().then(warmImgs).then(function(){
+   return Promise.resolve().then(function(){
     stamp();
     var ok=false;try{var cc=JSON.parse(localStorage.getItem("cr_cfg")||"null");ok=!!(cc&&window.__buildCfg&&window.__crApply&&window.__buildCfg(cc)&&window.__crApply())}catch(e){}
     lb.textContent="Done ✓";

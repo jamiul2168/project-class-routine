@@ -192,7 +192,7 @@ const SITE_GUIDE = [
   "SITE GUIDE (use to tell the user where to find things):",
   "Pick your group (A1, B1, A2, B2) at the top of the home page. View Routine: daily class schedule, weekly routine and exam routine; pictures and PDF can be saved or shared.",
   "Explore section: Tools, Files, Main Routine (view and download), Homework, Group Links, Teachers (names and phones), Notices, Student List, Feedback, prayer times, GPA/CGPA calculator, Memories, today's joke.",
-  "The Sync button loads the latest data. The app can be installed and works offline. Syllabus and Results are coming soon.",
+  "The Sync button loads the latest data. The Android app (APK) can be downloaded from the site. Syllabus and Results are coming soon.",
   "When your answer uses a notice or homework that has a LINK, put that LINK exactly as written on its own line. Never invent a link.",
 ];
 

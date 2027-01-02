@@ -14,20 +14,15 @@
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://bpi.classroutine.jhbd.dev.cv/icon-512.png?v=2">
-<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4f6fb">
 <script>try{localStorage.removeItem("cr_theme")}catch(e){}</script>
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="BPI Class Routine">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <script>document.documentElement.classList.add("crl")</script>
 
-<script>["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e});</script>
+<script>["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});</script>
 <link rel="stylesheet" href="css/style.css">
 <script src="js/apk.js"></script>
 <script src="js/boot.js"></script>
@@ -95,7 +90,7 @@
   <div class="nowc" id="nowc" aria-live="polite"></div>
   <div class="gs"><svg class="i"><use href="#i-search"/></svg><input id="gq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="শিক্ষক, বিষয়, ছাত্র বা নোটিশ খুঁজুন" aria-label="খুঁজুন"></div>
   <div class="gsr" id="gsr" hidden></div>
-  <div class="app" id="app" style="display:none"><img class="al" src="logo.png" alt=""><div class="at"><b>Install Now!</b><small>ইন্টারনেট ছাড়াও রুটিন দেখুন</small></div><button class="ab" id="pwa" type="button"><svg class="i"><use href="#i-dl"/></svg>Install</button></div>
+  <div class="app" id="app" style="display:none"><img class="al" src="logo.png" alt=""><div class="at"><b>Android App</b><small>APK ডাউনলোড করুন</small></div><button class="ab" id="pwa" type="button"><svg class="i"><use href="#i-dl"/></svg>Download</button></div>
   <div class="panel">
     <h3><svg class="i"><use href="#i-users"/></svg> গ্রুপ নির্বাচন করুন</h3>
     <div class="grp"><button class="g on" data-g="A1"><span class="gd"></span>GRP: A1<span class="gsw2" role="switch" aria-checked="false" aria-label="ডিফল্ট গ্রুপ"><i></i></span></button><button class="g" data-g="B1"><span class="gd"></span>GRP: B1<span class="gsw2" role="switch" aria-checked="false" aria-label="ডিফল্ট গ্রুপ"><i></i></span></button><button class="g" data-g="A2"><span class="gd"></span>GRP: A2<span class="gsw2" role="switch" aria-checked="false" aria-label="ডিফল্ট গ্রুপ"><i></i></span></button><button class="g" data-g="B2"><span class="gd"></span>GRP: B2<span class="gsw2" role="switch" aria-checked="false" aria-label="ডিফল্ট গ্রুপ"><i></i></span></button></div>
@@ -147,7 +142,6 @@
   <div class="body"><div class="gpg" id="gpg"></div><button type="button" class="gdf" id="gpd" role="switch" aria-checked="false" aria-label="ডিফল্ট গ্রুপ"><span class="gdt"><b></b><small></small></span><span class="gsw" aria-hidden="true"><i></i></span></button><p class="gpn" id="gpn"></p></div>
   <div class="foot"><button type="button" class="gpc" id="gpc">চালিয়ে যান</button></div>
 </div></div>
-<div class="ipg" id="ipg" role="status" aria-live="polite"><div class="ipt"><img src="logo.png" alt=""><div><b id="ipt1">অ্যাপ ইনস্টল হচ্ছে…</b><small id="ipt2">প্রস্তুত হচ্ছে</small></div><span id="ipp">০%</span></div><div class="ipb"><i id="ipf"></i></div></div>
 <div class="toast" id="tz"></div><div class="crsb" aria-hidden="true"></div>
 <div class="overlay" id="fbov"><div class="modal" role="dialog" aria-modal="true">
   <div class="head"><button class="close" id="fbx" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button><h2>মতামত দিন</h2><span class="date">রোল দিয়ে যাচাই করে পাঠান</span></div>
@@ -183,16 +177,6 @@
   <div class="body"><input id="sq" class="sq" type="search" inputmode="search" autocomplete="off" placeholder="নাম, রোল বা নম্বর খুঁজুন (যেমন: 2685xxx)"><div id="stb"></div></div>
   <div class="foot"><button id="stc">Close</button></div>
 </div></div>
-<div class="overlay" id="ap"><div class="modal" role="dialog" aria-modal="true">
-  <div class="head"><button class="close" id="apx" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button><h2>Install Now!</h2><span class="date">BPI (CST) ক্লাস রুটিন</span></div>
-  <div class="body">
-    <div class="apl"><img src="logo.png" alt="BPI (CST) logo"></div>
-    <ul class="apf"><li><span class="ck">✓</span>হোম স্ক্রিন থেকে এক ট্যাপেই রুটিন</li><li><span class="ck">✓</span>ইন্টারনেট ছাড়াও রুটিন ও ছাত্র তালিকা</li><li><span class="ck">✓</span>আপনার রোল ও সেটিংস মুছে যায় না</li></ul>
-    <div class="aps" id="aps" style="display:none"></div>
-    <div class="apa"><button class="apn" id="apn" type="button">পরে</button><button class="apg" id="apg" type="button"><svg class="i"><use href="#i-dl"/></svg><span id="apgt">Install Now!</span></button></div>
-  </div>
-</div></div>
-
 <div class="overlay" id="gl"><div class="modal" role="dialog" aria-modal="true">
   <div class="head"><button class="close" id="glx" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button><h2>গ্রুপ লিংক</h2><span class="date">WhatsApp ও Messenger-এ জয়েন করুন</span></div>
   <div class="body" id="glb"></div>
