@@ -14,12 +14,12 @@ async function accessToken(sa) {
   return (await r.json()).access_token;
 }
 
-async function send(env, title, body) {
+async function send(env, title, body, topic = "all") {
   const sa = JSON.parse(env.FCM_SERVICE_ACCOUNT);
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
     method: "POST",
     headers: { Authorization: "Bearer " + (await accessToken(sa)), "Content-Type": "application/json" },
-    body: JSON.stringify({ message: { topic: "all", notification: { title, body }, android: { priority: "HIGH", notification: { channel_id: "notice" } } } }),
+    body: JSON.stringify({ message: { topic, notification: { title, body }, android: { priority: "HIGH", notification: { channel_id: "notice" } } } }),
   });
   if (!r.ok) throw new Error("FCM " + r.status + ": " + (await r.text()).slice(0, 200));
 }
@@ -30,12 +30,23 @@ const save = (env, change) => store(env).fetch("https://do/push", { method: "POS
 const addLog = (old, title, auto) => [{ title, auto, at: Date.now() }, ...(old || [])].slice(0, 15);
 
 // GET/POST /api/push: shudhu main admin
-export async function pushApi(request, env, adminCheck) {
+export async function pushApi(request, env, adminCheck, dayPlan) {
   if (!(await adminCheck(request, env)).ok) return json({ error: "Only the main admin can do this. Sign in again." }, 403);
   const s = await load(env);
   if (request.method === "POST") {
     const b = await request.json().catch(() => ({}));
     if (typeof b.auto === "boolean") { await save(env, { auto: b.auto }); return json({ ok: true }); }
+    if (b.day) {
+      const change = {};
+      if (typeof b.day.on === "boolean") change.dayOn = b.day.on;
+      if (/^([01]\d|2[0-3]):[0-5]\d$/.test(b.day.time)) change.dayTime = b.day.time;
+      await save(env, change);
+      return json({ ok: true });
+    }
+    if (b.dayNow) {
+      try { return json({ ok: true, sent: await sendDay(env, await publicData(env), dayPlan, []) }); }
+      catch (e) { console.error(e); return json({ error: e.message }, 502); }
+    }
     if (b.cats) {
       const cats = catsOf(s);
       for (const k in cats) if (typeof b.cats[k] === "boolean") cats[k] = b.cats[k];
@@ -49,17 +60,19 @@ export async function pushApi(request, env, adminCheck) {
     await save(env, { log: addLog(s.log, title, false) });
     return json({ ok: true });
   }
-  return json({ ready: !!env.FCM_SERVICE_ACCOUNT, auto: s.auto !== false, cats: catsOf(s), log: s.log || [] });
+  return json({ ready: !!env.FCM_SERVICE_ACCOUNT, auto: s.auto !== false, cats: catsOf(s), dayOn: s.dayOn !== false, dayTime: s.dayTime || "07:00", log: s.log || [] });
 }
 
 const keyOf = n => [n.title, n.date, n.code, n.file].map(x => x || "").join("|");
 // notice o subject notice age theke on, baki gulo admin on korle
-const catsOf = s => ({ notice: true, subject: true, homework: false, exam: false, holiday: false, file: false, ...s.cats });
+const catsOf = s => ({ notice: true, subject: true, homework: false, exam: false, holiday: false, file: false, update: true, ...s.cats });
 const key = (p, ...v) => p + ":" + v.map(x => x || "").join("|");
 
 function items(d) {
+  const set = (Array.isArray(d.settings) ? d.settings[0] : d.settings) || {}, ver = parseInt(set.apkVer, 10) || 0;
   const of = (list, cat, make) => (list || []).map(x => ({ cat, ...make(x) }));
   return [
+    ...(ver && set.apkUrl ? [{ cat: "update", key: "apk:" + ver, title: "অ্যাপের নতুন আপডেট এসেছে", body: String(set.apkNote || "").trim() || "অ্যাপ খুলে আপডেট করে নিন।" }] : []),
     ...(d.notices || []).filter(n => n.title).map(n => ({ cat: n.code ? "subject" : "notice", key: keyOf(n), title: n.title, body: n.text || "নতুন নোটিশ" })),
     ...of(d.homework, "homework", x => ({ key: key("hw", x.title, x.g, x.code, x.due, x.file), title: "হোমওয়ার্ক: " + (x.title || ""), body: x.text || (x.due ? "জমার তারিখ " + x.due : "নতুন হোমওয়ার্ক") })),
     ...of(d.exams, "exam", x => ({ key: key("ex", x.date, x.g, x.code, x.subject, x.name, x.start), title: "পরীক্ষা: " + (x.subject || x.name || x.code || x.date), body: [x.date, x.start, x.room].filter(Boolean).join(", ") })),
@@ -68,8 +81,49 @@ function items(d) {
   ];
 }
 
+async function publicData(env) {
+  const r = await env.API.fetch("https://api.class-routine.jhbd.dev.cv/api/public", { headers: { Origin: env.SITE_ORIGIN } });
+  if (!r.ok) throw new Error("public data " + r.status);
+  return r.json();
+}
+const dhaka = () => new Date(Date.now() + 6 * 36e5).toISOString(); // Bangladesh time (UTC+6)
+const ampm = t => t.replace(/(\d+):(\d\d)/g, (_, h, m) => `${h % 12 || 12}:${m}`);
+
+// protiti group ke tar nijer ajker class (topic grp_A1 ...). Chuti ba class na thakle kichu jay na.
+async function sendDay(env, data, dayPlan, done) {
+  const byGroup = {};
+  for (const line of dayPlan(data, dhaka().slice(0, 10))) {
+    const [g, time, subject, , room] = line.split(" | ");
+    if (!room) continue;
+    (byGroup[g] ||= []).push(`${ampm(time)} ${subject}${room === "room -" ? "" : ", " + room}`);
+  }
+  let sent = 0;
+  for (const [g, rows] of Object.entries(byGroup)) {
+    if (done.includes(g)) continue;
+    await send(env, `আজকের ক্লাস, গ্রুপ ${g} (${rows.length}টি)`, rows.join("\n").slice(0, 1000), "grp_" + g);
+    done.push(g);
+    sent++;
+  }
+  return sent;
+}
+
+async function dailyCron(env, dayPlan) {
+  const s = await load(env);
+  if (s.dayOn === false || !env.FCM_SERVICE_ACCOUNT) return;
+  const now = dhaka(), date = now.slice(0, 10);
+  const mins = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+  const late = mins(now.slice(11, 16)) - mins(s.dayTime || "07:00");
+  if (late < 0 || late > 59 || s.daySent?.date === date && s.daySent.all) return;
+  const done = s.daySent?.date === date ? s.daySent.groups : [];
+  let all = false;
+  try { await sendDay(env, await publicData(env), dayPlan, done); all = true; }
+  catch (e) { console.error(e); } // porer minute e baki group
+  await save(env, { daySent: { date, groups: done, all } });
+}
+
 // cron: notun kichu pele nijei push (sub admin, approve, shob path e kaj kore)
-export async function pushCron(env) {
+export async function pushCron(env, dayPlan) {
+  if (dayPlan) await dailyCron(env, dayPlan);
   const r = await env.API.fetch("https://api.class-routine.jhbd.dev.cv/api/public", { headers: { Origin: env.SITE_ORIGIN } });
   if (!r.ok) { console.error("push: public data " + r.status); return; }
   const all = items(await r.json());

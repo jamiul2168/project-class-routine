@@ -16,6 +16,10 @@
       let id = localStorage.getItem("cr_appid");
       if (!id) { id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12); localStorage.setItem("cr_appid", id); }
       const u = JSON.parse(localStorage.getItem("cr_acc") || "null")?.user || {};
+      // daily routine notification: app ke group janano
+      const g = String(u.g || localStorage.getItem("cr_defgrp") || "");
+      const app = (window as any).CRNative;
+      if (g && app?.setGroup && get("cr_grp_sub") !== g) { app.setGroup(g); set("cr_grp_sub", g); }
       const body = JSON.stringify({ id, v, name: u.name || "", roll: u.roll || "", g: u.g || "" });
       const [last, at] = (localStorage.getItem("cr_appsent") || "|0").split("\n");
       if (last === body && Date.now() - Number(at) < 18e5) return;

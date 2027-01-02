@@ -1320,7 +1320,7 @@ async function songs(request, env) {
 }
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(pushCron(env)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(pushCron(env, dayPlan)); },
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
     if (request.method === "POST" && /^\/api\/(ask|live|liveinfo|rate|voicelog|yt)$/.test(path)) {
@@ -1338,7 +1338,7 @@ export default {
     if (path === "/api/yt") return ytSearch(request, env);
     if (path === "/api/songs") return songs(request, env);
     if (path === "/api/party") return party(request, env);
-    if (path === "/api/push") return pushApi(request, env, adminCheck);
+    if (path === "/api/push") return pushApi(request, env, adminCheck, dayPlan);
     if (path === "/api/appuser") return appUserApi(request, env, adminCheck);
     return path === "/api/ask" ? ask(request, env, ctx) : env.ASSETS.fetch(request);
   },

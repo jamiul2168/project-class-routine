@@ -1361,7 +1361,8 @@ async function pushView(stale){
  ${S?`<div class=pu-grid><div class="card pad pu-form"><label class=pu-f>Title<input id=pnt class=inp maxlength=100></label><label class=pu-f>Message<textarea id=pnb class=inp maxlength=500 rows=4></textarea></label>
   <div class=pu-phone aria-label="Preview"><i>${ic("bell",18)}</i><div><b id=pvh>Title</b><span id=pvb>Your message shows here</span></div></div>
   <button type=button class="btn p pu-send" id=pns>Send to all app users</button></div>
- <div><div class="card pad"><label class=pu-sw><span><b>Auto send</b><small>When something new is published</small></span><input type=checkbox id=pna></label><div class=pu-cats>${[["notice","Notices"],["subject","Subject notices"],["homework","Homework"],["exam","Exam routine"],["holiday","Holidays"],["file","Files and tools"]].map(([k,l])=>`<label class=pu-sw><span>${l}</span><input type=checkbox data-cat=${k}></label>`).join("")}</div></div>
+ <div><div class="card pad"><label class=pu-sw><span><b>Auto send</b><small>When something new is published</small></span><input type=checkbox id=pna></label><div class=pu-cats>${[["notice","Notices"],["subject","Subject notices"],["homework","Homework"],["exam","Exam routine"],["holiday","Holidays"],["file","Files and tools"],["update","New app update"]].map(([k,l])=>`<label class=pu-sw><span>${l}</span><input type=checkbox data-cat=${k}></label>`).join("")}</div></div>
+  <div class="card pad pu-gap"><label class=pu-sw><span><b>Daily class routine</b><small>Each group gets its own classes</small></span><input type=checkbox id=pdo></label><label class="pu-f pu-gap">Send at (Bangladesh time)<input type=time id=pdt class=inp></label><button type=button class="btn pu-gap" id=pdn>Send today’s routine now</button></div>
   <div class="card pad pu-gap"><h3>Recently sent</h3><div id=pnl class=pu-list></div></div></div></div>`:""}
  <div class="card pad pu-gap"><h3>App users</h3>${u.reason?warn(u.reason.message):`<div class=pu-nums><div><b>${U.length}</b>Total</div><div><b>${named}</b>Logged in</div><div><b>${U.length-named}</b>Guest</div></div>
   <div class="pu-list pu-users">${U.sort((x,y)=>y.at-x.at).map(x=>`<div><b>${x.name?esc(x.name):"Guest #"+x.no}</b>${x.v<latest?"<em>Old version</em>":""}<small>${x.roll?"Roll "+esc(x.roll)+", ":""}${x.g?"Group "+esc(x.g)+", ":""}version ${x.v}, seen ${when(x.at)}</small></div>`).join("")||"<p>No one has opened the app yet.</p>"}</div>`}</div>`;
@@ -1373,6 +1374,12 @@ async function pushView(stale){
  const cats=$(".pu-cats"),dim=()=>{cats.classList.toggle("off",!$("#pna").checked);cats.querySelectorAll("input").forEach(i=>i.disabled=!$("#pna").checked)};
  cats.querySelectorAll("input").forEach(i=>{i.checked=S.cats[i.dataset.cat];i.onchange=async()=>{try{await req("/api/push",{cats:{[i.dataset.cat]:i.checked}});toast("Saved")}catch(x){i.checked=!i.checked;toast(x.message,1)}}});dim();
  $("#pna").onchange=async e=>{const box=e.target;try{await req("/api/push",{auto:box.checked});toast("Saved")}catch(x){box.checked=!box.checked;toast(x.message,1)}dim()};
+ const day=async(o,el,undo)=>{try{await req("/api/push",{day:o});toast("Saved")}catch(x){undo();toast(x.message,1)}};
+ $("#pdo").checked=S.dayOn;$("#pdt").value=S.dayTime;
+ $("#pdo").onchange=e=>day({on:e.target.checked},e.target,()=>e.target.checked=!e.target.checked);
+ $("#pdt").onchange=e=>e.target.value&&day({time:e.target.value},e.target,()=>e.target.value=S.dayTime);
+ $("#pdn").onclick=async e=>{const btn=e.currentTarget;if(!await confirmBox("Send today’s routine?","Every group gets it now.","Send"))return;btn.disabled=true;
+  try{const r=await req("/api/push",{dayNow:true});toast(r.sent?"Sent to "+r.sent+" groups":"No classes today, nothing sent")}catch(x){toast(x.message,1)}btn.disabled=false};
  $("#pns").onclick=async e=>{const btn=e.currentTarget,title=t.value.trim(),body=m.value.trim();if(!title)return toast("Write a title first",1);if(!await confirmBox("Send to everyone?",title,"Send"))return;btn.disabled=true;
   try{await req("/api/push",{title,body});log.unshift({title,auto:false,at:Date.now()});list();t.value=m.value="";show();toast("Notification sent")}catch(x){toast(x.message,1)}btn.disabled=false};
 }
