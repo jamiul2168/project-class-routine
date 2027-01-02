@@ -1789,7 +1789,7 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 .ctc{margin:12px 0;padding:10px 12px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1)}
 .ctc-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ctc-t{min-width:0;display:grid;gap:2px}.ctc-t b{font-size:14.5px;font-weight:800;color:var(--text)}.ctc-t small{font-size:12px;line-height:1.4;color:var(--muted)}
-.spf{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr) 42px;gap:6px;margin-top:8px}
+.spf{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr) auto;gap:6px;margin-top:8px}
 .spf input{width:100%;min-width:0;min-height:40px;padding:6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:15px;box-sizing:border-box}
 .spf input:focus{outline:none;border-color:var(--accent);background:var(--card);box-shadow:0 0 0 4px var(--soft)}
 .spf button{min-height:40px;border:0;border-radius:12px;background:var(--grad);color:#fff;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:0 8px 18px -8px var(--selsh,rgba(67,56,202,.5))}
@@ -1808,7 +1808,7 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 @keyframes spp{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 
 /* add-number button: same tinted look as Sync / View Routine / Call */
-.ctc .spf button#spb{display:flex;align-items:center;justify-content:center;padding:0;min-height:40px;border-radius:12px;background:var(--soft);color:var(--accent);border:1px solid var(--chipb);box-shadow:none;font-weight:700;font-size:14.5px;transition:transform .15s,filter .15s;-webkit-tap-highlight-color:transparent}
+.ctc .spf button#spb{display:flex;align-items:center;justify-content:center;padding:0 12px;white-space:nowrap;min-height:40px;border-radius:12px;background:var(--soft);color:var(--accent);border:1px solid var(--chipb);box-shadow:none;font-weight:700;font-size:14.5px;transition:transform .15s,filter .15s;-webkit-tap-highlight-color:transparent}
 .ctc .spf button#spb .i{width:18px;height:18px;flex:none}
 .ctc .spf button#spb:hover{filter:brightness(.97)}
 .ctc .spf button#spb:active{transform:scale(.97)}
