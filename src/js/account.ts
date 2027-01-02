@@ -59,7 +59,7 @@
     // sync card er niche account card
     "#acb{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;margin:10px 0 12px;padding:12px;border:1px solid #e5e9f2;border-radius:18px;background:rgba(255,255,255,.85);color:#0f172a;font-family:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 20px -14px rgba(30,41,90,.4)}",
     "#acb i{flex:none;width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#f472b6,#8b5cf6 55%,#6366f1) center/cover;color:#fff;box-shadow:0 8px 16px -10px rgba(139,92,246,.9);display:grid;place-items:center;font-style:normal;font-size:19px;font-weight:700}#acb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}",
-    "#acb>span{flex:1;min-width:0;line-height:1.4}#acb b{display:block;font-size:15px;overflow-wrap:anywhere}#acb small{display:block;font-size:12px;color:#64748b}#acb em{flex:none;padding:10px 20px;border-radius:99px;background:linear-gradient(135deg,#db2777 0%,#8b5cf6 50%,#4f46e5 100%);color:#fff;font-style:normal;font-size:13px;font-weight:700;box-shadow:0 8px 18px -8px rgba(139,92,246,.85),inset 0 1px 0 rgba(255,255,255,.35)}",
+    "#acb>span{flex:1;min-width:0;line-height:1.4}#acb b{display:block;font-size:15px;overflow-wrap:anywhere}#acb small{display:block;font-size:12px;color:#64748b}#acb em{flex:none;padding:10px 20px;border-radius:99px;background:#fff;color:#4f46e5;border:1px solid #dcdcf5;box-shadow:0 8px 20px -12px rgba(30,41,90,.55);font-style:normal;font-size:13px;font-weight:700}",
     "#acb:focus-visible,#acd :focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}",
     // box: kom round, glass + ambient alo
     "#acd{box-sizing:border-box;width:min(calc(100% - 24px),400px);max-width:calc(100% - 24px);max-height:92vh;max-height:92dvh;overflow:auto;border:1px solid rgba(255,255,255,.75);border-radius:18px;padding:22px 18px 18px;color:#0f172a;font:inherit;text-align:left;background:radial-gradient(90% 40% at 0% 0%,rgba(150,178,255,.45),transparent 70%),radial-gradient(85% 40% at 100% 22%,rgba(225,165,255,.34),transparent 70%),radial-gradient(95% 42% at 100% 100%,rgba(255,185,155,.38),transparent 70%),radial-gradient(85% 42% at 0% 78%,rgba(140,225,210,.36),transparent 70%),rgba(255,255,255,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 30px 70px -24px rgba(40,30,20,.5),inset 0 1px 0 #fff}",
@@ -89,7 +89,17 @@
     "#acd .bar{display:flex;gap:9px}#acd .bar>button{flex:1;min-width:0;padding-left:8px;padding-right:8px}#acd .bar>.p{flex:1.7}",
     "#acd .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:2px}#acd .tiles button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:12px;background:#fff;font-size:14px;font-weight:700;color:#0f172a;box-shadow:0 8px 20px -14px rgba(30,41,90,.7)}#acd .tiles svg.ic{width:24px;height:24px}",
     "#acd button:disabled{opacity:.65;cursor:progress}#acd .spin{animation:acr .8s linear infinite}@keyframes acr{to{transform:rotate(360deg)}}",
-    "#acd .ok{margin:0 2px 10px;color:#11703a;font-size:15px;font-weight:700;text-align:center}"
+    "#acd .ok{margin:0 2px 10px;color:#11703a;font-size:15px;font-weight:700;text-align:center}",
+    "#acd .seg{border-radius:99px}#acd .seg button{border-radius:99px}#acd input:not([type=file]){border-radius:16px}",
+    "#acd .bar{flex-direction:column-reverse;align-items:center;gap:4px;margin-top:4px}#acd .bar>button{flex:none;margin:0}",
+    "#acd .bar>.p{flex:none;width:100%;height:52px;padding:0 18px;border-radius:99px;background:#fff;color:#4f46e5;border:1px solid #dcdcf5;box-shadow:0 8px 20px -12px rgba(30,41,90,.55)}",
+    "#acd .bar>.q{width:auto;padding:10px 20px;border:0;border-radius:99px;background:none;box-shadow:none;color:#64748b;font-size:15px}#acd .bar>.q svg{display:none}",
+    "#acd svg.ic{background:none;box-shadow:none;border-radius:0}",
+    "#acd .ov{left:0;right:0;bottom:auto;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;place-content:center;justify-items:start;align-items:center;column-gap:10px;row-gap:0;text-align:left;padding:7px 12px;border-radius:16px;background:rgba(255,255,255,.97);border:1px solid #dcdcf5;box-shadow:0 10px 22px -14px rgba(30,41,90,.6)}#acd .ov[hidden]{display:none}",
+    "#acd .ov i{grid-row:1/3;width:32px;height:32px;font-size:15px;box-shadow:none;background:#eef0ff;color:#4f46e5}#acd .ov svg{width:17px;height:17px}#acd .ov b{font-size:14.5px;line-height:1.3}#acd .ov small{font-size:12px;line-height:1.3}",
+    "#acd .ov.win{left:50%;right:auto;width:min(250px,90%);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:18px 14px 16px;border-radius:22px;background:#fff;border:1px solid #d5f3df;box-shadow:0 24px 50px -18px rgba(22,120,60,.5);animation:acwin .35s cubic-bezier(.2,.9,.3,1.4)}",
+    "#acd .ov.win i{width:56px;height:56px;margin-bottom:6px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 0 0 7px #e7f8ed}#acd .ov.win svg{width:30px;height:30px;stroke-width:3}#acd .ov.win em{order:-1;font-style:normal;font-size:18px;font-weight:700;color:#15803d}#acd .ov.win b{font-size:15px}#acd .ov.win small{font-size:13px}",
+    "#acd .ov.win em{order:-1}#acd .ov.win i{order:-2}@keyframes acwin{from{opacity:0;transform:translateX(-50%) scale(.8)}}@media(prefers-reduced-motion:reduce){#acd .ov.win{animation:none}}"
   ].join("");
   document.head.appendChild(css);
   var btn = document.createElement("button"); btn.id = "acb"; btn.type = "button";
@@ -176,7 +186,7 @@
   function editView() {
     var u = S.user, must = u.nick === "";
     dlg.innerHTML = "<h2>" + (must ? "নিকনেম দিন" : "প্রোফাইল এডিট") + '</h2><p class="sub">' + (must ? "চালিয়ে যেতে একটা নিকনেম লাগবে" : "নাম আর রোল ছাত্র তালিকা থেকে আসে") + '</p><form><div class="card">' +
-      inp("nick", "নিকনেম", "smile", NICK) + inp("phone", "মোবাইল (ঐচ্ছিক)", "phone", 'inputmode="tel" placeholder="01XXXXXXXXX"') + inp("board", "বোর্ড রোল", "card", 'inputmode="numeric" placeholder="বোর্ড রোল লিখুন"') + inp("reg", "রেজিস্ট্রেশন নম্বর", "card", 'inputmode="numeric" placeholder="রেজিস্ট্রেশন নম্বর লিখুন"') +
+      inp("nick", "নিকনেম", "smile", NICK) + inp("phone", "মোবাইল নম্বর", "phone", 'required pattern="01[3-9][0-9]{8}" maxlength="11" title="০১ দিয়ে শুরু ১১ সংখ্যার নম্বর ইংরেজিতে লিখুন" inputmode="tel" placeholder="01XXXXXXXXX"') + inp("board", "বোর্ড রোল", "card", 'inputmode="numeric" placeholder="বোর্ড রোল লিখুন"') + inp("reg", "রেজিস্ট্রেশন নম্বর", "card", 'inputmode="numeric" placeholder="রেজিস্ট্রেশন নম্বর লিখুন"') +
       '</div><div class="e"></div><div class="bar">' + (must ? bt("q", "out", "লগআউট", "out") : bt("q", "back", "ফিরে যান", "back")) + bt("p", "check", "সেভ করুন") + "</div></form>";
     var f = $q("form");
     ["nick", "phone", "board", "reg"].forEach(function (k) { f.elements[k].value = u[k] || ""; });
@@ -204,7 +214,7 @@
     }
     var reg = v === "reg";
     dlg.innerHTML = "<h2>" + (reg ? "রেজিস্ট্রেশন" : "লগইন") + '</h2><p class="sub">' + (reg ? "ক্লাস রোল দিলে নাম নিজে থেকেই আসবে" : "এক লগইন, সব ডিভাইস ✨") + '</p><div class="seg"><button type="button" data-a="in" aria-pressed="' + !reg + '">' + ic("login") + 'লগইন</button><button type="button" data-a="reg" aria-pressed="' + reg + '">' + ic("add") + 'রেজিস্ট্রেশন</button></div><form><div class="card">' +
-      (reg ? inp("roll", "ক্লাস রোল", "hash", 'required inputmode="numeric" autocomplete="off" placeholder="যেমন: 2685xxx"') + inp("name", "নাম", "user", 'readonly placeholder="রোল দিলে নাম আসবে"') + inp("nick", "নিকনেম", "smile", NICK) + inp("phone", "মোবাইল (ঐচ্ছিক)", "phone", 'inputmode="tel" placeholder="01XXXXXXXXX"') + inp("board", "বোর্ড রোল", "card", 'inputmode="numeric" placeholder="বোর্ড রোল লিখুন"') + inp("reg", "রেজিস্ট্রেশন নম্বর", "card", 'inputmode="numeric" placeholder="রেজিস্ট্রেশন নম্বর লিখুন"')
+      (reg ? inp("roll", "ক্লাস রোল", "hash", 'required inputmode="numeric" autocomplete="off" placeholder="যেমন: 2685xxx"') + inp("name", "নাম", "user", 'readonly placeholder="রোল দিলে নাম আসবে"') + inp("nick", "নিকনেম", "smile", NICK) + inp("phone", "মোবাইল নম্বর", "phone", 'required pattern="01[3-9][0-9]{8}" maxlength="11" title="০১ দিয়ে শুরু ১১ সংখ্যার নম্বর ইংরেজিতে লিখুন" inputmode="tel" placeholder="01XXXXXXXXX"') + inp("board", "বোর্ড রোল", "card", 'inputmode="numeric" placeholder="বোর্ড রোল লিখুন"') + inp("reg", "রেজিস্ট্রেশন নম্বর", "card", 'inputmode="numeric" placeholder="রেজিস্ট্রেশন নম্বর লিখুন"')
            : inp("id", "ক্লাস রোল বা মোবাইল নম্বর", "user", 'required placeholder="2685xxx বা 01XXXXXXXXX"')) +
       pwf("password", "পাসওয়ার্ড", 'minlength="6" placeholder="কমপক্ষে ৬ অক্ষর"') + '</div><div class="e"></div><div class="bar">' + bt("q", "x", "এখন না", "x") + bt("p", reg ? "add" : "login", reg ? "অ্যাকাউন্ট খুলুন" : "লগইন") + "</div></form>";
     var f = $q("form");
@@ -233,7 +243,8 @@
             if (!now()) return;
             wait(function () {
               f.elements.name.value = s.name; f.elements.phone.value = s.phone; f.elements.phone.readOnly = !!s.phone;
-              showOv(ic("check"), s.name, s.taken ? "এই রোলে অ্যাকাউন্ট আছে" : "পাওয়া গেছে, গ্রুপ " + s.g);
+              showOv(ic("check"), s.name, s.taken ? "এই রোলে অ্যাকাউন্ট আছে" : "গ্রুপ " + s.g);
+              if (!s.taken) { ov.className = "ov win"; ov.insertAdjacentHTML("beforeend", "<em>সাকসেস! 🎉</em>"); }
               if (s.taken) err("এই রোলে অ্যাকাউন্ট আছে, লগইন করুন");
             });
           }).catch(function (e) {

@@ -2462,3 +2462,7 @@ html body .toast{bottom:auto!important;height:max-content!important;min-height:0
 html::before{inset:0 !important;background:radial-gradient(75% 40% at 0% 0%,rgba(150,178,255,.5),transparent 70%),radial-gradient(70% 40% at 100% 22%,rgba(225,165,255,.4),transparent 70%),radial-gradient(80% 42% at 100% 100%,rgba(255,185,155,.42),transparent 70%),radial-gradient(70% 42% at 0% 78%,rgba(140,225,210,.4),transparent 70%) !important;animation:none !important;filter:none !important}
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 html body .app,html body .app *,html body #aib .lv{animation:none !important}
+
+/* ===== Popup: solid + vibrant (pichoner page ar dekha jabe na) ===== */
+html body .overlay{background:rgba(30,20,70,.58) !important}
+html body .overlay .modal,html body .overlay .modal:has(.hol){background:radial-gradient(ellipse 90% 30% at 0% 0%,rgba(99,140,255,.42),transparent 70%),radial-gradient(ellipse 85% 32% at 100% 12%,rgba(205,110,255,.34),transparent 70%),radial-gradient(ellipse 90% 30% at 0% 72%,rgba(45,212,191,.30),transparent 70%),radial-gradient(ellipse 95% 34% at 100% 100%,rgba(255,130,170,.34),transparent 70%),#fbfaff !important;border:1px solid #fff;box-shadow:0 30px 80px rgba(49,30,120,.45),inset 0 1px 0 #fff !important}
