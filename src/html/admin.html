@@ -333,7 +333,18 @@ main{padding:24px 16px 150px}
 @media(max-width:600px){.msbar .btn{flex:1 1 auto;width:auto}}
 </style>
 <style>@media screen{body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(75% 40% at 0% 0%,rgba(150,178,255,.5),transparent 70%),radial-gradient(70% 40% at 100% 22%,rgba(225,165,255,.4),transparent 70%),radial-gradient(80% 42% at 100% 100%,rgba(255,185,155,.42),transparent 70%),radial-gradient(70% 42% at 0% 78%,rgba(140,225,210,.4),transparent 70%)}}</style>
-</head><body><div id="root"></div>
+<style>
+#pnl{display:grid;gap:10px;max-height:480px;overflow:auto}
+#pnl>div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surf)}
+#pnl>div>b{display:block;line-height:1.5}
+#pnl details{display:inline-block;vertical-align:top;margin:8px 8px 0 0;max-width:100%}
+#pnl summary{list-style:none;cursor:pointer;padding:5px 12px;border-radius:99px;background:var(--accs);color:var(--acc);font-size:13px;font-weight:600}
+#pnl summary::-webkit-details-marker{display:none}
+#pnl details+details summary{background:var(--oks);color:var(--ok)}
+#pnl details small{padding:6px 4px 0}
+#pclr{justify-self:end;border:1px solid var(--bad);background:var(--bads);color:var(--bad);border-radius:99px;padding:7px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pu-del{display:inline-block;margin-top:6px;border:1px solid var(--bad);background:var(--bads);color:var(--bad);border-radius:99px;padding:5px 14px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+</style></head><body><div id="root"></div>
 <script>
 const $=(s,r=document)=>r.querySelector(s),R=$("#root"),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),clone=x=>JSON.parse(JSON.stringify(x));
 const ss={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},clear:()=>{try{const d=localStorage.getItem("cr_dev");localStorage.clear();if(d)localStorage.setItem("cr_dev",d)}catch(e){}}};
@@ -1364,8 +1375,11 @@ async function pushView(stale){
  <div><div class="card pad"><label class=pu-sw><span><b>Auto send</b><small>When something new is published</small></span><input type=checkbox id=pna></label><div class=pu-cats>${[["notice","Notices"],["subject","Subject notices"],["homework","Homework"],["exam","Exam routine"],["holiday","Holidays"],["file","Files and tools"],["update","New app update"]].map(([k,l])=>`<label class=pu-sw><span>${l}</span><input type=checkbox data-cat=${k}></label>`).join("")}</div></div>
   <div class="card pad pu-gap"><label class=pu-sw><span><b>Daily class routine</b><small>Each group gets its own classes</small></span><input type=checkbox id=pdo></label><label class="pu-f pu-gap">Send at (Bangladesh time)<input type=time id=pdt class=inp></label><button type=button class="btn pu-gap" id=pdn>Send today’s routine now</button></div>
   <div class="card pad pu-gap"><h3>Recently sent</h3><div id=pnl class=pu-list></div></div></div></div>`:""}
- <div class="card pad pu-gap"><h3>App users</h3>${u.reason?warn(u.reason.message):`<div class=pu-nums><div><b>${U.length}</b>Total</div><div><b>${named}</b>Logged in</div><div><b>${U.length-named}</b>Guest</div><div><b>${U.filter(x=>x.n===1).length}</b>Notification on</div><div><b>${U.filter(x=>x.n===0).length}</b>Off</div></div>
-  <div class="pu-list pu-users">${U.sort((x,y)=>y.at-x.at).map(x=>`<div><b>${x.name?esc(x.name):"Guest #"+x.no}</b>${x.v<latest?"<em>Old version</em>":""}${x.n===1?'<em style="background:#dcfce7;color:#166534">Notification on</em>':x.n===0?'<em style="background:#fee2e2;color:#991b1b">Notification off</em>':'<em style="background:#e2e8f0;color:#475569">Unknown</em>'}<small>${x.roll?"Roll "+esc(x.roll)+", ":""}${x.g?"Group "+esc(x.g)+", ":""}version ${x.v}, seen ${when(x.at)}</small></div>`).join("")||"<p>No one has opened the app yet.</p>"}</div>`}</div>`;
+ <div class="card pad pu-gap"><h3>App users</h3>${U.length?`<button type=button class=pu-del data-del=all>সব ইউজার মুছুন</button>`:""}${u.reason?warn(u.reason.message):`<div class=pu-nums><div><b>${U.length}</b>Total</div><div><b>${named}</b>Logged in</div><div><b>${U.length-named}</b>Guest</div><div><b>${U.filter(x=>x.n===1).length}</b>Notification on</div><div><b>${U.filter(x=>x.n===0).length}</b>Off</div></div>
+  <div class="pu-list pu-users">${U.sort((x,y)=>y.at-x.at).map(x=>`<div><b>${x.name?esc(x.name):"Guest #"+x.no}</b>${x.v<latest?"<em>Old version</em>":""}${x.n===1?'<em style="background:#dcfce7;color:#166534">Notification on</em>':x.n===0?'<em style="background:#fee2e2;color:#991b1b">Notification off</em>':'<em style="background:#e2e8f0;color:#475569">Unknown</em>'}<small>${x.roll?"Roll "+esc(x.roll)+", ":""}${x.g?"Group "+esc(x.g)+", ":""}version ${x.v}, seen ${when(x.at)}</small><button type=button class=pu-del data-del="${esc(x.id)}">Delete</button></div>`).join("")||"<p>No one has opened the app yet.</p>"}</div>`}</div>`;
+ $("#main").querySelectorAll("[data-del]").forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.del,all=id==="all";
+  if(!await confirmBox(all?"সব ইউজার মুছবেন?":"এই ইউজার মুছবেন?","অ্যাপ আবার খুললে তালিকায় ফিরে আসবে।","Delete"))return;btn.disabled=true;
+  try{await req("/api/appuser",{del:id});if(all)$("#main").querySelector(".pu-users").innerHTML="<p>তালিকা খালি।</p>";else btn.parentNode.remove();toast("Deleted")}catch(x){btn.disabled=false;toast(x.message,1)}});
  if(!S)return;
  const t=$("#pnt"),m=$("#pnb"),log=S.log||[];
  const list=()=>{const L=(t,a)=>`<details><summary>${t}: ${(a||[]).length}</summary><small>${(a||[]).map(esc).join(", ")||"-"}</small></details>`;

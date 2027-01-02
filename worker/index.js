@@ -482,8 +482,13 @@ export class AskCounter {
   constructor(state) { this.store = state.storage; }
   // gaan: 1MB kore tukro kore rakha (ek value-r sima 2MB)
   async appuser(request) {
-    if (request.method !== "POST") return Response.json([...(await this.store.list({ prefix: "au:" })).values()]);
-    const { id, ...row } = await request.json();
+    if (request.method !== "POST") return Response.json([...(await this.store.list({ prefix: "au:" }))].map(([k, v]) => ({ ...v, id: k.slice(3) })));
+    const { id, del, ...row } = await request.json();
+    if (del) {
+      const keys = del === "all" ? [...(await this.store.list({ prefix: "au:" })).keys()] : ["au:" + del];
+      for (let i = 0; i < keys.length; i += 128) await this.store.delete(keys.slice(i, i + 128));
+      return Response.json({ ok: true });
+    }
     const old = await this.store.get("au:" + id);
     let no = old?.no;
     if (!no) {
