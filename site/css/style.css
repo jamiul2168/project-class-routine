@@ -2588,3 +2588,35 @@ html body .panel{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A/
 .xr{width:clamp(38px,10.8vw,42px);height:clamp(38px,10.8vw,42px)}
 .xr>span{width:calc(100% - 6px);height:calc(100% - 6px)}
 @media (max-width:350px){.xm-t{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px}.xcd{width:100%;justify-content:space-around;margin:0}}
+
+/* same compact design for every state of the top card */
+.xr.no{display:none}
+.nw.xm.gx .xm-t{flex:1 1 130px}
+.nw.xm.gx .xm-t b{white-space:normal}
+.nw.xm.gx .xm-t small{white-space:normal}
+.nw.xm.gx .xm-t em{display:inline-flex;align-items:center;gap:5px;color:var(--accent)}
+.nw.xm.gx>.nw-m,.nw.xm.gx>.nw-b,.nw.xm.gx>.nw-x{flex:0 0 100%;margin:0}
+.nw.xm.gx>.nw-x{padding-top:5px;border-top:1px solid var(--line)}
+
+/* top card: extra compact */
+.nw.xm.gx{padding:7px 10px!important;gap:4px 6px}
+.nw.xm.gx .xm-t{flex:1 1 0;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 6px}
+.nw.xm.gx .xm-t b{order:2;flex:0 0 100%;font-size:13px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw.xm.gx .xm-t em{padding:0 7px;font-size:10px;white-space:nowrap}
+.nw.xm.gx .xm-t small{order:3;font-size:10.5px;white-space:nowrap}
+.nw.xm.gx .xcd{width:auto;margin-left:auto;gap:3px}
+.nw.xm.gx .xr{width:36px;height:36px}
+.nw.xm.gx .xr>span{width:31px;height:31px}
+.nw.xm.gx .xr b{font-size:12px}
+.nw.xm.gx .xr small{font-size:7px}
+.nw.xm.gx>.nw-m{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;gap:8px;font-size:10.5px}
+.nw.xm.gx>.nw-m span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nw.xm.gx>.nw-b{height:2px}
+.nw.xm.gx>.nw-x{padding-top:3px;font-size:10.5px;line-height:1.5}
+.nw.xm.gx>.nw-x div{margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nw.xm.gx>*{min-width:0}
+.nw.xm.gx>.nw-m,.nw.xm.gx>.nw-x{max-width:100%}
+.nw.xm.gx .mq{display:inline-block;width:max-content;max-width:none!important;overflow:visible!important;white-space:nowrap;vertical-align:top;text-overflow:clip!important}
+.nw.xm.gx>.nw-m>.mq{display:inline-flex;gap:8px}
+.nw.xm.gx .sc{text-overflow:clip!important}
+@media (prefers-reduced-motion:reduce){.nw.xm.gx .sc{overflow-x:auto!important}}
