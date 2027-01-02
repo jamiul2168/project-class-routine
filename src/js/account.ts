@@ -60,6 +60,7 @@
     "#acb{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;margin:10px 0 12px;padding:12px;border:1px solid #e5e9f2;border-radius:18px;background:rgba(255,255,255,.85);color:#0f172a;font-family:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 20px -14px rgba(30,41,90,.4)}",
     "#acb i{flex:none;width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#f472b6,#8b5cf6 55%,#6366f1) center/cover;color:#fff;box-shadow:0 8px 16px -10px rgba(139,92,246,.9);display:grid;place-items:center;font-style:normal;font-size:19px;font-weight:700}#acb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}",
     "#acb>span{flex:1;min-width:0;line-height:1.4}#acb b{display:block;font-size:15px;overflow-wrap:anywhere}#acb small{display:block;font-size:12px;color:#64748b}#acb em{flex:none;padding:10px 20px;border-radius:99px;background:#fff;color:#4f46e5;border:1px solid #dcdcf5;box-shadow:0 8px 20px -12px rgba(30,41,90,.55);font-style:normal;font-size:13px;font-weight:700}",
+    "#acb em.go{color:#fff;border-color:transparent;background:linear-gradient(135deg,#db2777,#7c3aed 55%,#4f46e5);font-size:14px;animation:acgo 1.8s ease-out infinite}@keyframes acgo{0%{box-shadow:0 0 0 0 rgba(124,58,237,.6)}70%,100%{box-shadow:0 0 0 10px rgba(124,58,237,0)}}@media(prefers-reduced-motion:reduce){#acb em.go{animation:none;box-shadow:0 0 0 3px rgba(124,58,237,.3)}}",
     "#acb:focus-visible,#acd :focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}",
     // box: kom round, glass + ambient alo
     "#acd{box-sizing:border-box;width:min(calc(100% - 24px),400px);max-width:calc(100% - 24px);max-height:92vh;max-height:92dvh;overflow:auto;border:1px solid rgba(255,255,255,.75);border-radius:18px;padding:22px 18px 18px;color:#0f172a;font:inherit;text-align:left;background:radial-gradient(90% 40% at 0% 0%,rgba(150,178,255,.45),transparent 70%),radial-gradient(85% 40% at 100% 22%,rgba(225,165,255,.34),transparent 70%),radial-gradient(95% 42% at 100% 100%,rgba(255,185,155,.38),transparent 70%),radial-gradient(85% 42% at 0% 78%,rgba(140,225,210,.36),transparent 70%),rgba(255,255,255,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 30px 70px -24px rgba(40,30,20,.5),inset 0 1px 0 #fff}",
@@ -112,14 +113,14 @@
   var first = function (n: string) { var w = String(n || "").trim().split(/\s+/)[0] || ""; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); };
   function paint() {
     var u = S && S.user;
-    btn.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><span><b>আপনার অ্যাকাউন্ট</b><small>এক লগইন, সব ডিভাইস ✨</small></span><em>লগইন</em>';
+    btn.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><span><b>আপনার অ্যাকাউন্ট</b><small>এক লগইন, সব ডিভাইস ✨</small></span><em class="go">লগইন</em>';
     btn.setAttribute("aria-label", u ? "Welcome back, " + (u.nick || u.name) : "লগইন বা রেজিস্ট্রেশন");
     if (!u) return;
     var i: any = btn.querySelector("i"), name = u.nick || first(u.name);
     if (u.photo) { i.textContent = ""; i.style.backgroundImage = "url(" + u.photo + ")"; } else i.textContent = name.charAt(0);
     btn.querySelector("b")!.textContent = u.nick || u.name;
     btn.querySelector("small")!.textContent = "ক্লাস রোল " + u.roll;
-    btn.querySelector("em")!.textContent = "প্রোফাইল";
+    btn.querySelector("em")!.textContent = "প্রোফাইল"; btn.querySelector("em")!.className = "";
   }
   var err = function (e: any) { var x = $q(".e"); if (x) x.textContent = e.message || e; };
   var P: any = {
