@@ -36,6 +36,12 @@ export async function pushApi(request, env, adminCheck) {
   if (request.method === "POST") {
     const b = await request.json().catch(() => ({}));
     if (typeof b.auto === "boolean") { await save(env, { auto: b.auto }); return json({ ok: true }); }
+    if (b.cats) {
+      const cats = catsOf(s);
+      for (const k in cats) if (typeof b.cats[k] === "boolean") cats[k] = b.cats[k];
+      await save(env, { cats });
+      return json({ ok: true });
+    }
     const title = String(b.title || "").trim().slice(0, 100), text = String(b.body || "").trim().slice(0, 500);
     if (!title) return json({ error: "Write a title first" }, 400);
     if (!env.FCM_SERVICE_ACCOUNT) return json({ error: "FCM_SERVICE_ACCOUNT secret is not set" }, 503);
@@ -43,33 +49,47 @@ export async function pushApi(request, env, adminCheck) {
     await save(env, { log: addLog(s.log, title, false) });
     return json({ ok: true });
   }
-  return json({ ready: !!env.FCM_SERVICE_ACCOUNT, auto: s.auto !== false, log: s.log || [] });
+  return json({ ready: !!env.FCM_SERVICE_ACCOUNT, auto: s.auto !== false, cats: catsOf(s), log: s.log || [] });
 }
 
 const keyOf = n => [n.title, n.date, n.code, n.file].map(x => x || "").join("|");
+// notice o subject notice age theke on, baki gulo admin on korle
+const catsOf = s => ({ notice: true, subject: true, homework: false, exam: false, holiday: false, file: false, ...s.cats });
+const key = (p, ...v) => p + ":" + v.map(x => x || "").join("|");
 
-// cron: notun notice pele nijei push (sub admin, approve, shob path e kaj kore)
+function items(d) {
+  const of = (list, cat, make) => (list || []).map(x => ({ cat, ...make(x) }));
+  return [
+    ...(d.notices || []).filter(n => n.title).map(n => ({ cat: n.code ? "subject" : "notice", key: keyOf(n), title: n.title, body: n.text || "নতুন নোটিশ" })),
+    ...of(d.homework, "homework", x => ({ key: key("hw", x.title, x.g, x.code, x.due, x.file), title: "হোমওয়ার্ক: " + (x.title || ""), body: x.text || (x.due ? "জমার তারিখ " + x.due : "নতুন হোমওয়ার্ক") })),
+    ...of(d.exams, "exam", x => ({ key: key("ex", x.date, x.g, x.code, x.subject, x.name, x.start), title: "পরীক্ষা: " + (x.subject || x.name || x.code || x.date), body: [x.date, x.start, x.room].filter(Boolean).join(", ") })),
+    ...of(d.holidays, "holiday", x => ({ key: key("ho", x.from, x.to, x.kind, x.reason), title: x.kind === "event" ? "ক্লাস হবে না" : "ছুটির ঘোষণা", body: [x.to && x.to !== x.from ? x.from + " থেকে " + x.to : x.from, x.reason].filter(Boolean).join(", ") })),
+    ...of(d.files, "file", x => ({ key: key("fl", x.title, x.cat, x.file, x.url), title: "নতুন ফাইল: " + (x.title || ""), body: x.desc || "অ্যাপ খুলে দেখুন" })),
+  ];
+}
+
+// cron: notun kichu pele nijei push (sub admin, approve, shob path e kaj kore)
 export async function pushCron(env) {
   const r = await env.API.fetch("https://api.class-routine.jhbd.dev.cv/api/public", { headers: { Origin: env.SITE_ORIGIN } });
   if (!r.ok) { console.error("push: public data " + r.status); return; }
-  const notices = (await r.json()).notices || [];
+  const all = items(await r.json());
   const s = await load(env);
-  const now = notices.map(keyOf);
-  // prothom bar: purono notice push hobe na
-  if (!s.seen) { await save(env, { seen: now }); return; }
-  const known = new Set(s.seen);
-  const fresh = notices.filter(n => n.title && !known.has(keyOf(n)));
-  if (!fresh.length) return;
-  let log = s.log || [];
+  const cats = catsOf(s);
+  // je category prothom bar dekha hocche tar purono jinish push hobe na
+  const init = s.init || (s.seen ? ["notice", "subject"] : []);
+  const known = new Set(s.seen || []);
+  const fresh = all.filter(x => init.includes(x.cat) && !known.has(x.key));
+  if (!fresh.length && s.init) return;
+  let log = s.log || [], sent = 0;
   const on = s.auto !== false && !!env.FCM_SERVICE_ACCOUNT;
-  const done = [];
+  const failed = new Set();
   for (const n of fresh) {
-    if (on && done.length < 3) {
-      try { await send(env, String(n.title).slice(0, 100), String(n.text || "নতুন নোটিশ").slice(0, 500)); }
-      catch (e) { console.error(e); continue; } // porer minute e abar chesta
-      log = addLog(log, n.title, true);
-    }
-    done.push(keyOf(n));
+    if (!on || !cats[n.cat] || sent >= 3) continue;
+    try { await send(env, String(n.title).slice(0, 100), String(n.body).slice(0, 500)); }
+    catch (e) { console.error(e); failed.add(n.key); continue; } // porer minute e abar chesta
+    sent++;
+    log = addLog(log, n.title, true);
   }
-  await save(env, { seen: [...new Set([...done, ...s.seen])].slice(0, 300), log });
+  const seen = [...new Set([...all.map(x => x.key).filter(k => !failed.has(k)), ...(s.seen || [])])].slice(0, 3000);
+  await save(env, { seen, log, init: Object.keys(cats) });
 }

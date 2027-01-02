@@ -8,6 +8,24 @@
   const q = new URLSearchParams(location.search);
   if (q.get("app") === "1") set("cr_apk", q.get("v") || "0");
 
+  // app user list (Admin > Overview): login thakle naam/roll, na thakle guest
+  const report = () => {
+    const v = get("cr_apk");
+    if (v === null) return;
+    try {
+      let id = localStorage.getItem("cr_appid");
+      if (!id) { id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12); localStorage.setItem("cr_appid", id); }
+      const u = JSON.parse(localStorage.getItem("cr_acc") || "null")?.user || {};
+      const body = JSON.stringify({ id, v, name: u.name || "", roll: u.roll || "", g: u.g || "" });
+      const [last, at] = (localStorage.getItem("cr_appsent") || "|0").split("\n");
+      if (last === body && Date.now() - Number(at) < 18e5) return;
+      fetch("/api/appuser", { method: "POST", headers: { "Content-Type": "application/json" }, body })
+        .then(r => { if (r.ok) localStorage.setItem("cr_appsent", body + "\n" + Date.now()); }).catch(() => {});
+    } catch {}
+  };
+  setTimeout(report, 3000);
+  setInterval(report, 60000);
+
   // app-er vitore ba app install thakle install card lukano
   const hideCard = () => {
     const s = document.createElement("style");

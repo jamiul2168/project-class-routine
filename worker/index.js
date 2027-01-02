@@ -1,4 +1,5 @@
 import { pushApi, pushCron } from "./push.js";
+import { appUserApi } from "./appusers.js";
 // AI helper: POST /api/ask {q, s}. Shob group er data jay; s=1 hole uttor stream hoy. Onno sob request static site theke jay.
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const GROUPS = ["A1", "B1", "A2", "B2"];
@@ -480,6 +481,19 @@ async function askImage(env, cfg, under, ip, img, q, past) {
 export class AskCounter {
   constructor(state) { this.store = state.storage; }
   // gaan: 1MB kore tukro kore rakha (ek value-r sima 2MB)
+  async appuser(request) {
+    if (request.method !== "POST") return Response.json([...(await this.store.list({ prefix: "au:" })).values()]);
+    const { id, ...row } = await request.json();
+    const old = await this.store.get("au:" + id);
+    let no = old?.no;
+    if (!no) {
+      no = ((await this.store.get("aun")) || 0) + 1;
+      if (no > 5000) return Response.json({ error: "Full" }, { status: 429 });
+      await this.store.put("aun", no);
+    }
+    await this.store.put("au:" + id, { ...row, no, at: Date.now() });
+    return Response.json({ ok: true });
+  }
   async push(request) {
     const s = (await this.store.get("push")) || {};
     if (request.method === "POST") await this.store.put("push", Object.assign(s, await request.json()));
@@ -559,6 +573,7 @@ export class AskCounter {
     const url = new URL(request.url);
     if (url.pathname === "/songs") return this.songs(request, url);
     if (url.pathname === "/push") return this.push(request);
+    if (url.pathname === "/appuser") return this.appuser(request);
     if (url.pathname === "/doc") {
       const b = await request.json();
       if (b.ids) return Response.json(Object.fromEntries([...(await this.store.get(b.ids.slice(0, 128).map(i => "doc:" + i)))].map(([k, v]) => [k.slice(4), v])));
@@ -1324,6 +1339,7 @@ export default {
     if (path === "/api/songs") return songs(request, env);
     if (path === "/api/party") return party(request, env);
     if (path === "/api/push") return pushApi(request, env, adminCheck);
+    if (path === "/api/appuser") return appUserApi(request, env, adminCheck);
     return path === "/api/ask" ? ask(request, env, ctx) : env.ASSETS.fetch(request);
   },
 };

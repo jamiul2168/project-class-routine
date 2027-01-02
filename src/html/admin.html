@@ -11,6 +11,16 @@
 .acc-del:hover{background:var(--bads)}.acc-del:disabled{opacity:.45}
 .acc dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 .acc dt{color:var(--mut);font-size:12.5px}.acc dd{margin:0;font-size:15px;font-weight:500;overflow-wrap:anywhere}
+.pu-gap>h3,.pu-grid h3{margin:0 0 6px}.pu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start}.pu-gap{margin-top:16px}
+.pu-form{display:grid;gap:14px}.pu-f{display:grid;gap:6px;font-weight:600;font-size:14px}.pu-f .inp{width:100%;font-weight:400}.pu-f textarea{resize:vertical}
+.pu-phone{display:flex;gap:12px;padding:14px;border-radius:18px;background:var(--accs)}.pu-phone i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff}.pu-phone div{min-width:0;display:grid;overflow-wrap:anywhere}.pu-phone span{font-size:14px;color:var(--mut);white-space:pre-line}
+.pu-send{justify-content:center;min-height:46px;background:var(--acc);border-color:var(--acc);color:#fff}.pu-send:disabled{opacity:.5}
+.pu-sw{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer}.pu-sw span{display:grid}.pu-sw small,.pu-list small{color:var(--mut);font-size:13px}
+.pu-sw input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;border-radius:99px;background:var(--line2);position:relative;cursor:pointer}.pu-sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff}.pu-sw input:checked{background:var(--acc)}.pu-sw input:checked::after{left:23px}
+.pu-list>div{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.pu-list small{display:block}.pu-list p{color:var(--mut);padding-top:8px}
+.pu-users{max-height:420px;overflow:auto}.pu-users em{margin-left:8px;padding:2px 8px;border-radius:6px;background:var(--warns);color:var(--warn);font-size:12px;font-style:normal}
+.pu-cats{margin-top:12px}.pu-cats label{padding:10px 0;border-top:1px solid var(--line)}.pu-cats.off{opacity:.45}
+.pu-nums{display:flex;gap:28px;margin:10px 0 14px;color:var(--mut);font-size:13px}.pu-nums b{display:block;font-size:26px;color:var(--ink)}
 </style><script>(function(){var s=function(e){e.preventDefault()},o={passive:false};["gesturestart","gesturechange","dblclick"].forEach(function(n){document.addEventListener(n,s,o)});document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault()},o);window.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},o);window.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].indexOf(e.key)>-1)e.preventDefault()})})()</script><meta name="theme-color" content="#ffffff"><script>try{localStorage.removeItem("cr_theme")}catch(e){}</script><title>Class Routine · Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -463,7 +473,7 @@ async function start(){restore();refresh.p=null;await refresh();shell();nav(init
 
 /* ---------- shell and navigation ---------- */
 const su=()=>ME.role==="super";
-const NAVL=()=>[["overview","Overview","home",0],["progress","Progress","layers",0],["feedback","Feedback","bell",0],...(su()?[["voicelog","Voice talks","mic",0]]:[]),...(su()?[["idcards","ID Cards","shield",0],["accounts","Student accounts","users",0],["users","Users & block","off",0]]:[]),["routine","Class routine","cal",0],["notices","Notices","bell",0],["notices:subject","Subject notices","bell",0],["homework","Homework","book",0],["exams","Exam routine","edit",0],["memories","Memories","img",0],...(su()?[["memsub","Student photos","img",0]]:[]),["share","Share card","share",0],["subjects","Subjects","book",1],["teachers","Teachers","users",1],["students","Student list","users",1],["groups","Groups & guides","layers",1],["links","Group links","link",1],["files:tools","Tools","file",1],["files:files","Files","img",1],["files:main","Main Routine","cal",1],["holidays","Holidays","lock",1],["timings","Time changes","clock",1],["settings","Settings","cog",1],["review",su()?"Review":"My submissions","check",2],...(su()?[["party","Celebration","img",2],["admins","Sub admins","shield",2],["ailog","AI questions","bell",2],["log","Activity","clock",2]]:[])];
+const NAVL=()=>[["overview","Overview","home",0],...(su()?[["push","Notifications","bell",0]]:[]),["progress","Progress","layers",0],["feedback","Feedback","bell",0],...(su()?[["voicelog","Voice talks","mic",0]]:[]),...(su()?[["idcards","ID Cards","shield",0],["accounts","Student accounts","users",0],["users","Users & block","off",0]]:[]),["routine","Class routine","cal",0],["notices","Notices","bell",0],["notices:subject","Subject notices","bell",0],["homework","Homework","book",0],["exams","Exam routine","edit",0],["memories","Memories","img",0],...(su()?[["memsub","Student photos","img",0]]:[]),["share","Share card","share",0],["subjects","Subjects","book",1],["teachers","Teachers","users",1],["students","Student list","users",1],["groups","Groups & guides","layers",1],["links","Group links","link",1],["files:tools","Tools","file",1],["files:files","Files","img",1],["files:main","Main Routine","cal",1],["holidays","Holidays","lock",1],["timings","Time changes","clock",1],["settings","Settings","cog",1],["review",su()?"Review":"My submissions","check",2],...(su()?[["party","Celebration","img",2],["admins","Sub admins","shield",2],["ailog","AI questions","bell",2],["log","Activity","clock",2]]:[])];
 const MAIN4=["overview","routine","notices","review"];
 function shell(){const L=NAVL(),GN=["Daily work","Setup","Administration"];
  let side="",last=-1;L.forEach(n=>{if(n[3]!==last){last=n[3];side+=`<div class=gl>${GN[n[3]]}</div>`}side+=`<button class=nv data-v=${n[0]}>${ic(n[2],18)}<span>${n[1]}</span><span data-b=${n[0]}></span></button>`});
@@ -910,7 +920,7 @@ const exWk=x=>DAYS[exDt(x.d).getDay()];
  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));if(!blob){toast("Could not save",1);return null}
  return{blob,fn:"exam-routine-"+(SELK||"all")+".png"}}
 
-const VIEWS={party:o=>partyView(o),progress:o=>progress(o),feedback:o=>feedback(o),memsub:o=>memsub(o),rolls:o=>rolls(o),idcards:o=>idcards(o),users:o=>users(o),accounts:o=>accounts(o),share:o=>shiftShare(o),overview:async o=>{await overview(o);pushBox()},review:o=>review(o),admins:o=>admins(o),log:o=>log(o),ailog:async o=>{await ailog(o);aiKey()},voicelog:o=>voicelog(o)};
+const VIEWS={party:o=>partyView(o),progress:o=>progress(o),feedback:o=>feedback(o),memsub:o=>memsub(o),rolls:o=>rolls(o),idcards:o=>idcards(o),users:o=>users(o),accounts:o=>accounts(o),share:o=>shiftShare(o),overview:o=>overview(o),push:o=>pushView(o),review:o=>review(o),admins:o=>admins(o),log:o=>log(o),ailog:async o=>{await ailog(o);aiKey()},voicelog:o=>voicelog(o)};
 function nav(v){if(v==="notices:subject"){F.ns="subject";v="notices"}else if(v==="notices")F.ns="";if(String(v).startsWith("files:")){F.fc=FK[v.slice(6)]||"Tools";v="files"}V=v;try{const hk=NK().replace(":","-");history.replaceState(null,"","#"+hk);ss.set("cr_v",hk)}catch(e){}const tok=++NAVT;badges();syncDirty();scrollTo(0,0);const m=$("#main");
  if(VIEWS[v]){m.innerHTML=skel();Promise.resolve(VIEWS[v](()=>tok!==NAVT)).catch(e=>{if(tok===NAVT)toast(e.message,1)})}else editor(v)}
 const render=()=>{if(VIEWS[V])return nav(V);editor(V);badges();syncDirty()};
@@ -1341,19 +1351,30 @@ async function partyView(){
   q("save").onclick=async()=>{const o=read();if(!(o.from&&o.from<=o.at&&o.at<o.to))return toast("Fix the times: Start, then Main time, then End",1);try{await call(o);state(o);toast("Saved")}catch(e){toast(e.message,1)}};
   q("test").onclick=()=>{try{localStorage.setItem("cr_party_preview",JSON.stringify(read()))}catch(e){}window.open("/?party=preview","_blank")};
 }
-async function pushBox(){
- const call=async b=>{const r=await fetch("/api/push",{method:b?"POST":"GET",headers:{Authorization:"Bearer "+TK,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined,cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Request failed");return j};
- let s;try{s=await call()}catch(e){if(su())toast("App notifications: "+e.message,1);return}
- const ph=document.querySelector("#main .ph");if(!ph||document.getElementById("pushbox"))return;
- const d=document.createElement("div");d.id="pushbox";d.style.cssText="margin:0 0 16px;padding:14px;border:1px solid #8885;border-radius:14px;display:grid;gap:10px";
- const f="font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #8886;background:transparent;color:inherit;width:100%;box-sizing:border-box";
- d.innerHTML=`<b>App notifications</b>${s.ready?"":'<small style="color:#dc2626">FCM_SERVICE_ACCOUNT secret is not set yet.</small>'}<label><input type="checkbox" id="pna"> Send automatically when a new notice is published</label><input id="pnt" maxlength="100" placeholder="Title" aria-label="Title" style="${f}"><textarea id="pnb" maxlength="500" rows="3" placeholder="Message" aria-label="Message" style="${f}"></textarea><button type="button" id="pns" style="${f};cursor:pointer;font-weight:700">Send to all app users</button><div id="pnl" style="font-size:12.5px;opacity:.75"></div>`;
- ph.after(d);
- const q=i=>d.querySelector(i),list=()=>{q("#pnl").textContent="";s.log.slice(0,5).forEach(x=>{const e=document.createElement("div");e.textContent=new Date(x.at).toLocaleString()+" · "+(x.auto?"Auto":"Manual")+" · "+x.title;q("#pnl").append(e)})};
- list();q("#pna").checked=s.auto;
- q("#pna").onchange=async e=>{try{await call({auto:e.target.checked});toast("Saved")}catch(x){e.target.checked=!e.target.checked;toast(x.message,1)}};
- q("#pns").onclick=async e=>{const title=q("#pnt").value.trim(),body=q("#pnb").value.trim();if(!title)return toast("Write a title first",1);if(!await confirmBox("Send to everyone?",title,"Send"))return;e.target.disabled=true;
-  try{await call({title,body});s.log.unshift({title,auto:false,at:Date.now()});list();q("#pnt").value=q("#pnb").value="";toast("Notification sent")}catch(x){toast(x.message,1)}e.target.disabled=false};
+async function pushView(stale){
+ const req=async(u,b)=>{const r=await fetch(u,{method:b?"POST":"GET",headers:{Authorization:"Bearer "+TK,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined,cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Request failed");return j};
+ const [a,u]=await Promise.allSettled([req("/api/push"),req("/api/appuser")]);if(stale())return;
+ const S=a.value,U=u.value||[],latest=parseInt((D.settings||[])[0]?.apkVer,10)||0,named=U.filter(x=>x.name).length,when=t=>new Date(t).toLocaleString();
+ const warn=t=>`<div class="note warn">${esc(t)}</div>`;
+ $("#main").innerHTML=`<div class=ph><div><p class=crumb>Android app</p><h1>Notifications</h1><p>Send a message to every phone that has the app.</p></div></div>
+ ${!S?warn(a.reason.message):S.ready?"":warn("FCM_SERVICE_ACCOUNT secret is not set yet.")}
+ ${S?`<div class=pu-grid><div class="card pad pu-form"><label class=pu-f>Title<input id=pnt class=inp maxlength=100></label><label class=pu-f>Message<textarea id=pnb class=inp maxlength=500 rows=4></textarea></label>
+  <div class=pu-phone aria-label="Preview"><i>${ic("bell",18)}</i><div><b id=pvh>Title</b><span id=pvb>Your message shows here</span></div></div>
+  <button type=button class="btn p pu-send" id=pns>Send to all app users</button></div>
+ <div><div class="card pad"><label class=pu-sw><span><b>Auto send</b><small>When something new is published</small></span><input type=checkbox id=pna></label><div class=pu-cats>${[["notice","Notices"],["subject","Subject notices"],["homework","Homework"],["exam","Exam routine"],["holiday","Holidays"],["file","Files and tools"]].map(([k,l])=>`<label class=pu-sw><span>${l}</span><input type=checkbox data-cat=${k}></label>`).join("")}</div></div>
+  <div class="card pad pu-gap"><h3>Recently sent</h3><div id=pnl class=pu-list></div></div></div></div>`:""}
+ <div class="card pad pu-gap"><h3>App users</h3>${u.reason?warn(u.reason.message):`<div class=pu-nums><div><b>${U.length}</b>Total</div><div><b>${named}</b>Logged in</div><div><b>${U.length-named}</b>Guest</div></div>
+  <div class="pu-list pu-users">${U.sort((x,y)=>y.at-x.at).map(x=>`<div><b>${x.name?esc(x.name):"Guest #"+x.no}</b>${x.v<latest?"<em>Old version</em>":""}<small>${x.roll?"Roll "+esc(x.roll)+", ":""}${x.g?"Group "+esc(x.g)+", ":""}version ${x.v}, seen ${when(x.at)}</small></div>`).join("")||"<p>No one has opened the app yet.</p>"}</div>`}</div>`;
+ if(!S)return;
+ const t=$("#pnt"),m=$("#pnb"),log=S.log||[];
+ const list=()=>{$("#pnl").innerHTML=log.slice(0,8).map(x=>`<div><b>${esc(x.title)}</b><small>${x.auto?"Auto":"Manual"}, ${when(x.at)}</small></div>`).join("")||"<p>Nothing sent yet.</p>"};list();
+ const show=()=>{$("#pvh").textContent=t.value.trim()||"Title";$("#pvb").textContent=m.value.trim()||"Your message shows here"};t.oninput=m.oninput=show;
+ $("#pna").checked=S.auto;
+ const cats=$(".pu-cats"),dim=()=>{cats.classList.toggle("off",!$("#pna").checked);cats.querySelectorAll("input").forEach(i=>i.disabled=!$("#pna").checked)};
+ cats.querySelectorAll("input").forEach(i=>{i.checked=S.cats[i.dataset.cat];i.onchange=async()=>{try{await req("/api/push",{cats:{[i.dataset.cat]:i.checked}});toast("Saved")}catch(x){i.checked=!i.checked;toast(x.message,1)}}});dim();
+ $("#pna").onchange=async e=>{const box=e.target;try{await req("/api/push",{auto:box.checked});toast("Saved")}catch(x){box.checked=!box.checked;toast(x.message,1)}dim()};
+ $("#pns").onclick=async e=>{const btn=e.currentTarget,title=t.value.trim(),body=m.value.trim();if(!title)return toast("Write a title first",1);if(!await confirmBox("Send to everyone?",title,"Send"))return;btn.disabled=true;
+  try{await req("/api/push",{title,body});log.unshift({title,auto:false,at:Date.now()});list();t.value=m.value="";show();toast("Notification sent")}catch(x){toast(x.message,1)}btn.disabled=false};
 }
 async function aiKey(){
  const call=async b=>{const r=await fetch("/api/aikey",{method:b?"POST":"GET",headers:{Authorization:"Bearer "+TK,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined,cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Request failed");return j};
