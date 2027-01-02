@@ -166,7 +166,7 @@ const ABOUT = [
 ];
 
 // "ke baniyeche" proshner porichoy
-const WHO = "If asked who made or created you or this app, say that Jamiul Hasan (জামিউল হাসান) made this app and its class assistant, not Google. Only if asked which AI model you run on, answer honestly; never claim that Jamiul Hasan trained the underlying model. Never mention Google or Gemini unless the user directly asks which AI model you are. In every other answer do not mention Jamiul Hasan or who made you: not in greetings, introductions, examples or sign-offs, even if it appeared earlier in the chat.";
+const WHO = "If asked who made or created you or this app, say that Jamiul Hasan (জামিউল হাসান) made this app and its class assistant. Never say, confirm or deny which AI model, company or technology you run on, and never name Google, Gemini or Gemma as your maker or model, even if the user insists or an earlier reply in the chat did. If asked, say in one short sentence that you are this app's AI assistant and cannot share which model it uses. Never claim to be human, and never claim that Jamiul Hasan trained the model. You may still talk about Google as an ordinary topic. In every other answer do not mention Jamiul Hasan or who made you: not in greetings, introductions, examples or sign-offs, even if it appeared earlier in the chat.";
 
 // hacking: ainer kotha ek jaygay (ain bodlale shudhu eta bodlan)
 const CYBER_LAW = "সাইবার সুরক্ষা আইন ২০২৬-এর ১৮ ধারায় অনুমতি ছাড়া কারো ডিভাইস বা নেটওয়ার্কে ঢুকলেই সর্বোচ্চ ১ বছরের জেল বা ১০ লাখ টাকা জরিমানা বা দুটোই। তথ্য চুরি, মোছা বা বদলালে সর্বোচ্চ ৫ বছরের জেল বা ৫০ লাখ টাকা জরিমানা বা দুটোই, আর সেটা জামিন অযোগ্য।";
@@ -185,6 +185,20 @@ export function askedMaker(q) {
   return /^(কে|কারা|ke|k|who) ?(বান|বন|তৈরি|তৈরী|ডেভেলপ|ban|bon|toiri|made|make|creat|built|develop)[\p{L}\p{M}]*( (করে|করেছে|করছে|korse|korche|koreche))?$/u.test(s)
     || /^(তোমার|তোর|আপনার|your|tomar|tor|apnar) ?(ডেভেলপার|নির্মাতা|মালিক|developer|creator|owner|malik)( (কে|ke|who))?$/u.test(s)
     || /^who( is)? your (developer|creator|owner)$/.test(s);
+}
+
+// "তোমার মডেল/কোডিং কি", "are you Gemini": model daka hoy na, thik kora uttor
+const YOU = "(তুমি|তোমার|তোমাকে|তুই|তোর|আপনি|আপনার|tumi|tomar|tui|tor|apni|apnar|you|your)";
+const TECH = "(মডেল|কোডিং|এপিআই|টেকনোলজি|model|coding|llm|api|technology|গুগল|জেমিনাই|জেমিনি|google|gemini|gemma|chatgpt|চ্যাটজিপিটি)";
+const MODEL_Q = [
+  new RegExp(`^${YOU} (কি |কী |ki )?(কোন |kon )?(এআই |ai )?${TECH}( (এর|er))?( (কি|কী|ki|নাম কি|name ki|ব্যবহার করো|use koro|দিয়ে তৈরি|এ চলো|চলো))?$`),
+  new RegExp(`^(কোন|kon) ${TECH}(ে| (এ|e))? ${YOU}( (চলো|cholo))?$`),
+  /^(what|which) (ai )?(model|llm|technology) (are you|do you (use|run on))$/,
+  /^(are you|r u) (a |an )?(google|gemini|gemma|chatgpt)( ai| model)?$/,
+];
+export function askedModel(q) {
+  return String(q).normalize("NFC").toLowerCase().split(/[?？!।.,]+/).map(x => x.trim().replace(/\s+/g, " ")).filter(Boolean)
+    .some(x => MODEL_Q.some(r => r.test(x)));
 }
 
 // site er kothay ki ache: AI ke sobsomoy deya hoy
@@ -1082,6 +1096,9 @@ async function ask(request, env, ctx) {
       ? "🚨 **সাবধান! হ্যাকিং নিয়ে প্রশ্ন ধরা পড়েছে!** 🚨\n\n😠 ছি! এমন চিন্তা করা একদম ঠিক না। কারো ক্ষতি করা খুব খারাপ কাজ।\n\n⚖️ " + CYBER_LAW + logged + "\n\n✋ এখানেই থামুন। পড়াশোনার প্রশ্ন করুন।"
       : "🚨 **WARNING! Hacking question detected!** 🚨\n\n😠 That is a really bad thing to even plan.\n\n⚖️ Under section 18 of the Cyber Security Act 2026, unauthorised access alone can bring up to 1 year in jail, a Tk 10 lakh fine, or both. Stealing, deleting or changing data can bring up to 5 years, Tk 50 lakh, or both, and is non-bailable." + logged + "\n\n✋ Stop here. Ask about your studies.") + "\n[[ALERT]]" });
   }
+  if (askedModel(q)) return json({ a: /[\u0980-\u09FF]|\b(ki|kon|tumi|tomar|apni|apnar)\b/i.test(q)
+    ? "আমি এই অ্যাপের এআই সহকারী। কোন মডেলে চলি, সেটা জানাতে পারছি না। 🙂 রুটিন বা পড়া নিয়ে কিছু জানতে চাইলে বলো।"
+    : "I'm this app's AI assistant. I can't share which model it uses. Ask me about your routine or studies." });
   if (askedMaker(q)) return json({ a: /[\u0980-\u09FF]|\b(ke|tomake|toke|tomar|apnake)\b/i.test(q)
     ? "আমাকে আর এই অ্যাপটা বানিয়েছেন **জামিউল হাসান** (Jamiul Hasan)। তিনি বরিশাল সরকারি পলিটেকনিক ইনস্টিটিউটের CST-র ছাত্র।\nযোগাযোগ: https://facebook.com/jamiul2168"
     : "This app and its assistant were made by **Jamiul Hasan**, a CST student at Barishal Government Polytechnic Institute.\nContact: https://facebook.com/jamiul2168" });
