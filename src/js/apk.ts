@@ -8,6 +8,17 @@
   const q = new URLSearchParams(location.search);
   if (q.get("app") === "1") set("cr_apk", q.get("v") || "0");
 
+  // app-er vitore ba app install thakle install card lukano
+  const hideCard = () => {
+    const s = document.createElement("style");
+    s.textContent = "#app,#ap{display:none!important}";
+    (document.head || document.documentElement).appendChild(s);
+  };
+  if (get("cr_apk") !== null) hideCard();
+  else (navigator as any).getInstalledRelatedApps?.()
+    .then((list: any[]) => { if (list.some(a => a.id === "site.jhbd.classroutine")) hideCard(); })
+    .catch(() => {});
+
   const cfg = () => {
     try {
       const s = JSON.parse(localStorage.getItem("cr_cfg") || "null")?.settings?.[0] || {};
@@ -42,27 +53,56 @@
       return;
     }
     const need = !!c.url && c.ver > Number(mine) && get("cr_apk_later") !== String(c.ver);
-    let box = document.getElementById("apkup");
-    if (!need) { box?.remove(); return; }
-    if (box) return;
-    box = document.createElement("div");
+    const old = document.getElementById("apkup");
+    if (!need) { if (old && state === "idle") old.remove(); return; }
+    if (!old) popup(c);
+  };
+
+  // নতুন APK-তে app নিজেই download করে; পুরনোটায় browser-e link khole
+  const native = () => (window as any).CRNative?.downloadApk ? (window as any).CRNative : null;
+  let state = "idle";
+
+  const popup = (c: { url: string; ver: number; note: string }) => {
+    const box = document.createElement("div");
     box.id = "apkup";
-    box.setAttribute("role", "dialog");
-    box.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;background:#fff;color:#111;border:2px solid #1d6fe8;border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:420px;margin:auto";
-    const h = document.createElement("b"), p = document.createElement("p"), row = document.createElement("div");
-    h.textContent = "অ্যাপের নতুন আপডেট এসেছে";
-    p.textContent = c.note || "Download করে ইনস্টল করুন।";
-    p.style.cssText = "margin:8px 0 12px;white-space:pre-line";
-    row.style.cssText = "display:flex;gap:8px;justify-content:flex-end";
-    const btn = (label: string, main: boolean, fn: () => void) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.textContent = label; b.onclick = fn;
-      b.style.cssText = "padding:9px 16px;border-radius:10px;border:1px solid #1d6fe8;font:inherit;" + (main ? "background:#1d6fe8;color:#fff" : "background:#fff;color:#1d6fe8");
-      row.appendChild(b);
+    box.innerHTML = `<style>
+#apkup{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:rgba(10,18,35,.55);animation:apkf .25s}
+#apkup .c{width:100%;max-width:400px;background:#fff;color:#16213a;border-radius:26px;padding:26px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:apks .35s cubic-bezier(.2,.9,.3,1.2)}
+#apkup .i{width:66px;height:66px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#1d6fe8,#7b4dff);color:#fff;font-size:32px}
+#apkup h3{margin:0 0 6px;font-size:20px}
+#apkup p{margin:0 0 16px;color:#5b6780;white-space:pre-line;max-height:28vh;overflow:auto;line-height:1.6}
+#apkup .b{height:10px;border-radius:9px;background:#e7ecf6;overflow:hidden}
+#apkup .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1d6fe8,#7b4dff);transition:width .3s}
+#apkup .s{margin:8px 0 14px;font-size:14px;color:#5b6780}
+#apkup button{display:block;width:100%;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700}
+#apkup .m{background:linear-gradient(135deg,#1d6fe8,#7b4dff);color:#fff}
+#apkup .l{background:none;color:#5b6780;margin-top:4px}
+#apkup [hidden]{display:none}
+@keyframes apkf{from{opacity:0}}@keyframes apks{from{transform:translateY(60px);opacity:0}}
+</style><div class="c" role="dialog" aria-modal="true"><div class="i">⬇</div><h3>নতুন আপডেট এসেছে 🎉</h3><p></p><div class="g" hidden><div class="b"><i></i></div><div class="s"></div></div><button type="button" class="m">আপডেট করুন</button><button type="button" class="l">পরে</button></div>`;
+    const $ = (s: string) => box.querySelector(s) as HTMLElement;
+    $("p").textContent = c.note || "নতুন version ইনস্টল করে নিন।";
+    const main = $(".m") as HTMLButtonElement;
+
+    // app theke: pct (-1 = size jana nei), "run" | "done" | "error"
+    (window as any).__apkProgress = (pct: number, s: string) => {
+      state = s;
+      $(".g").hidden = s === "error";
+      $(".l").hidden = s === "run";
+      main.hidden = s === "run";
+      ($(".b i") as HTMLElement).style.width = (s === "done" ? 100 : Math.max(0, pct)) + "%";
+      if (s === "run") $(".s").textContent = pct < 0 ? "Download হচ্ছে…" : "Download হচ্ছে… " + pct + "%";
+      if (s === "done") { $(".i").textContent = "✓"; $("h3").textContent = "Download সম্পন্ন"; $(".s").textContent = "১০০%"; main.textContent = "ইনস্টল করুন"; }
+      if (s === "error") { $("h3").textContent = "Download হয়নি"; main.textContent = "আবার চেষ্টা করুন"; }
     };
-    btn("পরে", false, () => { set("cr_apk_later", String(c.ver)); box!.remove(); });
-    btn("আপডেট করুন", true, () => download(cfg().url));
-    box.append(h, p, row);
+    main.onclick = () => {
+      const n = native();
+      if (!n) { download(cfg().url); return; }
+      if (state === "done") { n.installApk(); return; }
+      (window as any).__apkProgress(0, "run");
+      n.downloadApk(cfg().url);
+    };
+    $(".l").onclick = () => { set("cr_apk_later", String(c.ver)); state = "idle"; box.remove(); };
     document.body.appendChild(box);
   };
   addEventListener("load", () => { setTimeout(check, 1500); setInterval(check, 5000); });

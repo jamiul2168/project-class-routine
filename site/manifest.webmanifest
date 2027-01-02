@@ -42,5 +42,11 @@
  "display_override": [
   "standalone",
   "minimal-ui"
+ ],
+ "related_applications": [
+  {
+   "platform": "play",
+   "id": "site.jhbd.classroutine"
+  }
  ]
 }
