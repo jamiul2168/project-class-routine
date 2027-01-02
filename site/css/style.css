@@ -2469,3 +2469,9 @@ html body .app,html body .app *,html body #aib .lv{animation:none !important}
 /* ===== Popup: solid + vibrant (pichoner page ar dekha jabe na) ===== */
 html body .overlay{background:rgba(30,20,70,.58) !important}
 html body .overlay .modal,html body .overlay .modal:has(.hol){background:radial-gradient(ellipse 90% 30% at 0% 0%,rgba(99,140,255,.42),transparent 70%),radial-gradient(ellipse 85% 32% at 100% 12%,rgba(205,110,255,.34),transparent 70%),radial-gradient(ellipse 90% 30% at 0% 72%,rgba(45,212,191,.30),transparent 70%),radial-gradient(ellipse 95% 34% at 100% 100%,rgba(255,130,170,.34),transparent 70%),#fbfaff !important;border:1px solid #fff;box-shadow:0 30px 80px rgba(49,30,120,.45),inset 0 1px 0 #fff !important}
+
+/* Install and "যোগ করুন": same highlight as the login button */
+html body #app button#pwa,html body #ctc button#spb{border:1px solid transparent !important;background:linear-gradient(135deg,#db2777,#7c3aed 55%,#4f46e5) !important;font-weight:700;animation:hlb 1.8s ease-out infinite !important}
+html body #app button#pwa:not(.ld),html body #app button#pwa:not(.ld) .i,html body #ctc button#spb:not(.ld){color:#fff !important}
+@keyframes hlb{0%{box-shadow:0 0 0 0 rgba(124,58,237,.6)}70%,100%{box-shadow:0 0 0 10px rgba(124,58,237,0)}}
+@media(prefers-reduced-motion:reduce){html body #app button#pwa,html body #ctc button#spb{animation:none !important;box-shadow:0 0 0 3px rgba(124,58,237,.3) !important}}
