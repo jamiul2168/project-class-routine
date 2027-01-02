@@ -1,12 +1,13 @@
 /* Class Routine service worker. Offline support.
    Deploy korle VERSION number baran (cr-v63, cr-v62 ...) jate purono cache muche jay. */
-const VERSION = "cr-v302";
+const VERSION = "cr-v303";
 const SHELL = VERSION + "-shell";   // app files
 const RUNTIME = VERSION + "-rt";    // api data, files, images, fonts
 
 const CORE = [
   "/",
   "css/style.css",
+  "js/apk.js",
   "js/boot.js",
   "js/app.js",
   "js/account.js",
@@ -153,7 +154,8 @@ async function staleWhileRevalidate(req, cacheName) {
 
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET") return;                       // hit / feedback / save: always live
+  if (req.method !== "GET") return;
+  if (/\.apk$/i.test(new URL(req.url).pathname)) return; // APK: never cached                       // hit / feedback / save: always live
   if (req.headers.has("range")) return;                   // video / pdf range requests: leave alone
 
   const url = new URL(req.url);

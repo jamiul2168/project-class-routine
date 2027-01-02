@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "site.jhbd.classroutine",
+      "sha256_cert_fingerprints": ["EKHANE_APNAR_SHA256_BOSHAN"]
+    }
+  }
+]
