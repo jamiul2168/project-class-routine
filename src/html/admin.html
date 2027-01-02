@@ -1368,7 +1368,9 @@ async function pushView(stale){
   <div class="pu-list pu-users">${U.sort((x,y)=>y.at-x.at).map(x=>`<div><b>${x.name?esc(x.name):"Guest #"+x.no}</b>${x.v<latest?"<em>Old version</em>":""}${x.n===1?'<em style="background:#dcfce7;color:#166534">Notification on</em>':x.n===0?'<em style="background:#fee2e2;color:#991b1b">Notification off</em>':'<em style="background:#e2e8f0;color:#475569">Unknown</em>'}<small>${x.roll?"Roll "+esc(x.roll)+", ":""}${x.g?"Group "+esc(x.g)+", ":""}version ${x.v}, seen ${when(x.at)}</small></div>`).join("")||"<p>No one has opened the app yet.</p>"}</div>`}</div>`;
  if(!S)return;
  const t=$("#pnt"),m=$("#pnb"),log=S.log||[];
- const list=()=>{$("#pnl").innerHTML=log.slice(0,8).map(x=>`<div><b>${esc(x.title)}</b><small>${x.auto?"Auto":"Manual"}, ${when(x.at)}</small></div>`).join("")||"<p>Nothing sent yet.</p>"};list();
+ const list=()=>{const L=(t,a)=>`<details><summary>${t}: ${(a||[]).length}</summary><small>${(a||[]).map(esc).join(", ")||"-"}</small></details>`;
+ $("#pnl").innerHTML=(log.length?`<button type=button id=pclr>সব মুছুন</button>`:"")+(log.map(x=>`<div><b>${esc(x.title)}</b><small>${x.auto?"Auto":"Manual"}, ${when(x.at)}</small>${L("পেয়েছে",x.got)}${L("খুলে দেখেছে",x.open)}</div>`).join("")||"<p>Nothing sent yet.</p>");
+ const c=$("#pclr");if(c)c.onclick=async()=>{if(!await confirmBox("সব রেকর্ড মুছবেন?","মুছলে আর ফেরত আনা যাবে না।","Delete"))return;try{await req("/api/push",{clear:true});log.length=0;list()}catch(x){toast(x.message,1)}}};list();
  const show=()=>{$("#pvh").textContent=t.value.trim()||"Title";$("#pvb").textContent=m.value.trim()||"Your message shows here"};t.oninput=m.oninput=show;
  $("#pna").checked=S.auto;
  const cats=$(".pu-cats"),dim=()=>{cats.classList.toggle("off",!$("#pna").checked);cats.querySelectorAll("input").forEach(i=>i.disabled=!$("#pna").checked)};

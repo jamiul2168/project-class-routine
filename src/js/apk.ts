@@ -19,6 +19,7 @@
       // daily routine notification: app ke group janano
       const g = String(u.g || localStorage.getItem("cr_defgrp") || "");
       const app = (window as any).CRNative;
+      if (app?.setUser) app.setUser(id);
       if (g && app?.setGroup && get("cr_grp_sub") !== g) { app.setGroup(g); set("cr_grp_sub", g); }
       const note = (window as any).CRNative?.notifyEnabled ? ((window as any).CRNative.notifyEnabled() ? 1 : 0) : -1;
       const body = JSON.stringify({ id, v, n: note, name: u.name || "", roll: u.roll || "", g: u.g || "" });

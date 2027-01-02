@@ -14,20 +14,34 @@ async function accessToken(sa) {
   return (await r.json()).access_token;
 }
 
-async function send(env, title, body, topic = "all") {
-  const sa = JSON.parse(env.FCM_SERVICE_ACCOUNT);
-  const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
+async function send(env, title, body, topic = "all", auto = false) {
+  const sa = JSON.parse(env.FCM_SERVICE_ACCOUNT), token = await accessToken(sa), mid = crypto.randomUUID();
+  const post = message => fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
     method: "POST",
-    headers: { Authorization: "Bearer " + (await accessToken(sa)), "Content-Type": "application/json" },
-    body: JSON.stringify({ message: { topic, notification: { title, body }, android: { priority: "HIGH", notification: { channel_id: "notice" } } } }),
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ message }),
   });
+  // purono app: shadharon notification
+  const r = await post({ topic, notification: { title, body }, android: { priority: "HIGH", notification: { channel_id: "notice" } } });
   if (!r.ok) throw new Error("FCM " + r.status + ": " + (await r.text()).slice(0, 200));
+  const old = await load(env);
+  await save(env, { log: [{ mid, title, auto, at: Date.now() }, ...(old.log || [])].slice(0, 50) });
+  // notun app: data message, tai app "peyechi" janate pare
+  try { await post({ topic: "v2_" + topic, data: { mid, title, body }, android: { priority: "HIGH" } }); } catch (e) { console.error(e); }
+}
+
+export async function receiptApi(request, env) {
+  if (request.method !== "POST") return json({ error: "Not allowed" }, 405);
+  if (env.ASK_LIMIT && !(await env.ASK_LIMIT.limit({ key: "rc:" + (request.headers.get("CF-Connecting-IP") || "?") })).success) return json({ error: "Try again later" }, 429);
+  const b = (await request.json().catch(() => null)) || {};
+  if (!/^[\w-]{36}$/.test(b.mid) || !/^[\w-]{8,40}$/.test(b.id) || !["got", "open"].includes(b.s)) return json({ error: "Bad request" }, 400);
+  await store(env).fetch("https://do/receipt", { method: "POST", body: JSON.stringify({ mid: b.mid, id: b.id, s: b.s }) });
+  return json({ ok: true });
 }
 
 const store = env => env.COUNTER.get(env.COUNTER.idFromName("push"));
 const load = async env => (await store(env).fetch("https://do/push")).json();
 const save = (env, change) => store(env).fetch("https://do/push", { method: "POST", body: JSON.stringify(change) });
-const addLog = (old, title, auto) => [{ title, auto, at: Date.now() }, ...(old || [])].slice(0, 15);
 
 // GET/POST /api/push: shudhu main admin
 export async function pushApi(request, env, adminCheck, dayPlan) {
@@ -35,6 +49,7 @@ export async function pushApi(request, env, adminCheck, dayPlan) {
   const s = await load(env);
   if (request.method === "POST") {
     const b = await request.json().catch(() => ({}));
+    if (b.clear) { await store(env).fetch("https://do/receipt", { method: "DELETE" }); return json({ ok: true }); }
     if (typeof b.auto === "boolean") { await save(env, { auto: b.auto }); return json({ ok: true }); }
     if (b.day) {
       const change = {};
@@ -57,10 +72,11 @@ export async function pushApi(request, env, adminCheck, dayPlan) {
     if (!title) return json({ error: "Write a title first" }, 400);
     if (!env.FCM_SERVICE_ACCOUNT) return json({ error: "FCM_SERVICE_ACCOUNT secret is not set" }, 503);
     try { await send(env, title, text); } catch (e) { console.error(e); return json({ error: e.message }, 502); }
-    await save(env, { log: addLog(s.log, title, false) });
     return json({ ok: true });
   }
-  return json({ ready: !!env.FCM_SERVICE_ACCOUNT, auto: s.auto !== false, cats: catsOf(s), dayOn: s.dayOn !== false, dayTime: s.dayTime || "07:00", log: s.log || [] });
+  const rc = await (await store(env).fetch("https://do/receipt")).json();
+  const names = (mid, k) => rc.filter(x => x.mid === mid && x[k]).map(x => x.name);
+  return json({ ready: !!env.FCM_SERVICE_ACCOUNT, auto: s.auto !== false, cats: catsOf(s), dayOn: s.dayOn !== false, dayTime: s.dayTime || "07:00", log: (s.log || []).map(x => ({ ...x, got: names(x.mid, "got"), open: names(x.mid, "open") })) });
 }
 
 const keyOf = n => [n.title, n.date, n.code, n.file].map(x => x || "").join("|");
@@ -134,16 +150,15 @@ export async function pushCron(env, dayPlan) {
   const known = new Set(s.seen || []);
   const fresh = all.filter(x => init.includes(x.cat) && !known.has(x.key));
   if (!fresh.length && s.init) return;
-  let log = s.log || [], sent = 0;
+  let sent = 0;
   const on = s.auto !== false && !!env.FCM_SERVICE_ACCOUNT;
   const failed = new Set();
   for (const n of fresh) {
     if (!on || !cats[n.cat] || sent >= 3) continue;
-    try { await send(env, String(n.title).slice(0, 100), String(n.body).slice(0, 500)); }
+    try { await send(env, String(n.title).slice(0, 100), String(n.body).slice(0, 500), "all", true); }
     catch (e) { console.error(e); failed.add(n.key); continue; } // porer minute e abar chesta
     sent++;
-    log = addLog(log, n.title, true);
   }
   const seen = [...new Set([...all.map(x => x.key).filter(k => !failed.has(k)), ...(s.seen || [])])].slice(0, 3000);
-  await save(env, { seen, log, init: Object.keys(cats) });
+  await save(env, { seen, init: Object.keys(cats) });
 }

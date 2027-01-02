@@ -1,4 +1,4 @@
-import { pushApi, pushCron } from "./push.js";
+import { pushApi, pushCron, receiptApi } from "./push.js";
 import { appUserApi } from "./appusers.js";
 // AI helper: POST /api/ask {q, s}. Shob group er data jay; s=1 hole uttor stream hoy. Onno sob request static site theke jay.
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
@@ -549,6 +549,23 @@ export class AskCounter {
     return Response.json(list.map(x => ({ id: x.id, title: x.title, size: x.size })), { headers: { "Cache-Control": "no-store" } });
   }
   async fetch(request) {
+    // notification ke peyeche / khuleche
+    if (new URL(request.url).pathname === "/receipt") {
+      if (request.method === "DELETE") {
+        const keys = [...(await this.store.list({ prefix: "rc:" })).keys()];
+        for (let i = 0; i < keys.length; i += 128) await this.store.delete(keys.slice(i, i + 128));
+        const s = (await this.store.get("push")) || {};
+        await this.store.put("push", { ...s, log: [] });
+      } else if (request.method === "POST") {
+        const { mid, id, s } = await request.json();
+        if (!(((await this.store.get("push")) || {}).log || []).some(x => x.mid === mid)) return Response.json({ ok: false });
+        const key = "rc:" + mid + ":" + id, row = (await this.store.get(key)) || { mid }, u = await this.store.get("au:" + id);
+        row.name = u ? u.name || "Guest #" + u.no : "Unknown";
+        row[s] ||= Date.now();
+        await this.store.put(key, row);
+      } else return Response.json([...(await this.store.list({ prefix: "rc:" })).values()]);
+      return Response.json({ ok: true });
+    }
     // utshob animation-er setting
     if (new URL(request.url).pathname === "/party") {
       if (request.method === "POST") await this.store.put("party", await request.json());
@@ -1338,6 +1355,7 @@ export default {
     if (path === "/api/yt") return ytSearch(request, env);
     if (path === "/api/songs") return songs(request, env);
     if (path === "/api/party") return party(request, env);
+    if (path === "/api/receipt") return receiptApi(request, env);
     if (path === "/api/push") return pushApi(request, env, adminCheck, dayPlan);
     if (path === "/api/appuser") return appUserApi(request, env, adminCheck);
     return path === "/api/ask" ? ask(request, env, ctx) : env.ASSETS.fetch(request);
