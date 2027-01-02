@@ -1419,7 +1419,7 @@ window.__crApply=()=>{
   document.getElementById("wbh").textContent=(last?"Welcome back":"Welcome")+crNm()+"!";
   document.getElementById("wbs").textContent=s;
   if(show){var L=new Date(show),wl=document.getElementById("wbl");
-   wl.textContent="Last visit: "+L.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+", "+L.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});wl.hidden=false}
+   wl.textContent="Last visit "+(L.toDateString()===D.toDateString()?L.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}):L.toLocaleDateString("en-GB",{day:"numeric",month:"short"}));wl.hidden=false}
   document.getElementById("wbi").innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true">'+o+'</svg>';
   w.hidden=false;
  }

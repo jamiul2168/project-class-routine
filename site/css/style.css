@@ -2489,3 +2489,21 @@ html body #app button#pwa,html body #ctc button#spb{box-sizing:border-box;height
 /* "প্রোফাইল" button (after login): same as the login button */
 html body #acb em{color:#fff;border-color:transparent;background:linear-gradient(135deg,#db2777,#7c3aed 55%,#4f46e5);font-size:14px;animation:hlb 1.8s ease-out infinite}
 @media(prefers-reduced-motion:reduce){html body #acb em{animation:none;box-shadow:0 0 0 3px rgba(124,58,237,.3)}}
+
+/* compact welcome card */
+html body header.hd{padding:9px 11px 9px !important}
+html body .hd .wbr{gap:9px;margin:0 0 6px}
+html body .hd .wbi{width:34px;height:34px;border-radius:10px}
+html body .hd .wbt{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px;flex:1}
+html body .hd .wbh{flex:0 0 100%}
+html body .hd .wbs,html body .hd .wbl{margin:1px 0 0;font-size:11px;line-height:1.35}
+html body .hd .wbl::before{content:"· "}
+html body .hd .hd-top{gap:8px;margin:0 0 6px}
+html body .hd .ic.lg{width:28px !important;height:28px !important}
+html body .hd .hd-t small{display:none}
+html body .hd .hd-t span{font-size:clamp(11px,3.2vw,13px)}
+html body .hd .hbox{padding:6px 10px}
+html body .hd .hbox #sub{margin:1px 0 0;font-size:10.5px;line-height:1.35}
+html body .hd .chips{margin-top:7px}
+/* welcome card: nicher dheu */
+html body header.hd{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20360%2060%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2030C45%205%2090%205%20135%2025S230%2050%20285%2028S340%2010%20360%2018V60H0Z%27%20fill%3D%27%238b5cf6%27%20fill-opacity%3D%27.16%27/%3E%3Cpath%20d%3D%27M0%2042C50%2022%20100%2055%20170%2040S290%2018%20360%2040V60H0Z%27%20fill%3D%27%236366f1%27%20fill-opacity%3D%27.2%27/%3E%3Cpath%20d%3D%27M0%2052C60%2040%20120%2060%20190%2050S300%2040%20360%2052V60H0Z%27%20fill%3D%27%23ec4899%27%20fill-opacity%3D%27.18%27/%3E%3C/svg%3E") bottom/100% 74px no-repeat,linear-gradient(135deg,#fff 0%,#faf9ff 55%,#f1eeff 100%) !important;padding-bottom:18px !important}
