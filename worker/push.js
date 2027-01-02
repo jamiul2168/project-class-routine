@@ -100,7 +100,7 @@ function items(d) {
   const set = (Array.isArray(d.settings) ? d.settings[0] : d.settings) || {}, ver = parseInt(set.apkVer, 10) || 0;
   const of = (list, cat, make) => (list || []).map(x => ({ cat, ...make(x) }));
   return [
-    ...(ver && set.apkUrl ? [{ cat: "update", key: "apk:" + ver, title: "অ্যাপের নতুন আপডেট এসেছে", body: String(set.apkNote || "").trim() || "অ্যাপ খুলে আপডেট করে নিন।" }] : []),
+    ...(ver && set.apkUrl ? [{ cat: "update", key: ["apk", ver, set.apkUrl, String(set.apkNote || "").trim()].join("|"), title: "অ্যাপের নতুন আপডেট এসেছে", body: String(set.apkNote || "").trim() || "অ্যাপ খুলে আপডেট করে নিন।" }] : []),
     ...(d.notices || []).filter(n => n.title).map(n => ({ cat: n.code ? "subject" : "notice", key: keyOf(n), title: n.title, body: n.text || "নতুন নোটিশ" })),
     ...of(d.homework, "homework", x => ({ key: key("hw", x.title, x.g, x.code, x.due, x.file), title: "হোমওয়ার্ক: " + (x.title || ""), body: x.text || (x.due ? "জমার তারিখ " + x.due : "নতুন হোমওয়ার্ক") })),
     ...of(d.exams, "exam", x => ({ key: key("ex", x.date, x.g, x.code, x.subject, x.name, x.start), title: "পরীক্ষা: " + (x.subject || x.name || x.code || x.date), body: [x.date, x.start, x.room].filter(Boolean).join(", ") })),
