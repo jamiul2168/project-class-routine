@@ -1797,6 +1797,13 @@ box-shadow:0 18px 44px -12px rgba(79,70,229,.35),0 2px 8px rgba(30,41,90,.08);an
 .spm{margin:7px 0 0;font-size:12.5px;font-weight:600}.spm:empty{display:none}.spm.ok{color:var(--accent)}.spm.no{color:#dc2626}
 .ctc-l{flex:none;display:flex;align-items:center;gap:2px;border:0;background:none;color:var(--accent);font:inherit;font-weight:700;font-size:12.5px;padding:4px 0;cursor:pointer}
 .ctc-l .i{width:15px;height:15px}
+/* contact, account, install card: onno card-er motoi, shudhu border-e rong */
+html body .ctc#ctc,html body button#acb#acb,html body .app#app{border:1.5px solid color-mix(in srgb,var(--b1) 55%,#fff) !important}
+#ctc{--b1:#059669}
+#acb{--b1:#9333ea}
+#app{--b1:#2563eb}
+.ctc .ctc-t small{font-size:12.5px;line-height:1.5;color:color-mix(in srgb,var(--text) 78%,var(--card))}
+.ctc .spf input{border-color:color-mix(in srgb,var(--muted) 45%,var(--card))}
 /* success popup */
 .spo-m{max-width:340px}
 .spo-b{padding:24px 20px 6px;text-align:center}
