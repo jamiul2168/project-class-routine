@@ -940,6 +940,8 @@ const render=()=>{if(VIEWS[V])return nav(V);editor(V);badges();syncDirty()};
 function syncDirty(){const b=$("#dirty");if(!b)return;const on=!!(SC[V]&&DIRTY[V]);b.classList.toggle("on",on);b.setAttribute("aria-hidden",!on);b.inert=!on;if(on){$("#dsub").textContent=SC[V].t+" · "+(su()?"not live yet":"not sent yet");$("#dp").textContent=su()?"Publish":"Send for review"}}
 const mark=s=>{DIRTY[s]=1;badges();syncDirty()};
 async function discard(){if(!await confirmBox("Discard changes?","Your edits to "+SC[V].t.toLowerCase()+" will be lost and the live version will be restored.","Discard",1))return;D[V]=clone(LIVE[V]);DIRTY[V]=0;render();toast("Changes discarded")}
+/* save hole sathe sathe notification check (cron er opekkha na kore) */
+function pushCheck(){fetch("/api/push",{method:"POST",headers:{Authorization:"Bearer "+TK,"Content-Type":"application/json"},body:'{"check":true}'}).then(async r=>{if(!r.ok&&r.status!==403){const j=await r.json().catch(()=>({}));toast("Notification যায়নি: "+(j.error||r.status),1,6000)}}).catch(()=>{})}
 async function save(s,force){const rows=D[s].filter(r=>Object.values(r).some(v=>v!==""&&v!=null));
  if(s==="routine"&&rows.some(r=>!r.code||!(r.a>=1&&r.z<=7&&r.a<=r.z)))return toast("Each class needs a subject and periods between 1 and 7 (From ≤ To)",1);
  if(s==="notices"&&rows.some(r=>!r.title))return toast("Every notice needs a title",1);
@@ -951,7 +953,7 @@ async function save(s,force){const rows=D[s].filter(r=>Object.values(r).some(v=>
  if(s==="holidays"){if(rows.some(r=>!r.from))return toast("Every holiday needs a first day",1);rows.sort((a,b)=>a.from.localeCompare(b.from))}
  if(s==="timings"){if(rows.some(r=>!r.sc||!r.from))return toast("Every time change needs a group and a first date",1);rows.sort((x,y)=>x.from.localeCompare(y.from))}
  if(s==="subjects"&&rows.some(r=>!r.code||!r.name))return toast("Every subject needs a code and a name",1);
- try{const r=await api("/api/save",{section:s,data:rows,rev:BASE[s],force:force||undefined},{idem:1});D[s]=rows;DIRTY[s]=0;BASE[s]=r.rev;if(r.applied){LIVE[s]=clone(rows);META[s]={data:rows,by:ME.name,at:Date.now(),rev:r.rev}}
+ try{const r=await api("/api/save",{section:s,data:rows,rev:BASE[s],force:force||undefined},{idem:1});D[s]=rows;DIRTY[s]=0;BASE[s]=r.rev;if(r.applied){pushCheck();LIVE[s]=clone(rows);META[s]={data:rows,by:ME.name,at:Date.now(),rev:r.rev}}
   if(r.applied)toast("Published. The routine page is updated.");else popup({type:"success",title:"Sent for review",text:"Your changes go live after the admin approves them."});render()}catch(e){if(e.st===409&&e.j&&e.j.conflict){const c=await conflictBox(e.j.by);if(c==="mine")return save(s,1);if(c==="theirs"){DIRTY[s]=0;await refresh();render();toast("Loaded the latest version")}}else popup({type:"error",title:"Could not save",text:e.message})}}
 function conflictBox(by){const L=layer(`<div class=dh><h2>Changed by someone else</h2></div><div class=db><p class=m>${esc(by||"Another admin")} published this section while you were editing. Publishing now replaces their changes.</p></div><div class=sf><button class=btn data-x>Keep editing</button><button class=btn data-t>Load theirs</button><button class="btn p" data-m>Publish mine</button></div>`);L.el.querySelector("[data-t]").onclick=()=>L.close("theirs");L.el.querySelector("[data-m]").onclick=()=>L.close("mine");return L.done}
 
@@ -1381,6 +1383,9 @@ async function pushView(stale){
   if(!await confirmBox(all?"সব ইউজার মুছবেন?":"এই ইউজার মুছবেন?","অ্যাপ আবার খুললে তালিকায় ফিরে আসবে।","Delete"))return;btn.disabled=true;
   try{await req("/api/appuser",{del:id});if(all)$("#main").querySelector(".pu-users").innerHTML="<p>তালিকা খালি।</p>";else btn.parentNode.remove();toast("Deleted")}catch(x){btn.disabled=false;toast(x.message,1)}});
  if(!S)return;
+ $("#main .ph").insertAdjacentHTML("afterend",`<div class="card pad pu-gap"><small>Auto check: ${S.cronAt?when(S.cronAt):"কখনো চলেনি"}${S.cronErr?" · সমস্যা: "+esc(S.cronErr):""}</small><br><button type=button class=pu-del id=pup>আপডেট নোটিফিকেশন এখনই পাঠান</button></div>`);
+ $("#pup").onclick=async e=>{const btn=e.currentTarget;if(!await confirmBox("সবাইকে পাঠাবেন?","সেভ করা নতুন version-এর নোটিফিকেশন যাবে।","Send"))return;btn.disabled=true;
+  try{await req("/api/push",{updateNow:true});toast("Notification sent")}catch(x){toast(x.message,1)}btn.disabled=false};
  const t=$("#pnt"),m=$("#pnb"),log=S.log||[];
  const list=()=>{const L=(t,a)=>`<details><summary>${t}: ${(a||[]).length}</summary><small>${(a||[]).map(esc).join(", ")||"-"}</small></details>`;
  $("#pnl").innerHTML=(log.length?`<button type=button id=pclr>সব মুছুন</button>`:"")+(log.map(x=>`<div><b>${esc(x.title)}</b><small>${x.auto?"Auto":"Manual"}, ${when(x.at)}</small>${L("পেয়েছে",x.got)}${L("খুলে দেখেছে",x.open)}</div>`).join("")||"<p>Nothing sent yet.</p>");

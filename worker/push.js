@@ -62,6 +62,18 @@ export async function pushApi(request, env, adminCheck, dayPlan) {
       try { return json({ ok: true, sent: await sendDay(env, await publicData(env), dayPlan, []) }); }
       catch (e) { console.error(e); return json({ error: e.message }, 502); }
     }
+    if (b.check) {
+      try { await checkNew(env, false); return json({ ok: true }); }
+      catch (e) { console.error(e); return json({ error: e.message }, 502); }
+    }
+    if (b.updateNow) {
+      try {
+        const n = items(await publicData(env)).find(x => x.cat === "update");
+        if (!n) return json({ error: "APK link or version code is empty in Settings" }, 400);
+        await send(env, n.title, n.body.slice(0, 500));
+        return json({ ok: true });
+      } catch (e) { console.error(e); return json({ error: e.message }, 502); }
+    }
     if (b.cats) {
       const cats = catsOf(s);
       for (const k in cats) if (typeof b.cats[k] === "boolean") cats[k] = b.cats[k];
@@ -76,7 +88,7 @@ export async function pushApi(request, env, adminCheck, dayPlan) {
   }
   const rc = await (await store(env).fetch("https://do/receipt")).json();
   const names = (mid, k) => rc.filter(x => x.mid === mid && x[k]).map(x => x.name);
-  return json({ ready: !!env.FCM_SERVICE_ACCOUNT, auto: s.auto !== false, cats: catsOf(s), dayOn: s.dayOn !== false, dayTime: s.dayTime || "07:00", log: (s.log || []).map(x => ({ ...x, got: names(x.mid, "got"), open: names(x.mid, "open") })) });
+  return json({ cronAt: s.cronAt || 0, cronErr: s.cronErr || "", ready: !!env.FCM_SERVICE_ACCOUNT, auto: s.auto !== false, cats: catsOf(s), dayOn: s.dayOn !== false, dayTime: s.dayTime || "07:00", log: (s.log || []).map(x => ({ ...x, got: names(x.mid, "got"), open: names(x.mid, "open") })) });
 }
 
 const keyOf = n => [n.title, n.date, n.code, n.file].map(x => x || "").join("|");
@@ -139,9 +151,22 @@ async function dailyCron(env, dayPlan) {
 
 // cron: notun kichu pele nijei push (sub admin, approve, shob path e kaj kore)
 export async function pushCron(env, dayPlan) {
-  if (dayPlan) await dailyCron(env, dayPlan);
+  // daily routine fail korleo notice/update check cholbe
+  if (dayPlan) try { await dailyCron(env, dayPlan); } catch (e) { console.error(e); }
+  await checkNew(env, true);
+}
+
+// ek shathe dui bar cholle duplicate jabe, tai lock
+async function checkNew(env, fromCron) {
+  if (Date.now() - ((await load(env)).lock || 0) < 30000) return;
+  await save(env, { lock: Date.now() });
+  try { await sendNew(env, fromCron); } finally { await save(env, { lock: 0 }); }
+}
+
+async function sendNew(env, fromCron) {
   const r = await env.API.fetch("https://api.class-routine.jhbd.dev.cv/api/public", { headers: { Origin: env.SITE_ORIGIN } });
-  if (!r.ok) { console.error("push: public data " + r.status); return; }
+  if (fromCron) await save(env, { cronAt: Date.now(), cronErr: r.ok ? "" : "public data " + r.status });
+  if (!r.ok) { console.error("push: public data " + r.status); if (!fromCron) throw new Error("public data " + r.status); return; }
   const all = items(await r.json());
   const s = await load(env);
   const cats = catsOf(s);
@@ -154,7 +179,8 @@ export async function pushCron(env, dayPlan) {
   const on = s.auto !== false && !!env.FCM_SERVICE_ACCOUNT;
   const failed = new Set();
   for (const n of fresh) {
-    if (!on || !cats[n.cat] || sent >= 3) continue;
+    if (!on || !cats[n.cat]) continue;
+    if (sent >= 3) { failed.add(n.key); continue; } // baki gulo porer bar
     try { await send(env, String(n.title).slice(0, 100), String(n.body).slice(0, 500), "all", true); }
     catch (e) { console.error(e); failed.add(n.key); continue; } // porer minute e abar chesta
     sent++;
