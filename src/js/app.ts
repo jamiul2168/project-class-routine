@@ -1170,6 +1170,11 @@ const sd=(f,t)=>{if(!t||t===f)return fdt(f);const a=pd(f),b=pd(t);return a.getMo
 const cdTo=d=>{const f=rowsOf(d)[0],ms=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,f.s)-new Date(),m=Math.max(1,Math.ceil(ms/6e4)),dy=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return [dy?bn(dy)+" দিন":"",h?bn(h)+" ঘণ্টা":"",(mi||(!dy&&!h))?bn(mi)+" মিনিট":""].filter(Boolean).join(" ")};
 const dl=d=>DAYS[d.getDay()]+", "+bn(d.getDate())+" "+MON[d.getMonth()];
 const metaOf=r=>`<span>${ico("clock")} ${rng(r.s,r.e)}</span><span>${ico("pin")} রুম: ${eh(r.room)}${r.b?" · ভবন: "+eh(r.b):""}</span><span>${ico("user")} ${eh(r.t)}</span>`;
+/* ছুটির দিনে পরীক্ষার ছোট কার্ড + রিং কাউন্টডাউন */
+const xcdVals=t=>{const n=Math.max(0,Math.floor((t-Date.now())/1e3)),d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60),sc=n%60;return[[d,d/21,"দিন"],[h,h/24,"ঘণ্টা"],[m,m/60,"মিনিট"],[sc,sc/60,"সেকেন্ড"]]};
+const xcdPct=p=>(Math.min(1,p)*100).toFixed(1)+"%";
+const xcdRings=t=>`<div class="xcd" data-t="${t}">${xcdVals(t).map(([v,p,l],i)=>`<span class="xr xr${i}" style="--p:${xcdPct(p)}"><span><b>${bn(v)}</b><small>${l}</small></span></span>`).join("")}</div>`;
+setInterval(()=>{if(document.hidden)return;const w=document.querySelector("#nowc .xcd");if(!w)return;const V=xcdVals(+w.dataset.t);[...w.children].forEach((r:any,i)=>{const t=bn(V[i][0]),b=r.querySelector("b");if(b.textContent!==t){b.textContent=t;r.style.setProperty("--p",xcdPct(V[i][1]))}})},1000);
 function nowCard(){
  const el=$("nowc");if(!el)return;
  const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),k=iso(t0),nm=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
@@ -1223,6 +1228,10 @@ const nh=HOL.filter(h=>h.f>k).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0)[0];
  /* পরীক্ষার তথ্য: আজ পরীক্ষার সময় না হলেও কার্ডে আসন্ন পরীক্ষা (২১ দিনের মধ্যে) দেখাবে */
  try{if(!exIn(t0)&&!exo){const L=exList(),up=L.find(e=>e.d>k);if(up&&(exDt(up.d)-t0)/864e5<=21){const S=L.filter(e=>e.d===up.d),w=exWhen(up.d),tom=w.t==="আগামীকাল",tm=S.length===1?exTime(up):"",rm=S.length===1&&up.rm?" · কক্ষ: "+eh(exRoom(up)):"";
   x.unshift(`${ico("edit")} <b>${tom?"আগামীকাল পরীক্ষা":"পরের পরীক্ষা"}:</b> ${S.map(e=>eh(exName(e))).join(", ")} · ${dl(exDt(up.d))}${tm?" · "+tm:""}${rm} (${w.t})`)}}}catch(e){}
+ try{if(!pend&&t0>=START&&!exIn(t0)&&(H?!H.ev:!(R[t0.getDay()]&&R[t0.getDay()].length))){const L=exList(),up=L.find(e=>e.d>k);if(up&&(exDt(up.d)-t0)/864e5<=21){
+  const ed=exDt(up.d),st=L.filter(e=>e.d===up.d).map(e=>mm(e.s)).filter(v=>isFinite(v)),target=ed.getTime()+(st.length?Math.min(...st):0)*6e4,nd=nextCls(t0);
+  let cl="";if(nd){const f=f12(rowsOf(nd)[0].s);cl=`ক্লাস ${DAYS[nd.getDay()].replace("বার","")} · ${f.l} ${f.t}`}
+  el.innerHTML=`<div class="nw xm" role="button" tabindex="0" data-d="${up.d}"><div class="xm-t"><b>পরীক্ষা · ${bn(ed.getDate())} ${MON[ed.getMonth()]}</b><em>আজ ছুটি</em>${cl?`<small>${cl}</small>`:""}</div>${xcdRings(target)}</div>`;return}}}catch(e){}
  el.innerHTML=`<div class="nw ${cls}" role="button" tabindex="0" data-d="${iso(go)}"${c?` style="--c:${fit(c)}${c2?`;--c2:${fit(c2)}`:""}"`:""}><div class="nw-k">${kick}</div><div class="nw-t">${eh(title)}</div>${sub?`<div class="nw-s">${sub}</div>`:""}${meta?`<div class="nw-m">${meta}</div>`:""}${bar}${x.length?`<div class="nw-x">${x.map(v=>`<div>${v}</div>`).join("")}</div>`:""}</div>`;
 }
 const openFromCard=e=>{const b=e.target.closest(".nw");if(!b)return;userPicked=true;$("d").value=b.dataset.d;show()};
