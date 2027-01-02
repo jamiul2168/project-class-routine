@@ -910,7 +910,7 @@ const exWk=x=>DAYS[exDt(x.d).getDay()];
  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));if(!blob){toast("Could not save",1);return null}
  return{blob,fn:"exam-routine-"+(SELK||"all")+".png"}}
 
-const VIEWS={party:o=>partyView(o),progress:o=>progress(o),feedback:o=>feedback(o),memsub:o=>memsub(o),rolls:o=>rolls(o),idcards:o=>idcards(o),users:o=>users(o),accounts:o=>accounts(o),share:o=>shiftShare(o),overview:o=>overview(o),review:o=>review(o),admins:o=>admins(o),log:o=>log(o),ailog:async o=>{await ailog(o);aiKey()},voicelog:o=>voicelog(o)};
+const VIEWS={party:o=>partyView(o),progress:o=>progress(o),feedback:o=>feedback(o),memsub:o=>memsub(o),rolls:o=>rolls(o),idcards:o=>idcards(o),users:o=>users(o),accounts:o=>accounts(o),share:o=>shiftShare(o),overview:async o=>{await overview(o);pushBox()},review:o=>review(o),admins:o=>admins(o),log:o=>log(o),ailog:async o=>{await ailog(o);aiKey()},voicelog:o=>voicelog(o)};
 function nav(v){if(v==="notices:subject"){F.ns="subject";v="notices"}else if(v==="notices")F.ns="";if(String(v).startsWith("files:")){F.fc=FK[v.slice(6)]||"Tools";v="files"}V=v;try{const hk=NK().replace(":","-");history.replaceState(null,"","#"+hk);ss.set("cr_v",hk)}catch(e){}const tok=++NAVT;badges();syncDirty();scrollTo(0,0);const m=$("#main");
  if(VIEWS[v]){m.innerHTML=skel();Promise.resolve(VIEWS[v](()=>tok!==NAVT)).catch(e=>{if(tok===NAVT)toast(e.message,1)})}else editor(v)}
 const render=()=>{if(VIEWS[V])return nav(V);editor(V);badges();syncDirty()};
@@ -1340,6 +1340,20 @@ async function partyView(){
   const read=()=>{const o={};K.forEach(k=>o[k]=q(k).value);B.forEach(k=>o[k]=q(k).checked);return o};
   q("save").onclick=async()=>{const o=read();if(!(o.from&&o.from<=o.at&&o.at<o.to))return toast("Fix the times: Start, then Main time, then End",1);try{await call(o);state(o);toast("Saved")}catch(e){toast(e.message,1)}};
   q("test").onclick=()=>{try{localStorage.setItem("cr_party_preview",JSON.stringify(read()))}catch(e){}window.open("/?party=preview","_blank")};
+}
+async function pushBox(){
+ const call=async b=>{const r=await fetch("/api/push",{method:b?"POST":"GET",headers:{Authorization:"Bearer "+TK,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined,cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Request failed");return j};
+ let s;try{s=await call()}catch(e){return}
+ const ph=document.querySelector("#main .ph");if(!ph||document.getElementById("pn"))return;
+ const d=document.createElement("div");d.id="pn";d.style.cssText="margin:0 0 16px;padding:14px;border:1px solid #8885;border-radius:14px;display:grid;gap:10px";
+ const f="font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #8886;background:transparent;color:inherit;width:100%;box-sizing:border-box";
+ d.innerHTML=`<b>App notifications</b>${s.ready?"":'<small style="color:#dc2626">FCM_SERVICE_ACCOUNT secret is not set yet.</small>'}<label><input type="checkbox" id="pna"> Send automatically when a new notice is published</label><input id="pnt" maxlength="100" placeholder="Title" aria-label="Title" style="${f}"><textarea id="pnb" maxlength="500" rows="3" placeholder="Message" aria-label="Message" style="${f}"></textarea><button type="button" id="pns" style="${f};cursor:pointer;font-weight:700">Send to all app users</button><div id="pnl" style="font-size:12.5px;opacity:.75"></div>`;
+ ph.after(d);
+ const q=i=>d.querySelector(i),list=()=>{q("#pnl").textContent="";s.log.slice(0,5).forEach(x=>{const e=document.createElement("div");e.textContent=new Date(x.at).toLocaleString()+" · "+(x.auto?"Auto":"Manual")+" · "+x.title;q("#pnl").append(e)})};
+ list();q("#pna").checked=s.auto;
+ q("#pna").onchange=async e=>{try{await call({auto:e.target.checked});toast("Saved")}catch(x){e.target.checked=!e.target.checked;toast(x.message,1)}};
+ q("#pns").onclick=async e=>{const title=q("#pnt").value.trim(),body=q("#pnb").value.trim();if(!title)return toast("Write a title first",1);if(!await confirmBox("Send to everyone?",title,"Send"))return;e.target.disabled=true;
+  try{await call({title,body});s.log.unshift({title,auto:false,at:Date.now()});list();q("#pnt").value=q("#pnb").value="";toast("Notification sent")}catch(x){toast(x.message,1)}e.target.disabled=false};
 }
 async function aiKey(){
  const call=async b=>{const r=await fetch("/api/aikey",{method:b?"POST":"GET",headers:{Authorization:"Bearer "+TK,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined,cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Request failed");return j};

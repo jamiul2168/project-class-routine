@@ -1,3 +1,4 @@
+import { pushApi, pushCron } from "./push.js";
 // AI helper: POST /api/ask {q, s}. Shob group er data jay; s=1 hole uttor stream hoy. Onno sob request static site theke jay.
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const GROUPS = ["A1", "B1", "A2", "B2"];
@@ -479,6 +480,11 @@ async function askImage(env, cfg, under, ip, img, q, past) {
 export class AskCounter {
   constructor(state) { this.store = state.storage; }
   // gaan: 1MB kore tukro kore rakha (ek value-r sima 2MB)
+  async push(request) {
+    const s = (await this.store.get("push")) || {};
+    if (request.method === "POST") await this.store.put("push", Object.assign(s, await request.json()));
+    return Response.json(s);
+  }
   async songs(request, url) {
     const list = (await this.store.get("sng:list")) || [], q = url.searchParams, id = q.get("id");
     const pending = id ? await this.store.get("sng:up:" + id) : null;
@@ -552,6 +558,7 @@ export class AskCounter {
     }
     const url = new URL(request.url);
     if (url.pathname === "/songs") return this.songs(request, url);
+    if (url.pathname === "/push") return this.push(request);
     if (url.pathname === "/doc") {
       const b = await request.json();
       if (b.ids) return Response.json(Object.fromEntries([...(await this.store.get(b.ids.slice(0, 128).map(i => "doc:" + i)))].map(([k, v]) => [k.slice(4), v])));
@@ -1298,6 +1305,7 @@ async function songs(request, env) {
 }
 
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(pushCron(env)); },
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
     if (request.method === "POST" && /^\/api\/(ask|live|liveinfo|rate|voicelog|yt)$/.test(path)) {
@@ -1315,6 +1323,7 @@ export default {
     if (path === "/api/yt") return ytSearch(request, env);
     if (path === "/api/songs") return songs(request, env);
     if (path === "/api/party") return party(request, env);
+    if (path === "/api/push") return pushApi(request, env, adminCheck);
     return path === "/api/ask" ? ask(request, env, ctx) : env.ASSETS.fetch(request);
   },
 };
