@@ -133,6 +133,10 @@
   function who() {
     try { var u = JSON.parse(localStorage.getItem("cr_mem_u")); return u && u.r ? { g: u.g, r: u.r } : null; } catch (e) { return null; }
   }
+  // login thakle AI nam dhore dakbe
+  function myName() {
+    try { var a = JSON.parse(localStorage.getItem("cr_acc")), u = a && a.user; return u ? String(u.nick || String(u.name || "").trim().split(/\s+/)[0]) : ""; } catch (e) { return ""; }
+  }
   function dev() {
     try {
       var d = localStorage.getItem("cr_aid");
@@ -635,7 +639,7 @@
         if (!got) w.textContent = "উত্তর পাওয়া যায়নি।";
       });
     }
-    fetch("/api/ask", { signal: ctl.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, h: hist.slice(-4), s: 1, who: who(), d: dev(), img: img || old || undefined, follow: old ? true : undefined, g: myGroup() }) })
+    fetch("/api/ask", { signal: ctl.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, h: hist.slice(-4), s: 1, who: who(), d: dev(), img: img || old || undefined, follow: old ? true : undefined, g: myGroup(), n: myName() }) })
       .then(read)
       .catch(function () {
         if (id !== chat || stopped) return;
@@ -1323,7 +1327,7 @@
       if (t.indexOf("data:") !== 0) return;
       try { var j = JSON.parse(t.slice(5)); got += (((j.choices || [])[0] || {}).delta || {}).content || j.response || ""; } catch (e) {}
     }
-    fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: q, s: 1, g: curGroup(), who: who(), d: dev() }) })
+    fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: q, s: 1, g: curGroup(), who: who(), d: dev(), n: myName() }) })
       .then(function (r: any) {
         if (String(r.headers.get("Content-Type")).indexOf("event-stream") < 0)
           return r.json().then(function (j: any) { got = j.a || j.error || ""; paint(true); });
@@ -1654,7 +1658,7 @@
         ringStart(me); mode("off", "রিং হচ্ছে…");
         me.noAnswer = setTimeout(function () { if (live === me) endLive("কল ধরা গেল না, আবার কল দিন"); }, 30000);
       }
-      var r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: curGroup(), who: who(), d: dev(), voice: me.voice }) });
+      var r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: curGroup(), who: who(), d: dev(), voice: me.voice, n: myName() }) });
       var j = await r.json();
       if (live !== me) return;
       if (!j.token) return endLive(j.error || "চালু করা গেল না");

@@ -99,7 +99,9 @@
     "#acd .ov i{grid-row:1/3;width:32px;height:32px;font-size:15px;box-shadow:none;background:#eef0ff;color:#4f46e5}#acd .ov svg{width:17px;height:17px}#acd .ov b{font-size:14.5px;line-height:1.3}#acd .ov small{font-size:12px;line-height:1.3}",
     "#acd .ov.win{left:50%;right:auto;width:min(250px,90%);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:18px 14px 16px;border-radius:22px;background:#fff;border:1px solid #d5f3df;box-shadow:0 24px 50px -18px rgba(22,120,60,.5);animation:acwin .35s cubic-bezier(.2,.9,.3,1.4)}",
     "#acd .ov.win i{width:56px;height:56px;margin-bottom:6px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 0 0 7px #e7f8ed}#acd .ov.win svg{width:30px;height:30px;stroke-width:3}#acd .ov.win em{order:-1;font-style:normal;font-size:18px;font-weight:700;color:#15803d}#acd .ov.win b{font-size:15px}#acd .ov.win small{font-size:13px}",
-    "#acd .ov.win em{order:-1}#acd .ov.win i{order:-2}@keyframes acwin{from{opacity:0;transform:translateX(-50%) scale(.8)}}@media(prefers-reduced-motion:reduce){#acd .ov.win{animation:none}}"
+    "#acd .ov.win em{order:-1}#acd .ov.win i{order:-2}@keyframes acwin{from{opacity:0;transform:translateX(-50%) scale(.8)}}@media(prefers-reduced-motion:reduce){#acd .ov.win{animation:none}}",
+    "#acd .xb{position:absolute;right:12px;top:12px;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid #dcdcf5;color:#4f46e5;box-shadow:0 8px 18px -12px rgba(30,41,90,.6)}",
+    "#acd .bar.two{flex-direction:row;gap:10px;margin-top:12px}#acd .bar.two>.q{flex:1;width:auto;height:50px;padding:0 10px;display:flex;border-radius:99px;background:#fff;border:1px solid #dcdcf5;box-shadow:0 8px 20px -12px rgba(30,41,90,.55);color:#4f46e5;font-size:16px}#acd .bar.two>.q svg{display:block}#acd .bar.two>[data-a=out]{color:#be123c;border-color:#f8d3dc}"
   ].join("");
   document.head.appendChild(css);
   var btn = document.createElement("button"); btn.id = "acb"; btn.type = "button";
@@ -170,9 +172,9 @@
 
   function profile(msg?: string) {
     var u = S.user;
-    dlg.innerHTML = '<div class="av"></div><h2 class="c"></h2><p class="sub c"></p><div class="card row-list"></div><input type="file" accept="image/*" hidden><div class="e"></div>' + (msg ? '<div class="ok" role="status">' + msg + "</div>" : "") +
+    dlg.innerHTML = '<button type="button" class="xb" data-a="x" aria-label="বন্ধ করুন">' + ic("x") + '</button><div class="av"></div><h2 class="c"></h2><p class="sub c"></p><div class="card row-list"></div><input type="file" accept="image/*" hidden><div class="e"></div>' + (msg ? '<div class="ok" role="status">' + msg + "</div>" : "") +
       '<div class="tiles"><button type="button" data-a="pick">' + ic("cam") + "<span>ছবি</span></button><button type=\"button\" data-a=\"edit\">" + ic("edit") + '<span>এডিট</span></button><button type="button" data-a="pass">' + ic("lock") + "<span>পাসওয়ার্ড</span></button></div>" +
-      '<div class="bar">' + bt("q", "out", "লগআউট", "out") + bt("q", "x", "বন্ধ করুন", "x") + "</div>";
+      '<div class="bar two">' + bt("q", "out", "লগআউট", "out") + bt("q", "x", "বন্ধ করুন", "x") + "</div>";
     if (u.photo) $q(".av").style.backgroundImage = "url(" + u.photo + ")"; else $q(".av").textContent = (u.nick || first(u.name)).charAt(0);
     $q("h2").textContent = u.nick || u.name; $q(".sub").textContent = u.nick ? u.name : "";
     [["ক্লাস রোল", u.roll + " (" + u.g + ")"], ["বোর্ড রোল", u.board], ["রেজিস্ট্রেশন নম্বর", u.reg], ["মোবাইল", u.phone]].forEach(function (x) {
