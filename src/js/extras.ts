@@ -598,8 +598,8 @@
     $("mmmb").scrollTop = 0;
   }
   var GRPS = ["A1", "B1", "A2", "B2"];
-  function compress(file) {
-    return new Promise(function (res, rej) {
+  function compress(raw) {
+    return (window as any).crHeic(raw).then(function (file) { return new Promise(function (res, rej) {
       var url = URL.createObjectURL(file), im = new Image();
       im.onerror = function () { URL.revokeObjectURL(url); rej(new Error("Could not read this photo. Choose another.")); };
       im.onload = function () {
@@ -616,7 +616,7 @@
         draw(); go();
       };
       im.src = url;
-    });
+    }); });
   }
   var blobB64 = function (bl) { return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(",")[1] || ""); }; fr.onerror = rej; fr.readAsDataURL(bl); }); };
   var up = { list: [], busy: false, packing: false, total: 0, done: 0 };

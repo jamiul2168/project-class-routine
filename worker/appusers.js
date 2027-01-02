@@ -14,7 +14,7 @@ export async function appUserApi(request, env, adminCheck) {
     if (b.del !== "all" && !/^[\w-]{8,40}$/.test(b.del)) return json({ error: "Bad request" }, 400);
     return store(env).fetch("https://do/appuser", { method: "POST", body: JSON.stringify({ del: b.del }) });
   }
-  if (env.ASK_LIMIT && !(await env.ASK_LIMIT.limit({ key: "au:" + (request.headers.get("CF-Connecting-IP") || "?") })).success) return json({ error: "Try again later" }, 429);
+  if (env.APP_LIMIT && !(await env.APP_LIMIT.limit({ key: "au:" + (request.headers.get("CF-Connecting-IP") || "?") })).success) return json({ error: "Try again later" }, 429);
   if (!/^[\w-]{8,40}$/.test(b.id)) return json({ error: "Bad request" }, 400);
   const text = (v, n) => String(v || "").trim().slice(0, n);
   const row = { id: b.id, v: parseInt(b.v, 10) || 0, name: text(b.name, 60), roll: text(b.roll, 20), g: text(b.g, 10), n: b.n === 1 || b.n === 0 ? b.n : -1 };

@@ -8,3 +8,13 @@
 
 /admin*
   Cache-Control: no-store
+
+# boro file bar bar namabe na
+/*.woff2
+  Cache-Control: public, max-age=604800
+/*.woff
+  Cache-Control: public, max-age=604800
+/vendor/*
+  Cache-Control: public, max-age=604800
+/face-models/*
+  Cache-Control: public, max-age=604800

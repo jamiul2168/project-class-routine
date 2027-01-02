@@ -5,6 +5,8 @@
   var set = function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   var json = function (s, d) { try { return JSON.parse(s) || d; } catch (e) { return d; } };
   var S: any = json(get("cr_acc"), null), busy = false;
+  var inApp = (function () { try { return sessionStorage.getItem("cr_apk") !== null; } catch (e) { return false; } })();
+  var gated = function () { return inApp && !S; };
   var keepS = function () { set("cr_acc", S ? JSON.stringify(S) : null); };
   function api(path: string, body: any) {
     return fetch(CR_API + "/api/u/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
@@ -49,7 +51,7 @@
     }
     return (server ? Promise.resolve(server) : api("me", { token: S.token }).then(function (r) { S.user = r.user; keepS(); return r; }))
       .then(step)
-      .catch(function (e) { if (e.status === 401) { S = null; keepS(); } })
+      .catch(function (e) { if (e.status === 401) { S = null; keepS(); gate(); } })
       .then(function () { busy = false; paint(); return changed; });
   }
 
@@ -211,6 +213,7 @@
   }
 
   function view(v: string) {
+    dlg.classList.toggle("lock", gated());
     if (S) {
       if (v === "edit" || S.user.nick === "") editView(); else if (v === "pass") passView(); else profile();
       return;
@@ -218,8 +221,8 @@
     var reg = v === "reg";
     dlg.innerHTML = "<h2>" + (reg ? "রেজিস্ট্রেশন" : "লগইন") + '</h2><p class="sub">' + (reg ? "ক্লাস রোল দিলে নাম নিজে থেকেই আসবে" : "এক লগইন, সব ডিভাইস ✨") + '</p><div class="seg"><button type="button" data-a="in" aria-pressed="' + !reg + '">' + ic("login") + 'লগইন</button><button type="button" data-a="reg" aria-pressed="' + reg + '">' + ic("add") + 'রেজিস্ট্রেশন</button></div><form><div class="card">' +
       (reg ? inp("roll", "ক্লাস রোল", "hash", 'required inputmode="numeric" autocomplete="off" placeholder="যেমন: 2685xxx"') + inp("name", "নাম", "user", 'readonly placeholder="রোল দিলে নাম আসবে"') + inp("nick", "নিকনেম", "smile", NICK) + inp("phone", "মোবাইল নম্বর", "phone", 'required pattern="01[3-9][0-9]{8}" maxlength="11" title="০১ দিয়ে শুরু ১১ সংখ্যার নম্বর ইংরেজিতে লিখুন" inputmode="tel" placeholder="01XXXXXXXXX"') + inp("board", "বোর্ড রোল", "card", 'inputmode="numeric" placeholder="বোর্ড রোল লিখুন"') + inp("reg", "রেজিস্ট্রেশন নম্বর", "card", 'inputmode="numeric" placeholder="রেজিস্ট্রেশন নম্বর লিখুন"')
-           : inp("id", "ক্লাস রোল বা মোবাইল নম্বর", "user", 'required placeholder="2685xxx বা 01XXXXXXXXX"')) +
-      pwf("password", "পাসওয়ার্ড", 'minlength="6" placeholder="কমপক্ষে ৬ অক্ষর"') + '</div><div class="e"></div><div class="bar">' + bt("q", "x", "এখন না", "x") + bt("p", reg ? "add" : "login", reg ? "অ্যাকাউন্ট খুলুন" : "লগইন") + "</div></form>";
+           : inp("id", "ক্লাস রোল বা মোবাইল নম্বর", "user", 'required inputmode="numeric" autocomplete="username" placeholder="2685xxx বা 01XXXXXXXXX"')) +
+      pwf("password", "পাসওয়ার্ড", 'minlength="6" placeholder="কমপক্ষে ৬ অক্ষর"') + '</div><div class="e"></div><div class="bar">' + (inApp ? "" : bt("q", "x", "এখন না", "x")) + bt("p", reg ? "add" : "login", reg ? "অ্যাকাউন্ট খুলুন" : "লগইন") + "</div></form>";
     var f = $q("form");
     if (reg) {
       extra(f);
@@ -260,13 +263,15 @@
     submit(f, reg ? "অ্যাকাউন্ট খোলা হচ্ছে…" : "লগইন হচ্ছে…", function (body) {
       return api(reg ? "register" : "login", body).then(function (r) {
         S = { token: r.token, user: r.user }; keepS(); set("cr_acc_base", null);
-        return sync(r).then(function (ch) { if (ch) location.reload(); else view(""); });
+        dlg.classList.remove("lock");
+        return sync(r).then(function (ch) { if (ch) location.reload(); else if (inApp && S && S.user.nick !== "") dlg.close(); else view(""); });
       });
     });
   }
 
   function photo(this: any) {
-    var file = this.files[0]; if (!file) return;
+    var raw = this.files[0]; if (!raw) return;
+    (window as any).crHeic(raw).then(function (file: File) {
     var img = new Image(), url = URL.createObjectURL(file);
     img.onerror = function () { err("ছবিটি পড়া গেল না"); };
     img.onload = function () {
@@ -277,6 +282,7 @@
       api("photo", { token: S.token, photo: data }).then(function () { S.user.photo = data; keepS(); paint(); profile("ছবি সেভ হয়েছে"); }).catch(function (e) { done(); err(e); });
     };
     img.src = url;
+    });
   }
 
   function logout() {
@@ -302,7 +308,12 @@
     else if (a === "out") logout();
     else view(a);
   };
+  // login chara app bondho kora jay na (back/Esc diyeo na)
+  function gate() { if (!gated()) return; view("in"); if (!dlg.open) dlg.showModal(); }
+  dlg.addEventListener("cancel", function (e: any) { if (gated()) e.preventDefault(); });
+  dlg.addEventListener("close", function () { setTimeout(gate); });
   paint();
+  gate();
   sync().then(function (ch) {
     if (ch) location.reload();
     else if (S && S.user.nick === "" && !dlg.open) { view("edit"); dlg.showModal(); } // purono account: nickname lagbe

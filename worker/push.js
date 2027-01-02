@@ -32,7 +32,7 @@ async function send(env, title, body, topic = "all", auto = false) {
 
 export async function receiptApi(request, env) {
   if (request.method !== "POST") return json({ error: "Not allowed" }, 405);
-  if (env.ASK_LIMIT && !(await env.ASK_LIMIT.limit({ key: "rc:" + (request.headers.get("CF-Connecting-IP") || "?") })).success) return json({ error: "Try again later" }, 429);
+  if (env.APP_LIMIT && !(await env.APP_LIMIT.limit({ key: "rc:" + (request.headers.get("CF-Connecting-IP") || "?") })).success) return json({ error: "Try again later" }, 429);
   const b = (await request.json().catch(() => null)) || {};
   if (!/^[\w-]{36}$/.test(b.mid) || !/^[\w-]{8,40}$/.test(b.id) || !["got", "open"].includes(b.s)) return json({ error: "Bad request" }, 400);
   await store(env).fetch("https://do/receipt", { method: "POST", body: JSON.stringify({ mid: b.mid, id: b.id, s: b.s }) });

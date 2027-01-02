@@ -708,8 +708,8 @@
     editBar.id = "aiedit"; editBar.hidden = true; editBar.innerHTML = '<span>মেসেজ এডিট করছেন</span><button type="button">বাতিল</button>';
     $("aif").prepend(editBar);
     editBar.querySelector("button")!.onclick = function () { endEdit(); photos = []; drawPrev(); q.value = ""; grow(); };
-      function shrink(f: any, size: number) {
-      return new Promise<string>(function (ok, no) {
+      function shrink(raw: any, size: number): Promise<string> {
+      return (window as any).crHeic(raw).then(function (f: File) { return new Promise<string>(function (ok, no) {
         var url = URL.createObjectURL(f), im = new Image();
         im.onload = function () {
           var out = "";
@@ -723,7 +723,7 @@
         };
         im.onerror = function () { URL.revokeObjectURL(url); no(); };
         im.src = url;
-      });
+      }); });
     }
     function addFiles(files: any[]) {
       files.forEach(function (f) {

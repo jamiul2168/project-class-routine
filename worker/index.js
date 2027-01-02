@@ -482,7 +482,7 @@ export class AskCounter {
   constructor(state) { this.store = state.storage; }
   // gaan: 1MB kore tukro kore rakha (ek value-r sima 2MB)
   async appuser(request) {
-    if (request.method !== "POST") return Response.json([...(await this.store.list({ prefix: "au:" }))].map(([k, v]) => ({ ...v, id: k.slice(3) })));
+    if (request.method !== "POST") return Response.json([...(await this.store.list({ prefix: "au:" }))].filter(([, v]) => !v.old).map(([k, v]) => ({ ...v, id: k.slice(3), active: Date.now() - v.at < 300000 })));
     const { id, del, ...row } = await request.json();
     if (del) {
       const keys = del === "all" ? [...(await this.store.list({ prefix: "au:" })).keys()] : ["au:" + del];
@@ -498,8 +498,8 @@ export class AskCounter {
     }
     // same account (roll + group) under another id (reinstall / other phone): the new one replaces the old
     if (row.roll) {
-      const dup = [...(await this.store.list({ prefix: "au:" }))].filter(([k, v]) => k !== "au:" + id && v.roll === row.roll && v.g === row.g).map(([k]) => k);
-      for (let i = 0; i < dup.length; i += 128) await this.store.delete(dup.slice(i, i + 128));
+      const dup = [...(await this.store.list({ prefix: "au:" }))].filter(([k, v]) => k !== "au:" + id && !v.old && v.roll === row.roll && v.g === row.g);
+      for (const [k, v] of dup) await this.store.put(k, { ...v, old: true });
     }
     await this.store.put("au:" + id, { ...row, no, at: Date.now() });
     return Response.json({ ok: true });
@@ -573,7 +573,13 @@ export class AskCounter {
         row.name = u ? u.name || "Guest #" + u.no : "Unknown";
         row[s] ||= Date.now();
         await this.store.put(key, row);
-      } else return Response.json([...(await this.store.list({ prefix: "rc:" })).values()]);
+      } else {
+        const users = await this.store.list({ prefix: "au:" });
+        return Response.json([...(await this.store.list({ prefix: "rc:" }))].map(([k, row]) => {
+          const u = users.get("au:" + k.slice(k.lastIndexOf(":") + 1));
+          return u ? { ...row, name: u.name || "Guest #" + u.no } : row;
+        }));
+      }
       return Response.json({ ok: true });
     }
     // utshob animation-er setting

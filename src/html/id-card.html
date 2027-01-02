@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://res.cloudinary.com; connect-src https://cloudflareinsights.com 'self' https://api.class-routine.jhbd.dev.cv https://class-routine-backend.jhbd.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><style>html{touch-action:pan-x pan-y}</style><script>(function(){var s=function(e){e.preventDefault()},o={passive:false};["gesturestart","gesturechange","dblclick"].forEach(function(n){document.addEventListener(n,s,o)});document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault()},o);window.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},o);window.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].indexOf(e.key)>-1)e.preventDefault()})})()</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://res.cloudinary.com; connect-src https://cloudflareinsights.com 'self' https://api.class-routine.jhbd.dev.cv https://class-routine-backend.jhbd.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><style>html{touch-action:pan-x pan-y}</style><script src="/js/heic.js"></script>
+<script>(function(){var s=function(e){e.preventDefault()},o={passive:false};["gesturestart","gesturechange","dblclick"].forEach(function(n){document.addEventListener(n,s,o)});document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault()},o);window.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},o);window.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].indexOf(e.key)>-1)e.preventDefault()})})()</script>
 <title>Student ID Card Maker</title>
 <meta name="theme-color" content="#f4f5fc">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -495,9 +496,10 @@ function nameBad(n){
 }
 // student, father and mother must be three different names
 const sameNames=(a,b,c)=>{const f=x=>String(x||"").trim().replace(/\s+/g," ").toUpperCase(),A=f(a),B=f(b),C=f(c);return A===B||A===C||B===C};
-$("pf").addEventListener("change",e=>{
-  const f=e.target.files&&e.target.files[0],er=$("perr");er.style.display="none";
+$("pf").addEventListener("change",async e=>{
+  let f=e.target.files&&e.target.files[0];const er=$("perr");er.style.display="none";
   if(!f)return;
+  f=await crHeic(f);
   if(!/^image\//.test(f.type)){er.textContent="Please choose an image (JPG/PNG).";er.style.display="block";pop("ছবি সমস্যা","শুধু ছবি (JPG/PNG) দিন।","Please choose an image (JPG/PNG).");return}
   if(f.size>15*1024*1024){er.textContent="Image size must be under 15 MB.";er.style.display="block";pop("ছবি সমস্যা","ছবির সাইজ ১৫ MB এর কম হতে হবে।","Image size must be under 15 MB.");return}
   $("pk").classList.remove("bad");const url=URL.createObjectURL(f),im=new Image();

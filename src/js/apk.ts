@@ -11,7 +11,7 @@
   // app user list (Admin > Overview): login thakle naam/roll, na thakle guest
   const report = () => {
     const v = get("cr_apk");
-    if (v === null) return;
+    if (v === null || document.visibilityState !== "visible") return;
     try {
       let id = localStorage.getItem("cr_appid");
       if (!id) { id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12); localStorage.setItem("cr_appid", id); }
@@ -24,13 +24,15 @@
       const note = (window as any).CRNative?.notifyEnabled ? ((window as any).CRNative.notifyEnabled() ? 1 : 0) : -1;
       const body = JSON.stringify({ id, v, n: note, name: u.name || "", roll: u.roll || "", g: u.g || "" });
       const [last, at] = (localStorage.getItem("cr_appsent") || "|0").split("\n");
-      if (last === body && Date.now() - Number(at) < 18e5) return;
+      if (last === body && Date.now() - Number(at) < 9e4) return;
       fetch("/api/appuser", { method: "POST", headers: { "Content-Type": "application/json" }, body })
         .then(r => { if (r.ok) localStorage.setItem("cr_appsent", body + "\n" + Date.now()); }).catch(() => {});
     } catch {}
   };
+  document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(() => (window as any).CRNative?.ready?.()));
   setTimeout(report, 3000);
   setInterval(report, 60000);
+  document.addEventListener("visibilitychange", report);
 
   // app-er vitore ba app install thakle install card lukano
   const hideCard = () => {
