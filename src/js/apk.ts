@@ -20,7 +20,8 @@
       const g = String(u.g || localStorage.getItem("cr_defgrp") || "");
       const app = (window as any).CRNative;
       if (g && app?.setGroup && get("cr_grp_sub") !== g) { app.setGroup(g); set("cr_grp_sub", g); }
-      const body = JSON.stringify({ id, v, name: u.name || "", roll: u.roll || "", g: u.g || "" });
+      const note = (window as any).CRNative?.notifyEnabled ? ((window as any).CRNative.notifyEnabled() ? 1 : 0) : -1;
+      const body = JSON.stringify({ id, v, n: note, name: u.name || "", roll: u.roll || "", g: u.g || "" });
       const [last, at] = (localStorage.getItem("cr_appsent") || "|0").split("\n");
       if (last === body && Date.now() - Number(at) < 18e5) return;
       fetch("/api/appuser", { method: "POST", headers: { "Content-Type": "application/json" }, body })

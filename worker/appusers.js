@@ -12,6 +12,6 @@ export async function appUserApi(request, env, adminCheck) {
   const b = (await request.json().catch(() => null)) || {};
   if (!/^[\w-]{8,40}$/.test(b.id)) return json({ error: "Bad request" }, 400);
   const text = (v, n) => String(v || "").trim().slice(0, n);
-  const row = { id: b.id, v: parseInt(b.v, 10) || 0, name: text(b.name, 60), roll: text(b.roll, 20), g: text(b.g, 10) };
+  const row = { id: b.id, v: parseInt(b.v, 10) || 0, name: text(b.name, 60), roll: text(b.roll, 20), g: text(b.g, 10), n: b.n === 1 || b.n === 0 ? b.n : -1 };
   return store(env).fetch("https://do/appuser", { method: "POST", body: JSON.stringify(row) });
 }
