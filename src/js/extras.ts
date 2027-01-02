@@ -473,7 +473,7 @@
     var inst = ""; try { var ie = document.getElementById("inst"); inst = ie ? ie.textContent.trim() : ""; } catch (e) {}
     var fy = TY + TH + 82, cx = W / 2;
     c.strokeStyle = "#dfe3f5"; c.lineWidth = 2; c.beginPath(); c.moveTo(P + 120, fy - 44); c.lineTo(W - P - 120, fy - 44); c.stroke();
-    T(fit(inst || "Class Routine", W - 2 * P, 36, 800), cx, fy + 8, 36, 800, INK, "center");
+    T(fit(inst || "BPI Class Routine", W - 2 * P, 36, 800), cx, fy + 8, 36, 800, INK, "center");
     T("GPA / CGPA Calculator" + (location.host ? " · " + location.host : ""), cx, fy + 56, 27, 600, MUTE, "center");
     return new Promise(function (res) { cv.toBlob(res, "image/png"); });
   }
