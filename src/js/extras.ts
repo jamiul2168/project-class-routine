@@ -745,6 +745,7 @@
   function mForm() {
     mView = "form"; if (!up.busy) { up.list = []; up.album = ""; }
     var sv = ls.get("cr_mem_u", null) || {}, dg = ""; try { dg = localStorage.getItem("cr_defgrp") || ""; } catch (e) {}
+    try { var au = JSON.parse(localStorage.getItem("cr_acc")).user; if (au.roll) sv = { g: au.g, r: au.roll }; } catch (e) {}
     var g0 = GRPS.indexOf(sv.g) >= 0 ? sv.g : GRPS.indexOf(dg) >= 0 ? dg : "A1";
     $("mmmb").innerHTML = '<button type="button" class="gpb mmback" data-back>← Back to gallery</button>' +
       '<p class="nzmeta">Send photos of good class moments. They appear in the gallery after the admin approves them.</p>' +

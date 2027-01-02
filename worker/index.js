@@ -496,6 +496,11 @@ export class AskCounter {
       if (no > 5000) return Response.json({ error: "Full" }, { status: 429 });
       await this.store.put("aun", no);
     }
+    // same account (roll + group) under another id (reinstall / other phone): the new one replaces the old
+    if (row.roll) {
+      const dup = [...(await this.store.list({ prefix: "au:" }))].filter(([k, v]) => k !== "au:" + id && v.roll === row.roll && v.g === row.g).map(([k]) => k);
+      for (let i = 0; i < dup.length; i += 128) await this.store.delete(dup.slice(i, i + 128));
+    }
     await this.store.put("au:" + id, { ...row, no, at: Date.now() });
     return Response.json({ ok: true });
   }

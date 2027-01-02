@@ -936,7 +936,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
  [fr,fm].forEach(x=>x.addEventListener("focus",()=>setTimeout(()=>{try{const bd=x.closest(".body");if(bd){const a=x.getBoundingClientRect(),b=bd.getBoundingClientRect();bd.scrollBy({top:a.top-b.top-(b.height-a.height)/2,behavior:"smooth"})}}catch(e){}},350)));
  const close=()=>{fo.classList.remove("show");fo.style.height=fo.style.top=fo.style.bottom="";document.body.classList.remove("lock")};
- $("fbo").onclick=()=>{fg=GROUP;chips();view("f");upd();fo.classList.add("show");document.body.classList.add("lock");fit()};
+ $("fbo").onclick=()=>{fg=GROUP;try{const u=JSON.parse(localStorage.getItem("cr_acc")).user;if(u.roll){fg=u.g||fg;fr.value=u.roll}}catch(e){}chips();view("f");upd();fo.classList.add("show");document.body.classList.add("lock");fit()};
  $("fbx").onclick=$("fbc").onclick=close;fo.onclick=e=>{if(e.target===fo)close()};
  fs.onclick=async()=>{const who=upd();if(!who)return;fs.disabled=true;try{const r=await fetch(CR_API+"/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({g:fg,roll:nz(fr.value),msg:fm.value.trim()})}),j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"");fm.value="";fr.value="";$("fbtn").textContent=who.name+" · "+fg+" · রোল "+bn(String(who.roll).trim());view("t");$("fbty").closest(".body").scrollTop=0}catch(e){toast(e.message&&!/fetch|JSON|Unexpected/i.test(e.message)?e.message:"পাঠানো যায়নি, আবার চেষ্টা করুন")}upd()}}
 {const nm=NT.filter(n=>!n.code).length;$("ncnt").textContent=nm?nm+(nm>1?" notices":" notice"):"No notices"}
