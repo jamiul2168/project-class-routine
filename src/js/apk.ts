@@ -135,28 +135,66 @@
     $(".l").onclick = () => { later = c.ver; state = "idle"; box.remove(); };
     document.body.appendChild(box);
   };
+  // tene refresh: gol spinner angul-er sathe name, chere dile ghure
   if (get("cr_apk") !== null) {
-    let y0 = -1, dy = 0, tip: HTMLElement | null = null;
+    const MAX = 96, GO = 68;
+    let x0 = 0, y0 = -1, d = 0, busy = false, tip: HTMLElement | null = null;
+    const css = document.createElement("style");
+    css.textContent = `#crptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) - 52px);margin-left:-22px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#94a3b8;box-shadow:0 8px 24px rgba(30,41,90,.22);z-index:2147482000;pointer-events:none}
+#crptr svg{width:24px;height:24px}
+#crptr.ok{background:#4f46e5;color:#fff}
+#crptr.back{transition:transform .25s,opacity .25s}
+#crptr.spin svg{animation:crsp .7s linear infinite}
+@keyframes crsp{to{transform:rotate(360deg)}}`;
+    (document.head || document.documentElement).appendChild(css);
+
     const scrolled = (el: Element | null) => { for (; el; el = el.parentElement) if (el.scrollTop > 0) return true; return false; };
-    const reset = () => { tip?.remove(); tip = null; y0 = -1; dy = 0; };
+    const locked = () => document.body.classList.contains("lock") || !!document.querySelector("#apkup,#crexit,dialog[open]");
+    const place = (y: number) => { tip!.style.transform = `translateY(${y}px)`; };
+    const hide = () => {
+      const t = tip; tip = null; y0 = -1; d = 0;
+      if (!t) return;
+      t.className = "back"; t.style.transform = "translateY(0)"; t.style.opacity = "0";
+      setTimeout(() => t.remove(), 260);
+    };
     addEventListener("touchstart", e => {
-      reset();
-      const busy = document.body.classList.contains("lock") || document.getElementById("apkup");
-      if (e.touches.length === 1 && !busy && scrollY <= 0 && !scrolled(e.target as Element)) y0 = e.touches[0].clientY;
+      if (busy) return;
+      hide();
+      if (e.touches.length !== 1 || locked() || scrollY > 0 || scrolled(e.target as Element)) return;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
     }, { passive: true });
     addEventListener("touchmove", e => {
-      if (y0 < 0) return;
-      dy = e.touches[0].clientY - y0;
-      if (dy < 30 || scrollY > 0) { tip?.remove(); tip = null; return; }
+      if (busy || y0 < 0) return;
+      const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+      // pashe swipe ba dui angul hole refresh na
+      if (e.touches.length !== 1 || (!tip && Math.abs(dx) > Math.max(10, Math.abs(dy)))) { hide(); return; }
+      if (scrollY > 0) { hide(); return; }
+      d = Math.min(MAX, Math.max(0, dy - 20) * .5);
       if (!tip) {
+        if (!d) return;
         tip = document.createElement("div");
-        tip.style.cssText = "position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2147482000;background:#4f46e5;color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;white-space:nowrap";
+        tip.id = "crptr";
+        tip.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 3v5h-5"/></svg>`;
         document.body.appendChild(tip);
       }
-      tip.textContent = dy > 130 ? "ছেড়ে দিন, রিফ্রেশ হবে" : "রিফ্রেশ করতে আরও টানুন";
+      const ok = d >= GO;
+      if (ok && !tip.classList.contains("ok")) navigator.vibrate?.(15);
+      tip.classList.toggle("ok", ok);
+      tip.style.opacity = String(Math.min(1, d / 40));
+      place(d);
+      (tip.firstChild as SVGElement).style.transform = `rotate(${d * 4}deg)`;
     }, { passive: true });
-    addEventListener("touchend", () => { const go = !!tip && dy > 130; reset(); if (go) location.reload(); });
-    addEventListener("touchcancel", reset);
+    addEventListener("touchend", () => {
+      if (busy) return;
+      if (!tip || d < GO) { hide(); return; }
+      if (!navigator.onLine) { hide(); (window as any).__crPop?.("ইন্টারনেট সংযোগ নেই"); return; }
+      busy = true;
+      tip.className = "ok spin back";
+      (tip.firstChild as SVGElement).style.transform = "";
+      place(GO);
+      setTimeout(() => location.reload(), 350);
+    });
+    addEventListener("touchcancel", () => { if (!busy) hide(); });
   }
 
   addEventListener("load", () => { setTimeout(check, 1500); setInterval(check, 5000); });
