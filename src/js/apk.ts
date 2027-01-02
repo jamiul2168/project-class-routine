@@ -66,20 +66,23 @@
     const box = document.createElement("div");
     box.id = "apkup";
     box.innerHTML = `<style>
-#apkup{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:rgba(10,18,35,.55);animation:apkf .25s}
-#apkup .c{width:100%;max-width:400px;background:#fff;color:#16213a;border-radius:26px;padding:26px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:apks .35s cubic-bezier(.2,.9,.3,1.2)}
-#apkup .i{width:66px;height:66px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#1d6fe8,#7b4dff);color:#fff;font-size:32px}
-#apkup h3{margin:0 0 6px;font-size:20px}
-#apkup p{margin:0 0 16px;color:#5b6780;white-space:pre-line;max-height:28vh;overflow:auto;line-height:1.6}
-#apkup .b{height:10px;border-radius:9px;background:#e7ecf6;overflow:hidden}
-#apkup .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1d6fe8,#7b4dff);transition:width .3s}
-#apkup .s{margin:8px 0 14px;font-size:14px;color:#5b6780}
-#apkup button{display:block;width:100%;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700}
-#apkup .m{background:linear-gradient(135deg,#1d6fe8,#7b4dff);color:#fff}
-#apkup .l{background:none;color:#5b6780;margin-top:4px}
+#apkup{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(15,23,42,.6);animation:apkf .25s}
+#apkup .c{width:100%;max-width:340px;max-height:100%;overflow:auto;background:#fff;color:#0f172a;border-radius:28px;padding:0 20px 14px;text-align:center;box-shadow:0 30px 60px -15px rgba(15,23,42,.5);animation:apks .35s cubic-bezier(.2,.9,.3,1.2)}
+#apkup .h{margin:0 -20px;height:132px;background:linear-gradient(160deg,#e0e7ff,#ede9fe 55%,#cffafe)}
+#apkup .h svg{width:100%;height:100%;display:block}
+#apkup .i{position:relative;width:58px;height:58px;margin:-29px auto 12px;border-radius:50%;display:grid;place-items:center;background:#4f46e5;color:#fff;font-size:28px;border:5px solid #fff}
+#apkup h3{margin:0 0 8px;font-size:20px;line-height:1.4}
+#apkup p{margin:0 0 16px;color:#475569;font-size:14.5px;white-space:pre-line;max-height:24vh;overflow:auto;line-height:1.65}
+#apkup .b{height:8px;border-radius:9px;background:#eef0ff;overflow:hidden}
+#apkup .b i{display:block;height:100%;width:0;background:#4f46e5;transition:width .3s}
+#apkup .s{margin:8px 0 14px;font-size:13.5px;color:#475569}
+#apkup .a{display:flex;gap:10px}
+#apkup button{display:block;flex:1;white-space:nowrap;border:0;border-radius:99px;padding:13px;font:inherit;font-weight:700;font-size:15.5px}
+#apkup .m{flex:1.7;background:#fff;color:#4f46e5;border:1px solid #dcdcf5;box-shadow:0 8px 20px -12px rgba(30,41,90,.55)}
+#apkup .l{background:rgba(255,255,255,.7);color:#475569;border:1px solid #cbd5e1}
 #apkup [hidden]{display:none}
-@keyframes apkf{from{opacity:0}}@keyframes apks{from{transform:translateY(60px);opacity:0}}
-</style><div class="c" role="dialog" aria-modal="true"><div class="i">⬇</div><h3>নতুন আপডেট এসেছে 🎉</h3><p></p><div class="g" hidden><div class="b"><i></i></div><div class="s"></div></div><button type="button" class="m">আপডেট করুন</button><button type="button" class="l">পরে</button></div>`;
+@keyframes apkf{from{opacity:0}}@keyframes apks{from{transform:scale(.9);opacity:0}}
+</style><div class="c" role="dialog" aria-modal="true"><div class="h" aria-hidden="true"><svg viewBox="0 0 340 132"><g fill="#fff" opacity=".7"><circle cx="56" cy="40" r="20"/><circle cx="292" cy="96" r="30"/></g><rect x="133" y="18" width="74" height="130" rx="15" fill="#312e81"/><rect x="139" y="25" width="62" height="123" rx="9" fill="#fff"/><g fill="#c7d2fe"><rect x="147" y="38" width="46" height="12" rx="4"/><rect x="147" y="56" width="46" height="12" rx="4"/><rect x="147" y="74" width="32" height="12" rx="4"/></g><g fill="#6366f1"><path d="M92 55l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/><path d="M250 24l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></g></svg></div><div class="i">↓</div><h3>নতুন আপডেট এসেছে</h3><p></p><div class="g" hidden><div class="b"><i></i></div><div class="s"></div></div><div class="a"><button type="button" class="l">পরে</button><button type="button" class="m">আপডেট করুন</button></div></div>`;
     const $ = (s: string) => box.querySelector(s) as HTMLElement;
     $("p").textContent = c.note || "নতুন version ইনস্টল করে নিন।";
     const main = $(".m") as HTMLButtonElement;
